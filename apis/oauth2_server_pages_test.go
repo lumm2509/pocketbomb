@@ -1,6 +1,7 @@
 package apis_test
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
@@ -240,5 +241,53 @@ func TestOAuth2ServerPagesURLValidation(t *testing.T) {
 		if err := app.Validate(collection); (err == nil) != valid {
 			t.Errorf("%q: expected valid=%v, got %v", value, valid, err)
 		}
+	}
+}
+
+// The attempts against one account are counted together no matter where they come from.
+func TestOAuth2ServerSubjectRateLimit(t *testing.T) {
+	t.Parallel()
+
+	for _, identity := range []string{"test@example.com", "missing@example.com"} {
+		t.Run(identity, func(t *testing.T) {
+			t.Parallel()
+
+			app, _ := tests.NewTestApp()
+			defer app.Cleanup()
+
+			oauth2AuthorizeSetup(t, app)
+			oauth2PrepareIssuer(t, app, "users", oauth2CustomPages)
+			app.Settings().TrustedProxy.Headers = []string{"X-Forwarded-For"}
+
+			b := newOAuth2Browser(t, app)
+			res := b.authorize("users", "app", nil)
+			handle := oauth2ExpectRedirect(t, res, oauth2TestPagesApp+"/login?", nil).Get("auth_state")
+			_, body := b.json(http.MethodGet, "/oauth2/users/login?auth_state="+handle, nil, nil)
+
+			attempt := func(i int, identity string, password string) (int, any) {
+				res, answer := b.json(http.MethodPost, "/oauth2/users/login/password", map[string]string{
+					"auth_state": handle,
+					"csrf":       oauth2PageValue(t, body, "page", "csrf").(string),
+					"identity":   identity,
+					"password":   password,
+				}, map[string]string{"X-Forwarded-For": fmt.Sprintf("203.0.113.%d", i)})
+				return res.StatusCode, oauth2PageValue(t, answer, "page", "error", "code")
+			}
+
+			for i := range 20 {
+				if status, code := attempt(i, identity, "wrong"); status != http.StatusBadRequest || code != "invalid_credentials" {
+					t.Fatalf("attempt %d: got %d %v", i, status, code)
+				}
+			}
+			// not even with the right password, or written in another way
+			for _, v := range []string{identity, strings.ToUpper(identity)} {
+				if status, code := attempt(200, v, "1234567890"); status != http.StatusTooManyRequests || code != "too_many_attempts" {
+					t.Fatalf("%s: expected too_many_attempts, got %d %v", v, status, code)
+				}
+			}
+			if status, code := attempt(201, "other@example.com", "wrong"); status != http.StatusBadRequest {
+				t.Fatalf("expected the other accounts to continue, got %d %v", status, code)
+			}
+		})
 	}
 }

@@ -3,11 +3,13 @@ package apis
 import (
 	"errors"
 	"net/netip"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/lumm2509/pocketbomb/core"
 	"github.com/lumm2509/pocketbomb/tools/hook"
+	"github.com/lumm2509/pocketbomb/tools/security"
 	"github.com/lumm2509/pocketbomb/tools/store"
 )
 
@@ -146,6 +148,25 @@ func isIPInList(ipsOrSubnets []string, ip string) bool {
 
 // @todo consider exporting as helper?
 func checkRateLimit(e *core.RequestEvent, rtId string, rule core.RateLimitRule) error {
+	return checkRateLimitByKey(e, rtId, rule, rateLimitClientKey(e))
+}
+
+// oauth2SubjectRateLimitRule limits the attempts to prove a single identity from any number of IPs.
+var oauth2SubjectRateLimitRule = core.RateLimitRule{MaxRequests: 20, Duration: 900}
+
+// checkOAuth2SubjectRateLimit limits the hosted login attempts against a single subject
+// (submitted identity or record id) no matter how many clients they come from.
+//
+// The subject doesn't have to exist so that the limit doesn't tell whether it does.
+func checkOAuth2SubjectRateLimit(e *core.RequestEvent, collection *core.Collection, method string, subject string) error {
+	// a single bucket per method and collection, with the hashed subject as client
+	// (the client buckets are removed by the limiters cleanup cron)
+	key := security.SHA256(strings.ToLower(strings.TrimSpace(subject)))
+
+	return checkRateLimitByKey(e, "@pb_subject_"+method+"_"+collection.Id, oauth2SubjectRateLimitRule, key)
+}
+
+func checkRateLimitByKey(e *core.RequestEvent, rtId string, rule core.RateLimitRule, key string) error {
 	switch rule.Audience {
 	case core.RateLimitRuleAudienceAll:
 		// valid for both guest and regular users
@@ -175,7 +196,6 @@ func checkRateLimit(e *core.RequestEvent, rtId string, rule core.RateLimitRule) 
 		return nil
 	}
 
-	key := rateLimitClientKey(e)
 	if key == "" {
 		e.App.Logger().Warn("Empty rate limit client key")
 		return nil
