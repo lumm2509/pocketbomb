@@ -64,7 +64,12 @@ type oauth2Flow struct {
 
 // stepURL returns the same-origin URL of the specified hosted flow step (e.g. "/login").
 func (f *oauth2Flow) stepURL(app core.App, path string) string {
-	return oauth2PagesURL(app, f.collection) + path + "?auth_state=" + url.QueryEscape(f.handle)
+	return oauth2PagesURL(app, f.collection) + path + "?" + oauth2FlowQuery(f)
+}
+
+// oauth2FlowQuery returns the encoded query that identifies the flow.
+func oauth2FlowQuery(f *oauth2Flow) string {
+	return "auth_state=" + url.QueryEscape(f.handle)
 }
 
 // oauth2FlowHandle returns the auth_state handle from the request query or form body.
@@ -161,12 +166,12 @@ func oauth2RenderInvalidFlowPage(e *core.RequestEvent, collection *core.Collecti
 		http.StatusBadRequest,
 		oauth2ErrInvalidRequest,
 		"Missing or expired sign-in request. Please go back to the application and try again.",
-	))
+	).withReason("expired_flow"))
 }
 
 // oauth2RedirectToStep redirects to the specified hosted flow step (e.g. "/login").
 func oauth2RedirectToStep(e *core.RequestEvent, flow *oauth2Flow, path string) error {
-	return e.Redirect(oauth2RedirectStatus(e), flow.stepURL(e.App, path))
+	return oauth2Redirect(e, flow.stepURL(e.App, path))
 }
 
 func clearOAuth2BindingCookie(e *core.RequestEvent, flow *oauth2Flow) {
@@ -205,7 +210,7 @@ func oauth2FlowError(e *core.RequestEvent, flow *oauth2Flow, oerr *oauth2Error) 
 	}
 	params.Set("iss", core.OAuth2Issuer(e.App, flow.collection))
 
-	return e.Redirect(oauth2RedirectStatus(e), oauth2BuildRedirectURL(redirectURI, params))
+	return oauth2Redirect(e, oauth2BuildRedirectURL(redirectURI, params))
 }
 
 // -------------------------------------------------------------------
@@ -487,6 +492,7 @@ func oauth2EstablishSSOSession(e *core.RequestEvent, flow *oauth2Flow) error {
 		return err
 	}
 
+	clearOAuth2IssuerPathSSOCookie(e, flow.collection)
 	setOAuth2Cookie(e, flow.collection, oauth2ServerSSOCookie, root.Id+"."+secret, int(duration.Seconds()), http.SameSiteLaxMode)
 
 	flow.session.SetParent(root.Id)
@@ -546,7 +552,16 @@ func oauth2ReuseSSOSession(e *core.RequestEvent, flow *oauth2Flow, root *oauth2S
 
 // clearOAuth2SSOCookie removes the "pb_session" cookie of the specified issuer.
 func clearOAuth2SSOCookie(e *core.RequestEvent, collection *core.Collection) {
+	clearOAuth2IssuerPathSSOCookie(e, collection)
 	setOAuth2Cookie(e, collection, oauth2ServerSSOCookie, "", -1, http.SameSiteLaxMode)
+}
+
+// clearOAuth2IssuerPathSSOCookie removes the "pb_session" cookie set before the collection
+// PagesURL was configured (the browsers send the one with the longest path first).
+func clearOAuth2IssuerPathSSOCookie(e *core.RequestEvent, collection *core.Collection) {
+	if path := oauth2IssuerPath(e.App, collection); path != oauth2CookiesPath(e.App, collection) {
+		e.SetCookie(&http.Cookie{Name: oauth2ServerSSOCookie, Path: path, MaxAge: -1, HttpOnly: true})
+	}
 }
 
 // -------------------------------------------------------------------
@@ -646,7 +661,7 @@ func oauth2IssueCode(e *core.RequestEvent, flow *oauth2Flow) error {
 		}
 		params.Set("iss", core.OAuth2Issuer(e.App, e.Collection))
 
-		return e.Redirect(oauth2RedirectStatus(e.RequestEvent), oauth2BuildRedirectURL(e.RedirectURI, params))
+		return oauth2Redirect(e.RequestEvent, oauth2BuildRedirectURL(e.RedirectURI, params))
 	})
 	if hookErr != nil {
 		if e.Written() {
@@ -691,7 +706,7 @@ func oauth2RenderConsentPage(e *core.RequestEvent, flow *oauth2Flow) error {
 	page := pages.ConsentPage{
 		Form:      oauth2PageForm(e, flow),
 		Client:    oauth2PageClient(flow.client),
-		Action:    oauth2PagesURL(e.App, flow.collection) + "/consent",
+		Action:    oauth2ActionsURL(e.App, flow.collection) + "/consent",
 		UserLabel: oauth2UserLabel(flow.record),
 		Scopes:    make([]string, 0, len(scopes)),
 	}

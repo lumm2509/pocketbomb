@@ -59,6 +59,16 @@ type OAuth2ServerConfig struct {
 	// LoginPage defines the hosted login page branding options.
 	LoginPage OAuth2ServerLoginPageConfig `form:"loginPage" json:"loginPage"`
 
+	// PagesURL is the optional base URL of an app that renders the hosted pages itself.
+	//
+	// When set, the browser is sent to "{PagesURL}/login", "/login/mfa", "/consent", etc. instead of
+	// the builtin pages and the app performs each step with "Accept: application/json"
+	// requests to the issuer, forwarding the browser cookies in both directions.
+	//
+	// It must be served from the same host as the issuer because the cookies of the flow
+	// are bound to it (their path becomes "/").
+	PagesURL string `form:"pagesURL" json:"pagesURL,omitempty"`
+
 	// Scopes is an optional list with extra custom scopes that
 	// clients can request in addition to the [OAuth2BuiltinScopes].
 	Scopes []string `form:"scopes" json:"scopes"`
@@ -174,6 +184,7 @@ func (c OAuth2ServerConfig) Validate() error {
 		),
 		validation.Field(&c.Resources, validation.By(checkForDuplicatedOAuth2Resources)),
 		validation.Field(&c.LoginPage),
+		validation.Field(&c.PagesURL, validation.Length(0, 2000), validation.By(checkOAuth2PagesURL)),
 		// note: the keys are not required because a new active key is
 		// auto generated on collection save if there is none
 		validation.Field(
@@ -182,6 +193,20 @@ func (c OAuth2ServerConfig) Validate() error {
 			validation.When(len(c.SigningKeys) > 0, validation.By(checkForActiveOAuth2SigningKey)),
 		),
 	)
+}
+
+func checkOAuth2PagesURL(value any) error {
+	raw, _ := value.(string)
+	if raw == "" {
+		return nil
+	}
+
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" {
+		return validation.NewError("validation_invalid_pages_url", "Must be an absolute http(s) URL without credentials, query and fragment.")
+	}
+
+	return nil
 }
 
 func checkForDuplicatedOAuth2Scopes(value any) error {

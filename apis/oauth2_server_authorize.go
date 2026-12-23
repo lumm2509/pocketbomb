@@ -380,7 +380,7 @@ func oauth2AuthorizeErrorResponse(e *core.RequestEvent, collection *core.Collect
 	}
 	params.Set("iss", core.OAuth2Issuer(e.App, collection))
 
-	return e.Redirect(oauth2RedirectStatus(e), oauth2BuildRedirectURL(req.get("redirect_uri"), params))
+	return oauth2Redirect(e, oauth2BuildRedirectURL(req.get("redirect_uri"), params))
 }
 
 // oauth2BuildRedirectURL appends the provided params to the redirect URI

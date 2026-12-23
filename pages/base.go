@@ -56,9 +56,9 @@ const DefaultPrimaryColor = "#16161a"
 
 // Branding defines the hosted pages branding data.
 type Branding struct {
-	Title        string
-	LogoURL      string
-	PrimaryColor template.CSS
+	Title        string       `json:"title"`
+	LogoURL      string       `json:"logoURL,omitempty"`
+	PrimaryColor template.CSS `json:"primaryColor"`
 }
 
 // NewBranding returns the hosted pages branding of the provided auth collection

@@ -100,6 +100,9 @@ func bindOAuth2ServerApi(app core.App, r *router.Router[*core.RequestEvent]) {
 	sub.POST("/login/otp", oauth2ServerLoginOTPRequest).Bind(
 		collectionPathRateLimit("", "oauth2LoginOTP"),
 	)
+	sub.GET("/login/otp", oauth2ServerLoginOTPPage).Bind(
+		collectionPathRateLimit("", "oauth2Login"),
+	)
 	sub.POST("/login/otp/verify", oauth2ServerLoginOTPVerify).Bind(
 		collectionPathRateLimit("", "oauth2LoginOTPVerify", "auth"),
 	)
@@ -252,8 +255,8 @@ func oauth2AllowsRedirectURI(e *core.RequestEvent, client *core.OAuth2Client, ur
 	return client.AllowsRedirectURI(uri, e.App.Settings().Meta.AppURL, e.RequestOrigin())
 }
 
-// oauth2PagesURL returns the base URL of the collection issuer hosted pages
-// used for the browser navigations within a flow (step redirects, form actions and links).
+// oauth2ActionsURL returns the base URL of the collection issuer endpoints
+// used within a flow (form actions and, by default, step redirects and links).
 //
 // It is the same-origin issuer path (without the AppURL scheme and host)
 // so that the browser stays on the host of the authorization request
@@ -261,7 +264,28 @@ func oauth2AllowsRedirectURI(e *core.RequestEvent, client *core.OAuth2Client, ur
 // from the request host (e.g. the default dashboard setup).
 //
 // Note that the issuer identifier ("iss" claim and parameter) is still [core.OAuth2Issuer].
+func oauth2ActionsURL(app core.App, collection *core.Collection) string {
+	return oauth2IssuerPath(app, collection)
+}
+
+// oauth2PagesURL returns the base URL of the pages that the browser is sent to
+// (the collection PagesURL or fallbacks to [oauth2ActionsURL]).
 func oauth2PagesURL(app core.App, collection *core.Collection) string {
+	if v := collection.OAuth2Server.PagesURL; v != "" {
+		return strings.TrimRight(v, "/")
+	}
+
+	return oauth2ActionsURL(app, collection)
+}
+
+// oauth2CookiesPath returns the path of the issuer cookies.
+//
+// The app of a custom PagesURL is outside of the issuer path and has to receive them too.
+func oauth2CookiesPath(app core.App, collection *core.Collection) string {
+	if collection.OAuth2Server.PagesURL != "" {
+		return "/"
+	}
+
 	return oauth2IssuerPath(app, collection)
 }
 
@@ -291,6 +315,14 @@ type oauth2Error struct {
 	// redirectable indicates whether the error could be sent
 	// back to the client redirect_uri (authorization endpoint only).
 	redirectable bool
+
+	// reason optionally narrows the code for the hosted error page.
+	reason string
+}
+
+func (err *oauth2Error) withReason(reason string) *oauth2Error {
+	err.reason = reason
+	return err
 }
 
 func (err *oauth2Error) Error() string {
@@ -464,7 +496,7 @@ func setOAuth2Cookie(e *core.RequestEvent, collection *core.Collection, name str
 	e.SetCookie(&http.Cookie{
 		Name:     name,
 		Value:    value,
-		Path:     oauth2IssuerPath(e.App, collection),
+		Path:     oauth2CookiesPath(e.App, collection),
 		MaxAge:   maxAge,
 		HttpOnly: true,
 		Secure:   oauth2SecureCookies(e, collection),
@@ -495,7 +527,7 @@ func oauth2CSRFToken(e *core.RequestEvent, collection *core.Collection) string {
 	e.SetCookie(&http.Cookie{
 		Name:     oauth2ServerCSRFCookie,
 		Value:    token,
-		Path:     oauth2IssuerPath(e.App, collection),
+		Path:     oauth2CookiesPath(e.App, collection),
 		HttpOnly: true,
 		Secure:   oauth2SecureCookies(e, collection),
 		SameSite: http.SameSiteStrictMode,
@@ -536,12 +568,18 @@ func checkOAuth2FormRequest(e *core.RequestEvent, submittedCSRF string) error {
 }
 
 // oauth2AllowedOrigins returns the list of the allowed hosted pages origins
-// (the Settings.Meta.AppURL origin and the current request host).
+// (the Settings.Meta.AppURL and PagesURL origins and the current request host).
 func oauth2AllowedOrigins(e *core.RequestEvent) []string {
-	result := make([]string, 0, 2)
+	result := make([]string, 0, 4)
 
 	if u, err := url.Parse(e.App.Settings().Meta.AppURL); err == nil && u.Host != "" {
 		result = append(result, strings.ToLower(u.Scheme+"://"+u.Host))
+	}
+
+	if collection, err := findOAuth2ServerCollection(e); err == nil {
+		if u, err := url.Parse(collection.OAuth2Server.PagesURL); err == nil && u.Host != "" {
+			result = append(result, strings.ToLower(u.Scheme+"://"+u.Host))
+		}
 	}
 
 	// the scheme of the current request host is not checked because

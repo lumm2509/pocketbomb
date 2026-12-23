@@ -118,9 +118,10 @@ func oauth2ServerLogout(e *core.RequestEvent) error {
 			}
 
 			return oauth2RenderPage(e, collection, http.StatusOK, "oauth2/message", pages.MessagePage{
+				Code:        "confirm_logout",
 				Heading:     "Sign out",
 				Message:     "Do you want to sign out?",
-				Action:      oauth2PagesURL(e.App, collection) + "/logout",
+				Action:      oauth2ActionsURL(e.App, collection) + "/logout",
 				ActionLabel: "Sign out",
 				CSRF:        oauth2CSRFToken(e, collection),
 				Params:      params,
@@ -168,8 +169,8 @@ func oauth2ServerLogout(e *core.RequestEvent) error {
 			params.Set("state", form.State)
 		}
 
-		return e.Redirect(oauth2RedirectStatus(e), oauth2BuildRedirectURL(form.PostLogoutRedirectURI, params))
+		return oauth2Redirect(e, oauth2BuildRedirectURL(form.PostLogoutRedirectURI, params))
 	}
 
-	return oauth2RenderMessagePage(e, collection, http.StatusOK, "Signed out", "You have been signed out. You can close this window.")
+	return oauth2RenderMessagePage(e, collection, http.StatusOK, "signed_out", "Signed out", "You have been signed out. You can close this window.")
 }

@@ -110,7 +110,7 @@ func oauth2ServerUpstreamCallback(e *core.RequestEvent, data oauth2RedirectData)
 			path = "/login/mfa"
 		}
 
-		return e.Redirect(oauth2RedirectStatus(e), flow.stepURL(e.App, path)+"&error=upstream")
+		return oauth2Redirect(e, flow.stepURL(e.App, path)+"&error=upstream")
 	}
 
 	if data.Error != "" || data.Code == "" {
@@ -147,7 +147,7 @@ func oauth2ServerUpstreamCallback(e *core.RequestEvent, data oauth2RedirectData)
 		return failure(err)
 	}
 
-	return e.Redirect(oauth2RedirectStatus(e), flow.stepURL(e.App, "/login/continue"))
+	return oauth2Redirect(e, oauth2ActionsURL(e.App, flow.collection)+"/login/continue?"+oauth2FlowQuery(flow))
 }
 
 // oauth2FetchUpstreamUser exchanges the upstream authorization code and fetches the upstream OAuth2 user.
