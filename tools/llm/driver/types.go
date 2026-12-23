@@ -21,6 +21,13 @@ const (
 	PartTypeImage      PartType = "image"
 	PartTypeToolCall   PartType = "tool_call"
 	PartTypeToolResult PartType = "tool_result"
+
+	// PartTypeReasoning is what a model thought before answering.
+	//
+	// It has no readable content, only ProviderData, and it must be sent back
+	// unchanged while the same tool calls loop goes on. Drivers ignore the
+	// reasoning of other providers.
+	PartTypeReasoning PartType = "reasoning"
 )
 
 // StopReason defines a normalized response stop reason.
@@ -92,6 +99,24 @@ type Part struct {
 	Image      *Image      `json:"image,omitempty"`
 	ToolCall   *ToolCall   `json:"toolCall,omitempty"`
 	ToolResult *ToolResult `json:"toolResult,omitempty"`
+
+	// ProviderData is set by the driver that returned the part, for the provider
+	// to recognize the part when it is sent back (for example a signature).
+	ProviderData *ProviderData `json:"providerData,omitempty"`
+}
+
+// ProviderData holds opaque data that only the named provider understands.
+type ProviderData struct {
+	Provider string          `json:"provider"`
+	Data     json.RawMessage `json:"data"`
+}
+
+// For returns the data if it belongs to the specified provider.
+func (d *ProviderData) For(provider string) json.RawMessage {
+	if d == nil || d.Provider != provider {
+		return nil
+	}
+	return d.Data
 }
 
 // Image defines an image part (either URL or base64 Data should be set).
@@ -212,8 +237,17 @@ type Request struct {
 
 // Usage defines the request tokens usage.
 type Usage struct {
-	InputTokens  int `json:"inputTokens"`
+	// InputTokens are all the input tokens, including the cached ones.
+	InputTokens int `json:"inputTokens"`
+
 	OutputTokens int `json:"outputTokens"`
+
+	// CacheReadTokens are the InputTokens that were read from the provider cache.
+	CacheReadTokens int `json:"cacheReadTokens,omitempty"`
+
+	// CacheWriteTokens are the InputTokens that were stored in the provider cache
+	// (reported only by providers that charge for it).
+	CacheWriteTokens int `json:"cacheWriteTokens,omitempty"`
 }
 
 // Response defines a normalized LLM generation response.

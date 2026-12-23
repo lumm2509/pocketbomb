@@ -21,6 +21,7 @@ type (
 	Part           = driver.Part
 	Image          = driver.Image
 	ToolCall       = driver.ToolCall
+	ProviderData   = driver.ProviderData
 	ToolResult     = driver.ToolResult
 	Tool           = driver.Tool
 	ToolChoice     = driver.ToolChoice
@@ -43,6 +44,7 @@ const (
 	RoleAssistant = driver.RoleAssistant
 
 	PartTypeText       = driver.PartTypeText
+	PartTypeReasoning  = driver.PartTypeReasoning
 	PartTypeImage      = driver.PartTypeImage
 	PartTypeToolCall   = driver.PartTypeToolCall
 	PartTypeToolResult = driver.PartTypeToolResult
@@ -65,6 +67,7 @@ const (
 	StreamEventToolCallDelta = driver.StreamEventToolCallDelta
 	StreamEventUsage         = driver.StreamEventUsage
 	StreamEventStop          = driver.StreamEventStop
+	StreamEventReasoning     = driver.StreamEventReasoning
 )
 
 var (

@@ -75,11 +75,9 @@ func (d *Driver) Generate(ctx context.Context, req *driver.Request) (*driver.Res
 			switch {
 			case p.FunctionCall != nil:
 				hasToolCalls = true
-				resp.Message.Parts = append(resp.Message.Parts, driver.ToolCallPart(
-					p.FunctionCall.callID(i),
-					p.FunctionCall.Name,
-					p.FunctionCall.args(),
-				))
+				part := driver.ToolCallPart(p.FunctionCall.callID(i), p.FunctionCall.Name, p.FunctionCall.args())
+				part.ProviderData = signatureData(p.ThoughtSignature)
+				resp.Message.Parts = append(resp.Message.Parts, part)
 			case p.Text != "" && !p.Thought:
 				if n := len(resp.Message.Parts); n > 0 && resp.Message.Parts[n-1].Type == driver.PartTypeText {
 					resp.Message.Parts[n-1].Text += p.Text
@@ -145,6 +143,7 @@ func (d *Driver) Stream(ctx context.Context, req *driver.Request) (driver.Stream
 							ID:             p.FunctionCall.callID(toolCallIndex),
 							Name:           p.FunctionCall.Name,
 							ArgumentsDelta: string(p.FunctionCall.args()),
+							ProviderData:   signatureData(p.ThoughtSignature),
 						},
 					})
 					toolCallIndex++
@@ -338,7 +337,13 @@ func convertMessages(messages []driver.Message) ([]map[string]any, error) {
 				if p.ToolCall.ID != "" && !isGeneratedID(p.ToolCall.ID) {
 					fc["id"] = p.ToolCall.ID
 				}
-				parts = append(parts, map[string]any{"functionCall": fc})
+				part := map[string]any{"functionCall": fc}
+				if signature := p.ProviderData.For(providerName); signature != nil {
+					part["thoughtSignature"] = signature
+				}
+				parts = append(parts, part)
+			case driver.PartTypeReasoning:
+				// Gemini keeps its reasoning in the signature of the tool calls
 			case driver.PartTypeToolResult:
 				if p.ToolResult == nil {
 					continue
@@ -440,16 +445,35 @@ func (fc *functionCall) args() json.RawMessage {
 	return fc.Args
 }
 
+// providerName identifies the opaque data of the driver.
+const providerName = "gemini"
+
+// signatureData keeps the signature that must accompany a function call when it is sent back.
+func signatureData(signature string) *driver.ProviderData {
+	if signature == "" {
+		return nil
+	}
+	data, err := json.Marshal(signature)
+	if err != nil {
+		return nil
+	}
+	return &driver.ProviderData{Provider: providerName, Data: data}
+}
+
 type usageMetadata struct {
 	PromptTokenCount     int `json:"promptTokenCount"`
 	CandidatesTokenCount int `json:"candidatesTokenCount"`
 	ThoughtsTokenCount   int `json:"thoughtsTokenCount"`
+
+	// included in PromptTokenCount
+	CachedContentTokenCount int `json:"cachedContentTokenCount"`
 }
 
 func (u usageMetadata) toUsage() driver.Usage {
 	return driver.Usage{
-		InputTokens:  u.PromptTokenCount,
-		OutputTokens: u.CandidatesTokenCount + u.ThoughtsTokenCount,
+		InputTokens:     u.PromptTokenCount,
+		OutputTokens:    u.CandidatesTokenCount + u.ThoughtsTokenCount,
+		CacheReadTokens: u.CachedContentTokenCount,
 	}
 }
 
@@ -459,9 +483,10 @@ type generateResponse struct {
 		FinishReason string `json:"finishReason"`
 		Content      struct {
 			Parts []struct {
-				Text         string        `json:"text"`
-				Thought      bool          `json:"thought"`
-				FunctionCall *functionCall `json:"functionCall"`
+				Text             string        `json:"text"`
+				Thought          bool          `json:"thought"`
+				ThoughtSignature string        `json:"thoughtSignature"`
+				FunctionCall     *functionCall `json:"functionCall"`
 			} `json:"parts"`
 		} `json:"content"`
 	} `json:"candidates"`
