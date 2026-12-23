@@ -30,22 +30,22 @@ func oauth2ServerSignupPage(e *core.RequestEvent) error {
 	}
 
 	if !oauth2SignupAllowed(flow.collection) {
-		return oauth2RenderErrorPage(e, flow.collection, http.StatusNotFound, newOAuth2Error(http.StatusNotFound, oauth2ErrInvalidRequest, "Sign up is not allowed."))
+		return oauth2RenderErrorPage(e, flow.collection, http.StatusNotFound, newOAuth2Error(http.StatusNotFound, oauth2ErrInvalidRequest, "Sign up is not allowed.").withReason("signup_disabled"))
 	}
 
 	if flow.session.Status() != core.AuthSessionStatusPending || flow.record != nil {
 		return oauth2ContinueFlow(e, flow)
 	}
 
-	return oauth2RenderSignupPage(e, flow, http.StatusOK, "", flow.session.LoginHint())
+	return oauth2RenderSignupPage(e, flow, http.StatusOK, nil, flow.session.LoginHint())
 }
 
-func oauth2RenderSignupPage(e *core.RequestEvent, flow *oauth2Flow, status int, errMsg string, email string) error {
+func oauth2RenderSignupPage(e *core.RequestEvent, flow *oauth2Flow, status int, pageErr *pages.Error, email string) error {
 	return oauth2RenderPage(e, flow.collection, status, "oauth2/signup", pages.SignupPage{
 		Form:     oauth2PageForm(e, flow),
 		Client:   oauth2PageClient(flow.client),
-		Error:    errMsg,
-		Action:   oauth2PagesURL(e.App, flow.collection) + "/signup",
+		Error:    pageErr,
+		Action:   oauth2ActionsURL(e.App, flow.collection) + "/signup",
 		Email:    email,
 		LoginURL: flow.stepURL(e.App, "/login"),
 	})
@@ -73,7 +73,7 @@ func oauth2ServerSignupSubmit(e *core.RequestEvent) error {
 	}
 
 	if !oauth2SignupAllowed(flow.collection) {
-		return oauth2RenderErrorPage(e, flow.collection, http.StatusNotFound, newOAuth2Error(http.StatusNotFound, oauth2ErrInvalidRequest, "Sign up is not allowed."))
+		return oauth2RenderErrorPage(e, flow.collection, http.StatusNotFound, newOAuth2Error(http.StatusNotFound, oauth2ErrInvalidRequest, "Sign up is not allowed.").withReason("signup_disabled"))
 	}
 
 	if flow.record != nil {
@@ -81,7 +81,7 @@ func oauth2ServerSignupSubmit(e *core.RequestEvent) error {
 	}
 
 	if form.Password != form.PasswordConfirm {
-		return oauth2RenderSignupPage(e, flow, http.StatusBadRequest, "The passwords don't match.", form.Email)
+		return oauth2RenderSignupPage(e, flow, http.StatusBadRequest, oauth2ErrPasswordMismatch, form.Email)
 	}
 
 	record, err := oauth2CreateGuestRecord(e, flow.collection, map[string]any{
@@ -90,7 +90,7 @@ func oauth2ServerSignupSubmit(e *core.RequestEvent) error {
 		"passwordConfirm":      form.PasswordConfirm,
 	})
 	if err != nil {
-		return oauth2RenderSignupPage(e, flow, http.StatusBadRequest, oauth2ValidationMessage(err, "Failed to create the account."), form.Email)
+		return oauth2RenderSignupPage(e, flow, http.StatusBadRequest, oauth2ValidationError(err, "signup_failed", "Failed to create the account."), form.Email)
 	}
 
 	if !record.Verified() && record.Email() != "" {
@@ -140,12 +140,17 @@ func oauth2CreateGuestRecord(e *core.RequestEvent, collection *core.Collection, 
 	return created, nil
 }
 
-// oauth2ValidationMessage returns a user friendly message from the first field validation error (if any).
-func oauth2ValidationMessage(err error, fallback string) string {
+// oauth2ValidationError returns a page error with the validation code of each rejected field
+// and a user friendly message from the first one (if any).
+func oauth2ValidationError(err error, code string, fallback string) *pages.Error {
+	result := &pages.Error{Code: code, Message: fallback}
+
 	var apiErr *router.ApiError
 	if !errors.As(err, &apiErr) || len(apiErr.Data) == 0 {
-		return fallback
+		return result
 	}
+
+	result.Fields = make(map[string]string, len(apiErr.Data))
 
 	keys := make([]string, 0, len(apiErr.Data))
 	for k := range apiErr.Data {
@@ -155,18 +160,26 @@ func oauth2ValidationMessage(err error, fallback string) string {
 
 	for _, k := range keys {
 		var msg string
+		fieldCode := "validation_invalid_value"
 		switch v := apiErr.Data[k].(type) {
 		case map[string]any:
 			msg = cast.ToString(v["message"])
+			if c := cast.ToString(v["code"]); c != "" {
+				fieldCode = c
+			}
 		case interface{ Error() string }:
 			msg = v.Error()
+			if c, ok := v.(interface{ Code() string }); ok && c.Code() != "" {
+				fieldCode = c.Code()
+			}
 		}
-		if msg != "" {
-			return fallback + " " + k + ": " + msg
+		result.Fields[k] = fieldCode
+		if msg != "" && result.Message == fallback {
+			result.Message = fallback + " " + k + ": " + msg
 		}
 	}
 
-	return fallback
+	return result
 }
 
 // -------------------------------------------------------------------
@@ -225,7 +238,7 @@ func oauth2RenderInvalidLinkPage(e *core.RequestEvent, collection *core.Collecti
 		http.StatusBadRequest,
 		oauth2ErrInvalidRequest,
 		"The link is invalid or has expired.",
-	))
+	).withReason("invalid_link"))
 }
 
 type oauth2AccountTokenForm struct {
@@ -264,14 +277,14 @@ func oauth2ServerPasswordResetPage(e *core.RequestEvent) error {
 	}
 
 	if !collection.PasswordAuth.Enabled {
-		return oauth2RenderErrorPage(e, collection, http.StatusNotFound, newOAuth2Error(http.StatusNotFound, oauth2ErrInvalidRequest, "Password authentication is not enabled."))
+		return oauth2RenderErrorPage(e, collection, http.StatusNotFound, newOAuth2Error(http.StatusNotFound, oauth2ErrInvalidRequest, "Password authentication is not enabled.").withReason("password_disabled"))
 	}
 
 	handle := e.Request.URL.Query().Get("auth_state")
 
 	return oauth2RenderPage(e, collection, http.StatusOK, "oauth2/password_reset", pages.PasswordResetPage{
 		Form:     pages.Form{AuthState: handle, CSRF: oauth2CSRFToken(e, collection)},
-		Action:   oauth2PagesURL(e.App, collection) + "/password-reset",
+		Action:   oauth2ActionsURL(e.App, collection) + "/password-reset",
 		LoginURL: oauth2AccountLoginURL(e.App, collection, handle),
 	})
 }
@@ -290,7 +303,7 @@ func oauth2ServerPasswordResetSubmit(e *core.RequestEvent) error {
 	}
 
 	if !collection.PasswordAuth.Enabled {
-		return oauth2RenderErrorPage(e, collection, http.StatusNotFound, newOAuth2Error(http.StatusNotFound, oauth2ErrInvalidRequest, "Password authentication is not enabled."))
+		return oauth2RenderErrorPage(e, collection, http.StatusNotFound, newOAuth2Error(http.StatusNotFound, oauth2ErrInvalidRequest, "Password authentication is not enabled.").withReason("password_disabled"))
 	}
 
 	form := &oauth2PasswordResetForm{}
@@ -304,13 +317,13 @@ func oauth2ServerPasswordResetSubmit(e *core.RequestEvent) error {
 
 	page := pages.PasswordResetPage{
 		Form:     pages.Form{AuthState: form.AuthState, CSRF: oauth2CSRFToken(e, collection)},
-		Action:   oauth2PagesURL(e.App, collection) + "/password-reset",
+		Action:   oauth2ActionsURL(e.App, collection) + "/password-reset",
 		Email:    form.Email,
 		LoginURL: oauth2AccountLoginURL(e.App, collection, form.AuthState),
 	}
 
 	if form.Email == "" || len(form.Email) > 255 || is.EmailFormat.Validate(form.Email) != nil {
-		page.Error = "Please enter a valid email address."
+		page.Error = oauth2ErrInvalidEmail
 		return oauth2RenderPage(e, collection, http.StatusBadRequest, "oauth2/password_reset", page)
 	}
 
@@ -375,14 +388,14 @@ func oauth2ServerPasswordResetConfirmPage(e *core.RequestEvent) error {
 		return oauth2RenderInvalidLinkPage(e, collection, err)
 	}
 
-	return oauth2RenderPasswordResetConfirmPage(e, collection, http.StatusOK, token, record, "")
+	return oauth2RenderPasswordResetConfirmPage(e, collection, http.StatusOK, token, record, nil)
 }
 
-func oauth2RenderPasswordResetConfirmPage(e *core.RequestEvent, collection *core.Collection, status int, token string, record *core.Record, errMsg string) error {
+func oauth2RenderPasswordResetConfirmPage(e *core.RequestEvent, collection *core.Collection, status int, token string, record *core.Record, pageErr *pages.Error) error {
 	return oauth2RenderPage(e, collection, status, "oauth2/password_reset_confirm", pages.TokenFormPage{
 		CSRF:   oauth2CSRFToken(e, collection),
-		Error:  errMsg,
-		Action: oauth2PagesURL(e.App, collection) + "/password-reset/confirm",
+		Error:  pageErr,
+		Action: oauth2ActionsURL(e.App, collection) + "/password-reset/confirm",
 		Token:  token,
 		Email:  record.Email(),
 	})
@@ -408,11 +421,11 @@ func oauth2ServerPasswordResetConfirmSubmit(e *core.RequestEvent) error {
 	}
 
 	if form.Password == "" || len(form.Password) > 255 {
-		return oauth2RenderPasswordResetConfirmPage(e, collection, http.StatusBadRequest, form.Token, record, "Please enter a new password.")
+		return oauth2RenderPasswordResetConfirmPage(e, collection, http.StatusBadRequest, form.Token, record, oauth2ErrPasswordRequired)
 	}
 
 	if form.Password != form.PasswordConfirm {
-		return oauth2RenderPasswordResetConfirmPage(e, collection, http.StatusBadRequest, form.Token, record, "The passwords don't match.")
+		return oauth2RenderPasswordResetConfirmPage(e, collection, http.StatusBadRequest, form.Token, record, oauth2ErrPasswordMismatch)
 	}
 
 	event := new(core.RecordConfirmPasswordResetRequestEvent)
@@ -434,12 +447,12 @@ func oauth2ServerPasswordResetConfirmSubmit(e *core.RequestEvent) error {
 		}
 
 		if err := ev.App.Save(record); err != nil {
-			return oauth2RenderPasswordResetConfirmPage(e, collection, http.StatusBadRequest, form.Token, record, oauth2ValidationMessage(router.NewBadRequestError("", err), "Failed to set the new password."))
+			return oauth2RenderPasswordResetConfirmPage(e, collection, http.StatusBadRequest, form.Token, record, oauth2ValidationError(router.NewBadRequestError("", err), "password_rejected", "Failed to set the new password."))
 		}
 
 		ev.App.Store().Remove(getPasswordResetResendKey(record))
 
-		return oauth2RenderMessagePage(e, collection, http.StatusOK, "Password changed", "Your password has been changed. You can now sign in with your new password.")
+		return oauth2RenderMessagePage(e, collection, http.StatusOK, "password_changed", "Password changed", "Your password has been changed. You can now sign in with your new password.")
 	})
 
 	return oauth2PageHookError(e, collection, hookErr)
@@ -464,12 +477,12 @@ func oauth2ServerVerifyEmailPage(e *core.RequestEvent) error {
 	}
 
 	if record.Verified() {
-		return oauth2RenderMessagePage(e, collection, http.StatusOK, "Email verified", "Your email address is already verified.")
+		return oauth2RenderMessagePage(e, collection, http.StatusOK, "email_verified", "Email verified", "Your email address is already verified.")
 	}
 
 	return oauth2RenderPage(e, collection, http.StatusOK, "oauth2/verify_email", pages.TokenFormPage{
 		CSRF:   oauth2CSRFToken(e, collection),
-		Action: oauth2PagesURL(e.App, collection) + "/verify-email",
+		Action: oauth2ActionsURL(e.App, collection) + "/verify-email",
 		Token:  token,
 		Email:  record.Email(),
 	})
@@ -522,7 +535,7 @@ func oauth2ServerVerifyEmailSubmit(e *core.RequestEvent) error {
 
 		ev.App.Store().Remove(getVerificationResendKey(record))
 
-		return oauth2RenderMessagePage(e, collection, http.StatusOK, "Email verified", "Your email address has been verified.")
+		return oauth2RenderMessagePage(e, collection, http.StatusOK, "email_verified", "Email verified", "Your email address has been verified.")
 	})
 
 	return oauth2PageHookError(e, collection, hookErr)
@@ -549,7 +562,7 @@ func oauth2ServerVerifyEmailRequestPage(e *core.RequestEvent) error {
 
 	return oauth2RenderPage(e, collection, http.StatusOK, "oauth2/verify_email_request", pages.PasswordResetPage{
 		Form:     pages.Form{AuthState: handle, CSRF: oauth2CSRFToken(e, collection)},
-		Action:   oauth2PagesURL(e.App, collection) + "/verify-email/request",
+		Action:   oauth2ActionsURL(e.App, collection) + "/verify-email/request",
 		LoginURL: oauth2AccountLoginURL(e.App, collection, handle),
 	})
 }
@@ -578,13 +591,13 @@ func oauth2ServerVerifyEmailRequestSubmit(e *core.RequestEvent) error {
 
 	page := pages.PasswordResetPage{
 		Form:     pages.Form{AuthState: form.AuthState, CSRF: oauth2CSRFToken(e, collection)},
-		Action:   oauth2PagesURL(e.App, collection) + "/verify-email/request",
+		Action:   oauth2ActionsURL(e.App, collection) + "/verify-email/request",
 		Email:    form.Email,
 		LoginURL: oauth2AccountLoginURL(e.App, collection, form.AuthState),
 	}
 
 	if form.Email == "" || len(form.Email) > 255 || is.EmailFormat.Validate(form.Email) != nil {
-		page.Error = "Please enter a valid email address."
+		page.Error = oauth2ErrInvalidEmail
 		return oauth2RenderPage(e, collection, http.StatusBadRequest, "oauth2/verify_email_request", page)
 	}
 
@@ -655,14 +668,14 @@ func oauth2ServerEmailChangeConfirmPage(e *core.RequestEvent) error {
 		return oauth2RenderInvalidLinkPage(e, collection, err)
 	}
 
-	return oauth2RenderEmailChangeConfirmPage(e, collection, http.StatusOK, token, newEmail, "")
+	return oauth2RenderEmailChangeConfirmPage(e, collection, http.StatusOK, token, newEmail, nil)
 }
 
-func oauth2RenderEmailChangeConfirmPage(e *core.RequestEvent, collection *core.Collection, status int, token string, newEmail string, errMsg string) error {
+func oauth2RenderEmailChangeConfirmPage(e *core.RequestEvent, collection *core.Collection, status int, token string, newEmail string, pageErr *pages.Error) error {
 	return oauth2RenderPage(e, collection, status, "oauth2/email_change_confirm", pages.TokenFormPage{
 		CSRF:   oauth2CSRFToken(e, collection),
-		Error:  errMsg,
-		Action: oauth2PagesURL(e.App, collection) + "/email-change/confirm",
+		Error:  pageErr,
+		Action: oauth2ActionsURL(e.App, collection) + "/email-change/confirm",
 		Token:  token,
 		Email:  newEmail,
 	})
@@ -686,7 +699,7 @@ func oauth2ServerEmailChangeConfirmSubmit(e *core.RequestEvent) error {
 	}
 
 	if form.Password == "" || len(form.Password) > 255 || !record.ValidatePassword(form.Password) {
-		return oauth2RenderEmailChangeConfirmPage(e, collection, http.StatusBadRequest, form.Token, newEmail, "Invalid password.")
+		return oauth2RenderEmailChangeConfirmPage(e, collection, http.StatusBadRequest, form.Token, newEmail, oauth2ErrInvalidPassword)
 	}
 
 	event := new(core.RecordConfirmEmailChangeRequestEvent)
@@ -700,10 +713,10 @@ func oauth2ServerEmailChangeConfirmSubmit(e *core.RequestEvent) error {
 		ev.Record.SetVerified(true)
 
 		if err := ev.App.Save(ev.Record); err != nil {
-			return oauth2RenderEmailChangeConfirmPage(e, collection, http.StatusBadRequest, form.Token, ev.NewEmail, oauth2ValidationMessage(router.NewBadRequestError("", err), "Failed to change the email address."))
+			return oauth2RenderEmailChangeConfirmPage(e, collection, http.StatusBadRequest, form.Token, ev.NewEmail, oauth2ValidationError(router.NewBadRequestError("", err), "email_rejected", "Failed to change the email address."))
 		}
 
-		return oauth2RenderMessagePage(e, collection, http.StatusOK, "Email changed", "Your email address has been changed.")
+		return oauth2RenderMessagePage(e, collection, http.StatusOK, "email_changed", "Email changed", "Your email address has been changed.")
 	})
 
 	return oauth2PageHookError(e, collection, hookErr)

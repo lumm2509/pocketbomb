@@ -21,6 +21,9 @@ const DefaultVersion = "2023-06-01"
 // (the field is required by the Messages API).
 const DefaultMaxTokens = 4096
 
+// providerName identifies the opaque data of the driver.
+const providerName = "anthropic"
+
 // Supported config.Options keys:
 const (
 	// OptionVersion overrides the "anthropic-version" header (default to [DefaultVersion]).
@@ -79,10 +82,10 @@ func (d *Driver) Generate(ctx context.Context, req *driver.Request) (*driver.Res
 	}
 
 	var result struct {
-		Model      string         `json:"model"`
-		StopReason string         `json:"stop_reason"`
-		Content    []contentBlock `json:"content"`
-		Usage      usage          `json:"usage"`
+		Model      string            `json:"model"`
+		StopReason string            `json:"stop_reason"`
+		Content    []json.RawMessage `json:"content"`
+		Usage      usage             `json:"usage"`
 	}
 
 	raw, err := d.client.PostJSON(ctx, "/messages", d.headers(), body, req.Extra, &result)
@@ -94,12 +97,21 @@ func (d *Driver) Generate(ctx context.Context, req *driver.Request) (*driver.Res
 		Model:      result.Model,
 		Raw:        raw,
 		StopReason: mapStopReason(result.StopReason),
-		Usage:      driver.Usage{InputTokens: result.Usage.InputTokens, OutputTokens: result.Usage.OutputTokens},
+		Usage:      result.Usage.toUsage(),
 		Message:    driver.Message{Role: driver.RoleAssistant},
 	}
 
-	for _, block := range result.Content {
+	for _, rawBlock := range result.Content {
+		var block contentBlock
+		if err := json.Unmarshal(rawBlock, &block); err != nil {
+			return nil, fmt.Errorf("llm: failed to decode anthropic content block: %w", err)
+		}
+
 		switch block.Type {
+		case "thinking", "redacted_thinking":
+			if part := reasoningPart(block, rawBlock); part != nil {
+				resp.Message.Parts = append(resp.Message.Parts, *part)
+			}
 		case "text":
 			resp.Message.Parts = append(resp.Message.Parts, driver.TextPart(block.Text))
 		case "tool_use":
@@ -127,6 +139,7 @@ func (d *Driver) Stream(ctx context.Context, req *driver.Request) (driver.Stream
 	}
 
 	var model string
+	var thinking *contentBlock
 
 	return sse.NewStream(resp.Body, func(ev sse.Event) ([]driver.StreamEvent, bool, error) {
 		if ev.Data == "" {
@@ -143,6 +156,8 @@ func (d *Driver) Stream(ctx context.Context, req *driver.Request) (driver.Stream
 				Text        string `json:"text"`
 				PartialJSON string `json:"partial_json"`
 				StopReason  string `json:"stop_reason"`
+				Thinking    string `json:"thinking"`
+				Signature   string `json:"signature"`
 			} `json:"delta"`
 			Usage usage `json:"usage"`
 		}
@@ -161,10 +176,12 @@ func (d *Driver) Stream(ctx context.Context, req *driver.Request) (driver.Stream
 			return []driver.StreamEvent{{
 				Type:  driver.StreamEventUsage,
 				Model: model,
-				Usage: &driver.Usage{InputTokens: msg.Usage.InputTokens, OutputTokens: msg.Usage.OutputTokens},
+				Usage: new(msg.Usage.toUsage()),
 			}}, false, nil
 		case "content_block_start":
 			switch data.ContentBlock.Type {
+			case "thinking", "redacted_thinking":
+				thinking = &data.ContentBlock
 			case "tool_use":
 				return []driver.StreamEvent{{
 					Type:  driver.StreamEventToolCallDelta,
@@ -182,6 +199,14 @@ func (d *Driver) Stream(ctx context.Context, req *driver.Request) (driver.Stream
 			}
 		case "content_block_delta":
 			switch data.Delta.Type {
+			case "thinking_delta":
+				if thinking != nil {
+					thinking.Thinking += data.Delta.Thinking
+				}
+			case "signature_delta":
+				if thinking != nil {
+					thinking.Signature += data.Delta.Signature
+				}
 			case "text_delta":
 				return []driver.StreamEvent{{Type: driver.StreamEventTextDelta, Text: data.Delta.Text, Model: model}}, false, nil
 			case "input_json_delta":
@@ -191,13 +216,26 @@ func (d *Driver) Stream(ctx context.Context, req *driver.Request) (driver.Stream
 					ToolCall: &driver.ToolCallDelta{Index: data.Index, ArgumentsDelta: data.Delta.PartialJSON},
 				}}, false, nil
 			}
+		case "content_block_stop":
+			if thinking == nil {
+				return nil, false, nil
+			}
+			raw, err := thinking.thinkingJSON()
+			if err != nil {
+				return nil, false, err
+			}
+			part := reasoningPart(*thinking, raw)
+			thinking = nil
+			if part != nil {
+				return []driver.StreamEvent{{Type: driver.StreamEventReasoning, Reasoning: part, Model: model}}, false, nil
+			}
 		case "message_delta":
 			var events []driver.StreamEvent
 			if data.Usage.OutputTokens > 0 || data.Usage.InputTokens > 0 {
 				events = append(events, driver.StreamEvent{
 					Type:  driver.StreamEventUsage,
 					Model: model,
-					Usage: &driver.Usage{InputTokens: data.Usage.InputTokens, OutputTokens: data.Usage.OutputTokens},
+					Usage: new(data.Usage.toUsage()),
 				})
 			}
 			if data.Delta.StopReason != "" {
@@ -214,7 +252,7 @@ func (d *Driver) Stream(ctx context.Context, req *driver.Request) (driver.Stream
 			return nil, false, transport.ParseError("anthropic", 0, []byte(ev.Data))
 		}
 
-		// ping, content_block_stop, thinking deltas, etc.
+		// ping, etc.
 		return nil, false, nil
 	}), nil
 }
@@ -311,12 +349,16 @@ func convertMessages(messages []driver.Message) ([]map[string]any, error) {
 	result := make([]map[string]any, 0, len(messages))
 
 	for _, m := range messages {
-		blocks := make([]map[string]any, 0, len(m.Parts))
+		blocks := make([]any, 0, len(m.Parts))
 
 		for _, p := range m.Parts {
 			switch p.Type {
 			case driver.PartTypeText:
 				blocks = append(blocks, map[string]any{"type": "text", "text": p.Text})
+			case driver.PartTypeReasoning:
+				if data := p.ProviderData.For(providerName); data != nil {
+					blocks = append(blocks, data)
+				}
 			case driver.PartTypeImage:
 				if p.Image == nil {
 					continue
@@ -391,9 +433,45 @@ type contentBlock struct {
 	ID    string          `json:"id"`
 	Name  string          `json:"name"`
 	Input json.RawMessage `json:"input"`
+
+	Thinking  string `json:"thinking"`
+	Signature string `json:"signature"`
+	Data      string `json:"data"`
+}
+
+// thinkingJSON rebuilds a streamed thinking block as the API expects it back.
+func (b contentBlock) thinkingJSON() (json.RawMessage, error) {
+	if b.Type == "redacted_thinking" {
+		return json.Marshal(map[string]string{"type": b.Type, "data": b.Data})
+	}
+	return json.Marshal(map[string]string{"type": b.Type, "thinking": b.Thinking, "signature": b.Signature})
+}
+
+// reasoningPart returns nil for a block that the API would not accept back.
+func reasoningPart(block contentBlock, raw json.RawMessage) *driver.Part {
+	if block.Signature == "" && block.Data == "" {
+		return nil
+	}
+	return &driver.Part{
+		Type:         driver.PartTypeReasoning,
+		ProviderData: &driver.ProviderData{Provider: providerName, Data: raw},
+	}
 }
 
 type usage struct {
 	InputTokens  int `json:"input_tokens"`
 	OutputTokens int `json:"output_tokens"`
+
+	// not included in InputTokens
+	CacheCreationInputTokens int `json:"cache_creation_input_tokens"`
+	CacheReadInputTokens     int `json:"cache_read_input_tokens"`
+}
+
+func (u usage) toUsage() driver.Usage {
+	return driver.Usage{
+		InputTokens:      u.InputTokens + u.CacheCreationInputTokens + u.CacheReadInputTokens,
+		OutputTokens:     u.OutputTokens,
+		CacheReadTokens:  u.CacheReadInputTokens,
+		CacheWriteTokens: u.CacheCreationInputTokens,
+	}
 }

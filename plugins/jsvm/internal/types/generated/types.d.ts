@@ -12117,6 +12117,17 @@ namespace core {
    */
   loginPage: OAuth2ServerLoginPageConfig
   /**
+   * PagesURL is the optional base URL of an app that renders the hosted pages itself.
+   * 
+   * When set, the browser is sent to "{PagesURL}/login", "/login/mfa", "/consent", etc. instead of
+   * the builtin pages and the app performs each step with "Accept: application/json"
+   * requests to the issuer, forwarding the browser cookies in both directions.
+   * 
+   * It must be served from the same host as the issuer because the cookies of the flow
+   * are bound to it (their path becomes "/").
+   */
+  pagesURL: string
+  /**
    * Scopes is an optional list with extra custom scopes that
    * clients can request in addition to the [OAuth2BuiltinScopes].
    */

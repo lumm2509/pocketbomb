@@ -85,12 +85,9 @@ func (d *Driver) Generate(ctx context.Context, req *driver.Request) (*driver.Res
 	}
 
 	resp := &driver.Response{
-		Model: result.Model,
-		Raw:   raw,
-		Usage: driver.Usage{
-			InputTokens:  result.Usage.PromptTokens,
-			OutputTokens: result.Usage.CompletionTokens,
-		},
+		Model:      result.Model,
+		Raw:        raw,
+		Usage:      result.toUsage(),
 		Message:    driver.Message{Role: driver.RoleAssistant},
 		StopReason: driver.StopReasonOther,
 	}
@@ -245,10 +242,7 @@ func (d *Driver) handleStreamEvent(ev sse.Event) ([]driver.StreamEvent, bool, er
 		events = append(events, driver.StreamEvent{
 			Type:  driver.StreamEventUsage,
 			Model: chunk.Model,
-			Usage: &driver.Usage{
-				InputTokens:  chunk.Usage.PromptTokens,
-				OutputTokens: chunk.Usage.CompletionTokens,
-			},
+			Usage: new(chunk.toUsage()),
 		})
 	}
 
@@ -357,6 +351,8 @@ func convertMessages(req *driver.Request) ([]map[string]any, error) {
 
 		for _, p := range m.Parts {
 			switch p.Type {
+			case driver.PartTypeReasoning:
+				// it belongs to other providers
 			case driver.PartTypeText:
 				content = append(content, map[string]any{"type": "text", "text": p.Text})
 			case driver.PartTypeImage:
@@ -484,7 +480,20 @@ type chatResponse struct {
 	Usage struct {
 		PromptTokens     int `json:"prompt_tokens"`
 		CompletionTokens int `json:"completion_tokens"`
+
+		// included in PromptTokens
+		PromptTokensDetails struct {
+			CachedTokens int `json:"cached_tokens"`
+		} `json:"prompt_tokens_details"`
 	} `json:"usage"`
+}
+
+func (r *chatResponse) toUsage() driver.Usage {
+	return driver.Usage{
+		InputTokens:     r.Usage.PromptTokens,
+		OutputTokens:    r.Usage.CompletionTokens,
+		CacheReadTokens: r.Usage.PromptTokensDetails.CachedTokens,
+	}
 }
 
 type chatMessage struct {

@@ -21,17 +21,33 @@ import (
 )
 
 // generic hosted login errors (intentionally vague to prevent accounts enumeration)
-const (
-	oauth2LoginErrInvalidCredentials = "Invalid login credentials."
-	oauth2LoginErrInvalidCode        = "Invalid or expired code."
-	oauth2LoginErrFailed             = "Failed to authenticate. Please try again or use another sign-in method."
-	oauth2LoginErrUpstream           = "Failed to sign in with the selected provider. Please try again or use another sign-in method."
+var (
+	oauth2LoginErrInvalidCredentials = &pages.Error{Code: "invalid_credentials", Message: "Invalid login credentials."}
+	oauth2LoginErrInvalidCode        = &pages.Error{Code: "invalid_code", Message: "Invalid or expired code."}
+	oauth2LoginErrTooManyCodes       = &pages.Error{Code: "too_many_attempts", Message: "Too many attempts, please try again later with a new code."}
+	oauth2LoginErrTooManyAttempts    = &pages.Error{Code: "too_many_attempts", Message: "Too many attempts, please try again later or use another sign-in method."}
+	oauth2LoginErrFailed             = &pages.Error{Code: "failed", Message: "Failed to authenticate. Please try again or use another sign-in method."}
+	oauth2LoginErrUpstream           = &pages.Error{Code: "upstream", Message: "Failed to sign in with the selected provider. Please try again or use another sign-in method."}
+	oauth2ErrInvalidEmail            = &pages.Error{Code: "invalid_email", Message: "Please enter a valid email address."}
+	oauth2ErrPasswordMismatch        = &pages.Error{Code: "password_mismatch", Message: "The passwords don't match."}
+	oauth2ErrPasswordRequired        = &pages.Error{Code: "password_required", Message: "Please enter a new password."}
+	oauth2ErrInvalidPassword         = &pages.Error{Code: "invalid_password", Message: "Invalid password."}
 )
 
-// the predefined (aka. non user controlled) login page errors passed as "error" query parameter
-var oauth2LoginQueryErrors = map[string]string{
-	"upstream": oauth2LoginErrUpstream,
-}
+// the predefined (aka. non user controlled) page errors passed as "error" query parameter
+var oauth2LoginQueryErrors = func() map[string]*pages.Error {
+	result := map[string]*pages.Error{}
+	for _, err := range []*pages.Error{
+		oauth2LoginErrInvalidCredentials,
+		oauth2LoginErrInvalidCode,
+		oauth2LoginErrTooManyCodes,
+		oauth2LoginErrFailed,
+		oauth2LoginErrUpstream,
+	} {
+		result[err.Code] = err
+	}
+	return result
+}()
 
 // oauth2SignupAllowed reports whether the hosted signup page is available for the collection
 // (the guests must be allowed to create records and the password auth must be enabled).
@@ -47,7 +63,7 @@ func oauth2ProviderLinks(e *core.RequestEvent, flow *oauth2Flow) []pages.Provide
 		return nil
 	}
 
-	issuer := oauth2PagesURL(e.App, flow.collection)
+	issuer := oauth2ActionsURL(e.App, flow.collection)
 
 	result := make([]pages.Provider, 0, len(flow.collection.OAuth2.Providers))
 	for _, config := range flow.collection.OAuth2.Providers {
@@ -95,13 +111,13 @@ func oauth2ServerLoginPage(e *core.RequestEvent) error {
 	return oauth2RenderLoginPage(e, flow, http.StatusOK, oauth2LoginQueryErrors[e.Request.URL.Query().Get("error")])
 }
 
-func oauth2RenderLoginPage(e *core.RequestEvent, flow *oauth2Flow, status int, errMsg string) error {
-	issuer := oauth2PagesURL(e.App, flow.collection)
+func oauth2RenderLoginPage(e *core.RequestEvent, flow *oauth2Flow, status int, pageErr *pages.Error) error {
+	issuer := oauth2ActionsURL(e.App, flow.collection)
 
 	page := pages.LoginPage{
 		Form:          oauth2PageForm(e, flow),
 		Client:        oauth2PageClient(flow.client),
-		Error:         errMsg,
+		Error:         pageErr,
 		IdentityLabel: oauth2IdentityLabel(flow.collection),
 		LoginHint:     flow.session.LoginHint(),
 		Providers:     oauth2ProviderLinks(e, flow),
@@ -198,15 +214,15 @@ func oauth2ServerLoginMFAPage(e *core.RequestEvent) error {
 	return oauth2RenderMFAPage(e, flow, http.StatusOK, oauth2LoginQueryErrors[e.Request.URL.Query().Get("error")])
 }
 
-func oauth2RenderMFAPage(e *core.RequestEvent, flow *oauth2Flow, status int, errMsg string) error {
-	issuer := oauth2PagesURL(e.App, flow.collection)
+func oauth2RenderMFAPage(e *core.RequestEvent, flow *oauth2Flow, status int, pageErr *pages.Error) error {
+	issuer := oauth2ActionsURL(e.App, flow.collection)
 
 	password, otp, oauth2 := oauth2RemainingMFAMethods(flow)
 
 	page := pages.MFAPage{
 		Form:      oauth2PageForm(e, flow),
 		Client:    oauth2PageClient(flow.client),
-		Error:     errMsg,
+		Error:     pageErr,
 		UserLabel: oauth2UserLabel(flow.record),
 	}
 
@@ -226,12 +242,16 @@ func oauth2RenderMFAPage(e *core.RequestEvent, flow *oauth2Flow, status int, err
 }
 
 // oauth2RenderFactorError renders the login or the MFA page (if the actor is already identified) with the provided error.
-func oauth2RenderFactorError(e *core.RequestEvent, flow *oauth2Flow, errMsg string) error {
+func oauth2RenderFactorError(e *core.RequestEvent, flow *oauth2Flow, pageErr *pages.Error) error {
+	return oauth2RenderFactorErrorStatus(e, flow, http.StatusBadRequest, pageErr)
+}
+
+func oauth2RenderFactorErrorStatus(e *core.RequestEvent, flow *oauth2Flow, status int, pageErr *pages.Error) error {
 	if flow.record != nil && flow.session.MFARequired() {
-		return oauth2RenderMFAPage(e, flow, http.StatusBadRequest, errMsg)
+		return oauth2RenderMFAPage(e, flow, status, pageErr)
 	}
 
-	return oauth2RenderLoginPage(e, flow, http.StatusBadRequest, errMsg)
+	return oauth2RenderLoginPage(e, flow, status, pageErr)
 }
 
 // loadOAuth2FlowForm binds the submitted form, checks the CSRF and loads the pending flow.
@@ -295,6 +315,16 @@ func oauth2ServerLoginPassword(e *core.RequestEvent) error {
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
 			e.App.Logger().Error("Failed to lookup the hosted login identity", "error", err)
 		}
+	}
+
+	subject := form.Identity
+	if flow.record != nil {
+		subject = flow.record.Id
+	} else if record != nil {
+		subject = record.Email() // the same account has several identities
+	}
+	if err := checkOAuth2SubjectRateLimit(e, flow.collection, core.AuthSessionMethodPassword, subject); err != nil {
+		return oauth2RenderFactorErrorStatus(e, flow, http.StatusTooManyRequests, oauth2LoginErrTooManyAttempts)
 	}
 
 	if record == nil || form.Password == "" || len(form.Password) > 255 || !record.ValidatePassword(form.Password) {
@@ -375,7 +405,7 @@ func oauth2ServerLoginOTPRequest(e *core.RequestEvent) error {
 	record := flow.record // already identified (aka. MFA)
 	if record == nil {
 		if form.Email == "" || len(form.Email) > 255 || is.EmailFormat.Validate(form.Email) != nil {
-			return oauth2RenderFactorError(e, flow, "Please enter a valid email address.")
+			return oauth2RenderFactorError(e, flow, oauth2ErrInvalidEmail)
 		}
 
 		record, err = e.App.FindAuthRecordByEmail(flow.collection, form.Email)
@@ -390,7 +420,7 @@ func oauth2ServerLoginOTPRequest(e *core.RequestEvent) error {
 		}
 	}
 
-	return oauth2RenderOTPPage(e, flow, http.StatusOK, "", oauth2OTPSentInfo)
+	return oauth2RenderOTPPage(e, flow, http.StatusOK, nil, oauth2OTPSentInfo)
 }
 
 // oauth2SendOTP marks the record as identified by the flow session OTP request
@@ -445,7 +475,23 @@ func oauth2SendOTP(e *core.RequestEvent, flow *oauth2Flow, record *core.Record) 
 	return nil
 }
 
-func oauth2RenderOTPPage(e *core.RequestEvent, flow *oauth2Flow, status int, errMsg string, sentInfo string) error {
+// GET {issuer}/login/otp?auth_state=...
+//
+// Shows the code entry again (it tells nothing about whether a code was sent).
+func oauth2ServerLoginOTPPage(e *core.RequestEvent) error {
+	flow, handled, err := loadOAuth2FlowFromRequest(e)
+	if handled {
+		return err
+	}
+
+	if flow.session.Status() != core.AuthSessionStatusPending || !flow.collection.OTP.Enabled {
+		return oauth2ContinueFlow(e, flow)
+	}
+
+	return oauth2RenderOTPPage(e, flow, http.StatusOK, oauth2LoginQueryErrors[e.Request.URL.Query().Get("error")], "")
+}
+
+func oauth2RenderOTPPage(e *core.RequestEvent, flow *oauth2Flow, status int, pageErr *pages.Error, sentInfo string) error {
 	backPath := "/login"
 	if flow.record != nil && flow.session.MFARequired() {
 		backPath = "/login/mfa"
@@ -454,8 +500,8 @@ func oauth2RenderOTPPage(e *core.RequestEvent, flow *oauth2Flow, status int, err
 	return oauth2RenderPage(e, flow.collection, status, "oauth2/otp", pages.OTPPage{
 		Form:     oauth2PageForm(e, flow),
 		Client:   oauth2PageClient(flow.client),
-		Error:    errMsg,
-		Action:   oauth2PagesURL(e.App, flow.collection) + "/login/otp/verify",
+		Error:    pageErr,
+		Action:   oauth2ActionsURL(e.App, flow.collection) + "/login/otp/verify",
 		BackURL:  flow.stepURL(e.App, backPath),
 		SentInfo: sentInfo,
 	})
@@ -515,8 +561,12 @@ func oauth2ServerLoginOTPVerify(e *core.RequestEvent) error {
 		// rate limit rule (once per attempt) as basic enumeration protection
 		if _, ok := limited[otp.RecordRef()]; !ok {
 			limited[otp.RecordRef()] = struct{}{}
-			if err := checkRateLimit(e, "@pb_otp_"+otp.RecordRef(), core.RateLimitRule{MaxRequests: 5, Duration: 180}); err != nil {
-				return oauth2RenderOTPPage(e, flow, http.StatusTooManyRequests, "Too many attempts, please try again later with a new code.", "")
+			err := errors.Join(
+				checkRateLimit(e, "@pb_otp_"+otp.RecordRef(), core.RateLimitRule{MaxRequests: 5, Duration: 180}),
+				checkOAuth2SubjectRateLimit(e, flow.collection, core.AuthSessionMethodOTP, otp.RecordRef()),
+			)
+			if err != nil {
+				return oauth2RenderOTPPage(e, flow, http.StatusTooManyRequests, oauth2LoginErrTooManyCodes, "")
 			}
 		}
 

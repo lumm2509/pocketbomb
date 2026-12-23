@@ -12,6 +12,7 @@ const (
 	StreamEventToolCallDelta StreamEventType = "tool_call_delta"
 	StreamEventUsage         StreamEventType = "usage"
 	StreamEventStop          StreamEventType = "stop"
+	StreamEventReasoning     StreamEventType = "reasoning"
 )
 
 // ToolCallDelta defines a partial tool call stream chunk.
@@ -26,6 +27,9 @@ type ToolCallDelta struct {
 
 	// ArgumentsDelta is a partial JSON arguments string.
 	ArgumentsDelta string `json:"argumentsDelta,omitempty"`
+
+	// ProviderData is set as Part.ProviderData of the tool call.
+	ProviderData *ProviderData `json:"providerData,omitempty"`
 }
 
 // StreamEvent defines a single normalized stream event.
@@ -37,6 +41,9 @@ type StreamEvent struct {
 
 	// ToolCall is set for StreamEventToolCallDelta.
 	ToolCall *ToolCallDelta `json:"toolCall,omitempty"`
+
+	// Reasoning is set for StreamEventReasoning (always as a whole part).
+	Reasoning *Part `json:"reasoning,omitempty"`
 
 	// Usage is set for StreamEventUsage (zero fields are not known yet).
 	Usage *Usage `json:"usage,omitempty"`
@@ -94,7 +101,14 @@ func (a *Accumulator) Add(e StreamEvent) {
 		if e.ToolCall.Name != "" {
 			tc.Name = e.ToolCall.Name
 		}
+		if e.ToolCall.ProviderData != nil {
+			a.parts[idx].ProviderData = e.ToolCall.ProviderData
+		}
 		a.args[idx] = append(a.args[idx], e.ToolCall.ArgumentsDelta...)
+	case StreamEventReasoning:
+		if e.Reasoning != nil {
+			a.parts = append(a.parts, *e.Reasoning)
+		}
 	case StreamEventUsage:
 		if e.Usage != nil {
 			if e.Usage.InputTokens > 0 {
@@ -102,6 +116,12 @@ func (a *Accumulator) Add(e StreamEvent) {
 			}
 			if e.Usage.OutputTokens > 0 {
 				a.usage.OutputTokens = e.Usage.OutputTokens
+			}
+			if e.Usage.CacheReadTokens > 0 {
+				a.usage.CacheReadTokens = e.Usage.CacheReadTokens
+			}
+			if e.Usage.CacheWriteTokens > 0 {
+				a.usage.CacheWriteTokens = e.Usage.CacheWriteTokens
 			}
 		}
 	case StreamEventStop:
