@@ -44,6 +44,7 @@ for every upstream feature. The main differences at the moment are:
 | API keys | Public and private keys bound to OAuth2 clients, with allowed origins, buyer IP and permission ceilings. |
 | Applications | Application catalog, manifests, installs/uninstalls, managed OAuth2 clients and dashboard extensions. |
 | Analytics | Product analytics compatible with the **PostHog SDKs**, stored in **Parquet** (local or S3) or **DuckDB**. |
+| Dashboard | Rewritten in React (see [`ui/README.md`](ui/README.md)). The extensions of the PocketBase dashboard are not compatible. |
 | Other additions | Webhooks, LLM API, sessions/impersonation, staff management. |
 
 Because of the auth changes, the **upstream auth/REST auth documentation does not apply
