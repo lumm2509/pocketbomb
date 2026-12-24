@@ -225,6 +225,7 @@ func (e *RequestEvent) requestInfoOAuth2() RequestInfoOAuth2 {
 		ApplicationInstallationId: data.ApplicationInstallationId,
 		SessionId:                 data.SessionId,
 		Impersonated:              data.Impersonated,
+		External:                  data.External,
 	}
 }
 
@@ -297,6 +298,12 @@ type RequestInfoOAuth2 struct {
 
 	// Impersonated indicates whether the access token is an impersonation token ("act" claim).
 	Impersonated bool `json:"impersonated,omitzero"`
+
+	// External indicates whether the access token was issued by the auth collection
+	// external issuer (see [ExternalIssuerConfig]).
+	//
+	// The external tokens have no local OAuth2 client and are trusted as first-party tokens.
+	External bool `json:"external,omitzero"`
 
 	authRecordId     string
 	authCollectionId string
@@ -409,6 +416,7 @@ func (info *RequestInfo) Clone() *RequestInfo {
 			ApplicationInstallationId: info.OAuth2.ApplicationInstallationId,
 			SessionId:                 info.OAuth2.SessionId,
 			Impersonated:              info.OAuth2.Impersonated,
+			External:                  info.OAuth2.External,
 			authRecordId:              info.OAuth2.authRecordId,
 			authCollectionId:          info.OAuth2.authCollectionId,
 		},

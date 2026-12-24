@@ -95,6 +95,10 @@ func (app *BaseApp) registerSuperuserHooks() {
 			e.Collection.OAuth2.Enabled = false
 			e.Collection.OAuth2.Providers = nil
 
+			// the superusers are always local so that the app
+			// remains accessible when an external issuer is down
+			e.Collection.ExternalIssuer = ExternalIssuerConfig{}
+
 			// force password auth
 			e.Collection.PasswordAuth.Enabled = true
 

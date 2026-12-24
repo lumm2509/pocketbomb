@@ -19,6 +19,7 @@ import (
 	"github.com/lumm2509/pocketbomb/tools/cron"
 	"github.com/lumm2509/pocketbomb/tools/filesystem"
 	"github.com/lumm2509/pocketbomb/tools/hook"
+	"github.com/lumm2509/pocketbomb/tools/issuer"
 	"github.com/lumm2509/pocketbomb/tools/logger"
 	"github.com/lumm2509/pocketbomb/tools/mailer"
 	"github.com/lumm2509/pocketbomb/tools/routine"
@@ -91,6 +92,7 @@ type BaseApp struct {
 	llmLogsWriter       *llmLogsWriter
 	webhooks            *Webhooks
 	analytics           *Analytics
+	issuerVerifier      *issuer.Verifier
 	applicationCatalogs *ApplicationCatalogs
 
 	// app event hooks
@@ -251,6 +253,7 @@ func NewBaseApp(config BaseAppConfig) *BaseApp {
 	app.llmLogsWriter = newLLMLogsWriter(app)
 	app.webhooks = newWebhooks(app)
 	app.analytics = newAnalytics(app)
+	app.issuerVerifier = issuer.NewVerifier()
 	app.applicationCatalogs = newApplicationCatalogs(app)
 
 	// apply config defaults
@@ -1602,6 +1605,7 @@ func (app *BaseApp) registerBaseHooks() {
 	app.registerOAuth2ScopesHooks()
 	app.registerApplicationHooks()
 	app.registerAuthSessionHooks()
+	app.registerExternalIssuerHooks()
 	app.registerNotifyWatcherHooks()
 	app.registerLLMHooks()
 	app.registerAnalyticsHooks()

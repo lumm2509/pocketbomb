@@ -150,6 +150,10 @@ type collectionAuthOptions struct {
 	// as OAuth2/OpenID Connect provider (aka. authorization server).
 	OAuth2Server OAuth2ServerConfig `form:"oauth2Server" json:"oauth2Server"`
 
+	// ExternalIssuer defines options for authenticating the collection records with
+	// the tokens of an external issuer instead of the local auth methods.
+	ExternalIssuer ExternalIssuerConfig `form:"externalIssuer" json:"externalIssuer"`
+
 	// Various token configurations
 	// ---
 	AuthToken          TokenConfig `form:"authToken" json:"authToken"`
@@ -209,6 +213,10 @@ func (o *collectionAuthOptions) validate(cv *collectionValidator) error {
 				"scopes": err,
 			},
 		}
+	}
+
+	if err := o.ExternalIssuer.validate(cv); err != nil {
+		return validation.Errors{"externalIssuer": err}
 	}
 
 	if o.MFA.Enabled {
