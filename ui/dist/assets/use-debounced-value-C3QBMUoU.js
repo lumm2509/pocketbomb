@@ -1,0 +1,1 @@
+import{Kn as e,Yn as t}from"./index-CufQnJXx.js";var n=t(e(),1),r=(e,t=300)=>{let[r,i]=n.useState(e);return n.useEffect(()=>{let n=setTimeout(()=>i(e),t);return()=>clearTimeout(n)},[e,t]),r};export{r as t};
