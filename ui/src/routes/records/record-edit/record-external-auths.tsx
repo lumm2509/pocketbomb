@@ -30,7 +30,7 @@ export const RecordExternalAuths = ({ collection, record }: { collection: Collec
     <RouteDrawer.Body>
       {data?.map((auth) => {
         const provider = providers?.find((p) => p.name === auth.provider)
-        const name = provider?.displayName ?? auth.provider
+        const name = provider?.displayName ?? (auth.provider === "external" ? t("External issuer") : auth.provider)
         return (
           <div key={auth.id} className="flex items-center gap-3 rounded-lg border p-3">
             <ProviderLogo provider={provider} />

@@ -19,6 +19,7 @@ import { parseIndex, randomId, SUPERUSERS } from "@/lib/collections"
 import type { Collection } from "@/lib/js-sdk"
 import { usePermissions } from "@/providers/permissions-provider"
 
+import { ExternalIssuerPanel } from "./external-issuer-panel"
 import { OAuth2ProvidersPanel } from "./oauth2-providers-panel"
 import { OAuth2ServerPanel } from "./oauth2-server-panel"
 
@@ -102,6 +103,11 @@ export const AuthTab = ({ collection }: { collection?: Collection }) => {
       <Section>
         <SectionHeader title={t("Auth methods")} />
         <Accordion type="multiple">
+          {!isSuperusers && !collection?.system && (
+            <Panel value="externalIssuer" title={t("External issuer")} status={!!values.externalIssuer?.enabled}>
+              <ExternalIssuerPanel collection={collection} />
+            </Panel>
+          )}
           <Panel value="passwordAuth" title={t("Identity/Password")} status={!!values.passwordAuth?.enabled}>
             <SwitchField name="passwordAuth.enabled" label={t("Enable")} />
             <Form.Field
