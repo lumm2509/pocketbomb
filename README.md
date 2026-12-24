@@ -43,6 +43,8 @@ for every upstream feature. The main differences at the moment are:
 | Authorization | Real **RBAC** with the built-in `Owner` role, staff roles, per-collection/system permissions and scopes. |
 | API keys | Public and private keys bound to OAuth2 clients, with allowed origins, buyer IP and permission ceilings. |
 | Applications | Application catalog, manifests, installs/uninstalls, managed OAuth2 clients and dashboard extensions. |
+| Analytics | Product analytics compatible with the **PostHog SDKs**, stored in **Parquet** (local or S3) or **DuckDB**. |
+| Dashboard | Rewritten in React (see [`ui/README.md`](ui/README.md)). The extensions of the PocketBase dashboard are not compatible. |
 | Other additions | Webhooks, LLM API, sessions/impersonation, staff management. |
 
 Because of the auth changes, the **upstream auth/REST auth documentation does not apply
@@ -150,6 +152,33 @@ discover the generated types and fields.
 
 The `OnGraphQLRequest` hook is available in Go and JSVM to inspect or modify the query,
 variables and operation name, or to short-circuit the request.
+
+### Analytics
+
+PocketBomb can receive the events of the official [PostHog SDKs](https://posthog.com/docs/libraries).
+Enable it and copy the project token from **Settings -> Analytics** in the dashboard, then use
+`{APP_URL}/api/analytics` as the PostHog host:
+
+```js
+import posthog from "posthog-js"
+
+posthog.init("YOUR_PROJECT_TOKEN", { api_host: "http://127.0.0.1:8090/api/analytics" })
+posthog.capture("purchase", { amount: 10.5 })
+```
+
+The events are stored with one of these providers:
+
+| Provider | Storage | Requirements |
+|----------|---------|--------------|
+| `parquet` (default) | Compressed files in `pb_data` or in a S3 compatible storage. | None. |
+| `duckdb` | A DuckDB database in `pb_data`, faster with large volumes. | An executable built with `CGO_ENABLED=1 go build -tags duckdb`. |
+
+Changing the provider doesn't move the existing events.
+
+The events can be also tracked from Go with `app.Analytics().Track("USER_ID", "purchase", map[string]any{"amount": 10.5})`.
+
+The capture, batch, identify and alias calls are supported. Session replay, feature flags,
+experiments and surveys are not (the SDKs receive an empty configuration for them).
 
 ### Protected resources (resource servers)
 

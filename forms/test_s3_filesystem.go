@@ -11,15 +11,16 @@ import (
 )
 
 const (
-	s3FilesystemStorage = "storage"
-	s3FilesystemBackups = "backups"
+	s3FilesystemStorage   = "storage"
+	s3FilesystemBackups   = "backups"
+	s3FilesystemAnalytics = "analytics"
 )
 
 // TestS3Filesystem defines a S3 filesystem connection test.
 type TestS3Filesystem struct {
 	app core.App
 
-	// The name of the filesystem - storage or backups
+	// The name of the filesystem - storage, backups or analytics
 	Filesystem string `form:"filesystem" json:"filesystem"`
 }
 
@@ -34,7 +35,7 @@ func (form *TestS3Filesystem) Validate() error {
 		validation.Field(
 			&form.Filesystem,
 			validation.Required,
-			validation.In(s3FilesystemStorage, s3FilesystemBackups),
+			validation.In(s3FilesystemStorage, s3FilesystemBackups, s3FilesystemAnalytics),
 		),
 	)
 }
@@ -47,9 +48,12 @@ func (form *TestS3Filesystem) Submit() error {
 
 	var s3Config core.S3Config
 
-	if form.Filesystem == s3FilesystemBackups {
+	switch form.Filesystem {
+	case s3FilesystemBackups:
 		s3Config = form.app.Settings().Backups.S3
-	} else {
+	case s3FilesystemAnalytics:
+		s3Config = form.app.Settings().Analytics.S3
+	default:
 		s3Config = form.app.Settings().S3
 	}
 

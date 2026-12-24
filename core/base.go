@@ -90,6 +90,7 @@ type BaseApp struct {
 	auxNonconcurrentDB  dbx.Builder
 	llmLogsWriter       *llmLogsWriter
 	webhooks            *Webhooks
+	analytics           *Analytics
 	applicationCatalogs *ApplicationCatalogs
 
 	// app event hooks
@@ -249,6 +250,7 @@ func NewBaseApp(config BaseAppConfig) *BaseApp {
 
 	app.llmLogsWriter = newLLMLogsWriter(app)
 	app.webhooks = newWebhooks(app)
+	app.analytics = newAnalytics(app)
 	app.applicationCatalogs = newApplicationCatalogs(app)
 
 	// apply config defaults
@@ -1602,6 +1604,7 @@ func (app *BaseApp) registerBaseHooks() {
 	app.registerAuthSessionHooks()
 	app.registerNotifyWatcherHooks()
 	app.registerLLMHooks()
+	app.registerAnalyticsHooks()
 	app.registerWebhooksHooks()
 }
 

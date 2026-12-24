@@ -1,0 +1,1 @@
+import{An as e,P as t,Rn as n}from"./index-CVU5p9PG.js";var r=e(),i=()=>r.jsx(n,{replace:!0,to:t()[0]?.items[0]?.to??`/`});export{i as Component};

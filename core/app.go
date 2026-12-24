@@ -606,6 +606,9 @@ type App interface {
 	// (topics registry, dispatcher, test sends and redeliveries).
 	Webhooks() *Webhooks
 
+	// Analytics returns the app product analytics service.
+	Analytics() *Analytics
+
 	// ---------------------------------------------------------------
 
 	// FindAllOAuth2ClientsByCollection returns all OAuth2Client models
