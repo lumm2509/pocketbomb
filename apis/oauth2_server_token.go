@@ -88,6 +88,11 @@ func oauth2ServerToken(e *core.RequestEvent) error {
 		return oauth2JSONError(e, newOAuth2Error(http.StatusBadRequest, oauth2ErrInvalidRequest, "Failed to read the request body."))
 	}
 
+	// with an external issuer only the staff impersonation tokens are issued locally
+	if collection.ExternalIssuer.Enabled && form.GrantType != oauth2GrantTypeTokenExchange {
+		return oauth2JSONError(e, newOAuth2Error(http.StatusBadRequest, oauth2ErrUnsupportedGrantType, externalIssuerForbiddenMessage))
+	}
+
 	// the built-in dashboard client (of the _superusers issuer) is allowed
 	// to perform token exchange (impersonation) with any issuer
 	clientCollection := collection

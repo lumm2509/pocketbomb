@@ -127,6 +127,7 @@ func (app *BaseApp) registerExternalAuthHooks() {
 			for name := range auth.Providers {
 				providerNames = append(providerNames, name)
 			}
+			providerNames = append(providerNames, ExternalIssuerProvider)
 
 			provider := e.Record.GetString("provider")
 			if err := validation.Validate(provider, validation.Required, validation.In(providerNames...)); err != nil {
@@ -141,7 +142,9 @@ func (app *BaseApp) registerExternalAuthHooks() {
 	// delete all pre-existing external auths on verified upgrade
 	app.OnRecordUpdateExecute().Bind(&hook.Handler[*RecordEvent]{
 		Func: func(e *RecordEvent) error {
-			if !e.Record.Collection().IsAuth() {
+			// note: with an external issuer the links are its verified subjects
+			// (there are no other auth methods with which a record could be pre-hijacked)
+			if !e.Record.Collection().IsAuth() || e.Record.Collection().ExternalIssuer.Enabled {
 				return e.Next()
 			}
 

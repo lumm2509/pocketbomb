@@ -1,1 +1,0 @@
-import{Mn as e,wn as t}from"./index-CVU5p9PG.js";var n=()=>t({queryKey:[`graphql`,`collections`],queryFn:()=>e.admin.graphql.collections()});export{n as t};

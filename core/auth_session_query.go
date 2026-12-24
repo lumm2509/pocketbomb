@@ -559,6 +559,11 @@ func (app *BaseApp) checkAuthSessionTokenClaims(record *Record, sid string, clie
 		return nil
 	}
 
+	// with an external issuer only the staff impersonation tokens are issued locally
+	if record.Collection().ExternalIssuer.Enabled && row.Impersonator == "" {
+		return errors.New("the auth collection accepts only the tokens of its external issuer")
+	}
+
 	if row.Parent != "" && !slices.Contains(row.Scopes, OAuth2ScopeOfflineAccess) {
 		if !row.RootExists ||
 			row.RootStatus != AuthSessionStatusActive ||

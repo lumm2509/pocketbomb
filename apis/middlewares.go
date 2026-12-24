@@ -262,7 +262,12 @@ func loadAuthToken() *hook.Handler[*core.RequestEvent] {
 
 			record, err := e.App.FindAuthRecordByToken(token, core.TokenTypeAuth)
 			if err != nil {
-				e.App.Logger().Debug("loadAuthToken failure", "error", err)
+				externalErr := loadExternalAuthToken(e, token)
+				if errors.Is(externalErr, core.ErrNoExternalIssuer) {
+					e.App.Logger().Debug("loadAuthToken failure", "error", err)
+				} else if externalErr != nil {
+					e.App.Logger().Debug("loadAuthToken external issuer failure", "error", externalErr)
+				}
 			} else if record != nil {
 				e.Auth = record
 				e.Set(core.RequestEventKeyOAuth2, newAuthTokenOAuth2Info(e.App, record, token))

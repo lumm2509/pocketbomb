@@ -22,6 +22,10 @@ func recordRequestVerification(e *core.RequestEvent) error {
 		return e.BadRequestError("All superusers are verified by default.", nil)
 	}
 
+	if collection.ExternalIssuer.Enabled {
+		return e.BadRequestError(externalIssuerForbiddenMessage, nil)
+	}
+
 	record := e.Auth
 	if record == nil || record.Collection().Id != collection.Id {
 		return e.UnauthorizedError("The request requires valid record authorization token.", nil)

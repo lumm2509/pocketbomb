@@ -50,6 +50,14 @@ migrate((app) => {
     "emailChangeToken": {
       "duration": 1800
     },
+    "externalIssuer": {
+      "audience": "",
+      "createRecords": false,
+      "enabled": false,
+      "issuer": "",
+      "jwksURL": "",
+      "linkByEmail": false
+    },
     "fields": [
       {
         "autogeneratePattern": "[a-z0-9]{15}",
@@ -247,6 +255,14 @@ func init() {
 			"deleteRule": null,
 			"emailChangeToken": {
 				"duration": 1800
+			},
+			"externalIssuer": {
+				"audience": "",
+				"createRecords": false,
+				"enabled": false,
+				"issuer": "",
+				"jwksURL": "",
+				"linkByEmail": false
 			},
 			"fields": [
 				{
@@ -535,6 +551,14 @@ migrate((app) => {
     "emailChangeToken": {
       "duration": 1800
     },
+    "externalIssuer": {
+      "audience": "",
+      "createRecords": false,
+      "enabled": false,
+      "issuer": "",
+      "jwksURL": "",
+      "linkByEmail": false
+    },
     "fields": [
       {
         "autogeneratePattern": "[a-z0-9]{15}",
@@ -735,6 +759,14 @@ func init() {
 			"deleteRule": null,
 			"emailChangeToken": {
 				"duration": 1800
+			},
+			"externalIssuer": {
+				"audience": "",
+				"createRecords": false,
+				"enabled": false,
+				"issuer": "",
+				"jwksURL": "",
+				"linkByEmail": false
 			},
 			"fields": [
 				{

@@ -42,7 +42,7 @@ export const CollectionForm = ({ collection, defaultValues }: { collection?: Col
       { value: "rules", label: t("API rules"), hasErrors: Object.keys(errors).some((k) => k.endsWith("Rule")) },
     ]
     if (type === "auth") {
-      const names = ["authAlert", "passwordAuth", "oauth2", "otp", "mfa", "oauth2Server", "defaultRoles"]
+      const names = ["authAlert", "passwordAuth", "oauth2", "otp", "mfa", "externalIssuer", "oauth2Server", "defaultRoles"]
       result.push({
         value: "auth",
         label: t("Authentication"),

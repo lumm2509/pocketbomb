@@ -11,6 +11,7 @@ import (
 	"github.com/lumm2509/pocketbomb/tools/cron"
 	"github.com/lumm2509/pocketbomb/tools/filesystem"
 	"github.com/lumm2509/pocketbomb/tools/hook"
+	"github.com/lumm2509/pocketbomb/tools/issuer"
 	"github.com/lumm2509/pocketbomb/tools/llm"
 	"github.com/lumm2509/pocketbomb/tools/mailer"
 	"github.com/lumm2509/pocketbomb/tools/store"
@@ -933,6 +934,22 @@ type App interface {
 	//
 	// Returns an error if the JWT is invalid, expired or not associated to an auth collection record.
 	FindAuthRecordByToken(token string, validTypes ...string) (*Record, error)
+
+	// FindAuthRecordByExternalToken verifies the provided access token of an external issuer
+	// (see [ExternalIssuerConfig]) and returns its auth record and claims.
+	//
+	// The record is linked or created on the first use of the token subject
+	// (if allowed by the collection options).
+	//
+	// Returns [ErrNoExternalIssuer] if there is no auth collection that trusts the token issuer.
+	//
+	// Note that the collection AuthRule is not evaluated.
+	FindAuthRecordByExternalToken(ctx context.Context, token string) (*Record, *issuer.Claims, error)
+
+	// RevokeExternalSessions verifies the provided back-channel logout token of the collection
+	// external issuer and rejects from now on the access tokens of the logged out session
+	// (or all previously issued access tokens of the subject if the logout token has no session).
+	RevokeExternalSessions(ctx context.Context, collection *Collection, logoutToken string) (*issuer.LogoutClaims, error)
 
 	// FindAuthRecordByEmail finds the auth record associated with the provided email.
 	//
