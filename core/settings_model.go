@@ -137,6 +137,7 @@ type settings struct {
 	Webhooks     WebhooksConfig             `form:"webhooks" json:"webhooks"`
 	Applications ApplicationsConfig         `form:"applications" json:"applications"`
 	GraphQL      GraphQLConfig              `form:"graphql" json:"graphql"`
+	Analytics    AnalyticsConfig            `form:"analytics" json:"analytics"`
 }
 
 // Settings defines the PocketBase app settings.
@@ -186,7 +187,8 @@ func newDefaultSettings() *Settings {
 			Applications: ApplicationsConfig{
 				Catalogs: []ApplicationCatalogSource{},
 			},
-			GraphQL: newDefaultGraphQLConfig(),
+			GraphQL:   newDefaultGraphQLConfig(),
+			Analytics: newDefaultAnalyticsConfig(),
 			Batch: BatchConfig{
 				Enabled:     false,
 				MaxRequests: 50,
@@ -325,6 +327,7 @@ func (s *Settings) PostValidate(ctx context.Context, app App) error {
 		validation.Field(&s.Webhooks),
 		validation.Field(&s.Applications),
 		validation.Field(&s.GraphQL),
+		validation.Field(&s.Analytics),
 	)
 }
 
@@ -420,6 +423,7 @@ func (s *Settings) MarshalJSON() ([]byte, error) {
 		&copy.SMTP.Password,
 		&copy.S3.Secret,
 		&copy.Backups.S3.Secret,
+		&copy.Analytics.S3.Secret,
 	}
 
 	// mask all sensitive fields

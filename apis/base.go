@@ -58,6 +58,7 @@ func NewRouter(app core.App) (*router.Router[*core.RequestEvent], error) {
 	bindPermissionsApi(app, apiGroup)
 	bindApplicationsApi(app, apiGroup)
 	bindGraphQLApi(app, apiGroup)
+	bindAnalyticsApi(app, apiGroup)
 
 	// OAuth2 server (aka. OpenID Connect provider) routes
 	bindOAuth2ServerApi(app, pbRouter)
