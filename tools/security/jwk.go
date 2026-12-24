@@ -106,6 +106,26 @@ func CheckPrivateKeyAlg(key crypto.Signer, alg string) error {
 	return nil
 }
 
+// CheckPublicKeyAlg checks whether the public key is suitable for the specified JWT signing algorithm.
+func CheckPublicKeyAlg(key crypto.PublicKey, alg string) error {
+	switch alg {
+	case JWTAlgRS256:
+		k, ok := key.(*rsa.PublicKey)
+		if !ok || k.N.BitLen() < rsaKeyBits {
+			return fmt.Errorf("RS256 requires RSA public key with at least %d bits", rsaKeyBits)
+		}
+	case JWTAlgES256:
+		k, ok := key.(*ecdsa.PublicKey)
+		if !ok || k.Curve != elliptic.P256() {
+			return errors.New("ES256 requires ECDSA P-256 public key")
+		}
+	default:
+		return fmt.Errorf("unsupported signing algorithm %q", alg)
+	}
+
+	return nil
+}
+
 // -------------------------------------------------------------------
 
 // JWK defines a public JSON Web Key as described in RFC 7517 and RFC 7518.
