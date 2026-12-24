@@ -1,0 +1,1 @@
+var e=e=>e==null?`null`:typeof e==`number`||typeof e==`boolean`?String(e):e instanceof Date?`'${e.toISOString().replace(`T`,` `)}'`:`'${String(e).replace(/\\(?=')/g,`\\\\`).replace(/'/g,`\\'`)}'`,t=(...e)=>{let t=e.filter(e=>!!e&&!!e.trim());return t.length>1?t.map(e=>`(${e})`).join(` && `):t[0]??``};export{t as n,e as t};
