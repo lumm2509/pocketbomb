@@ -52,6 +52,7 @@ const (
 	PermissionResourceWebhooks      = "webhooks"
 	PermissionResourceLLM           = "llm"
 	PermissionResourceAnalytics     = "analytics"
+	PermissionResourceVectors       = "vectors"
 	PermissionResourceOAuth2Clients = "oauth2_clients"
 	PermissionResourceRoles         = "roles"
 	PermissionResourceStaff         = "staff"
@@ -137,7 +138,7 @@ var readWrite = []string{PermissionLevelRead, PermissionLevelWrite}
 //   - sql (raw SQL bypasses everything)
 //
 // Only the resources marked as ApplicationGrantable could be granted to the application
-// installations (settings read, collections read, logs, crons, webhooks, llm, analytics and app_proxy);
+// installations (settings read, collections read, logs, crons, webhooks, llm, analytics, vectors and app_proxy);
 // the staff, roles, sessions, impersonate, oauth2_clients and applications resources
 // (and the Owner only levels) are never grantable to an application.
 var PermissionResources = []PermissionResource{
@@ -152,6 +153,7 @@ var PermissionResources = []PermissionResource{
 	applicationGrantable(newPermissionResource(PermissionResourceWebhooks, "Webhooks", readWrite, nil, "")),
 	applicationGrantable(newPermissionResource(PermissionResourceLLM, "LLM", readWrite, nil, "")),
 	applicationGrantable(newPermissionResource(PermissionResourceAnalytics, "Analytics", readWrite, nil, "")),
+	applicationGrantable(newPermissionResource(PermissionResourceVectors, "Vectors (index the records to search them by meaning)", []string{PermissionLevelWrite}, nil, "")),
 	newPermissionResource(PermissionResourceOAuth2Clients, "OAuth2 clients", readWrite, nil, ""),
 	newPermissionResource(PermissionResourceRoles, "Roles", readWrite, nil, ""),
 	newPermissionResource(PermissionResourceStaff, "Staff (superusers)", readWrite, nil, ""),

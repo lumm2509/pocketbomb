@@ -134,9 +134,18 @@ func (d *Driver) Embed(ctx context.Context, req *driver.EmbedRequest) (*driver.E
 		return nil, driver.ErrMissingModel
 	}
 
+	contents := req.AllContents()
+	input := make([]string, len(contents))
+	for i, c := range contents {
+		if c.Text == "" && len(c.Data) > 0 {
+			return nil, fmt.Errorf("%w: %s embeddings of %s files", driver.ErrUnsupported, d.config.Provider, c.MimeType)
+		}
+		input[i] = c.Text
+	}
+
 	body := map[string]any{
 		"model": req.Model,
-		"input": req.Input,
+		"input": input,
 	}
 	if req.Dimensions > 0 {
 		body["dimensions"] = req.Dimensions
@@ -158,7 +167,7 @@ func (d *Driver) Embed(ctx context.Context, req *driver.EmbedRequest) (*driver.E
 		return nil, err
 	}
 
-	embeddings := make([][]float64, len(req.Input))
+	embeddings := make([][]float64, len(input))
 	for i, item := range result.Data {
 		idx := item.Index
 		if idx < 0 || idx >= len(embeddings) {

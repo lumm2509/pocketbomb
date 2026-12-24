@@ -237,3 +237,29 @@ func TestGeminiEmbed(t *testing.T) {
 		t.Fatalf("Unexpected embeddings %v", resp.Embeddings)
 	}
 }
+
+func TestGeminiEmbedContents(t *testing.T) {
+	srv := newFakeServer(t, 200, "application/json", `{"embeddings":[{"values":[0.1]},{"values":[0.2]}]}`)
+	client := newTestClient(t, llm.Config{Provider: "gemini", BaseURL: srv.URL, APIKey: "k"})
+	contents := []llm.EmbedContent{{Text: "a"}, {Data: []byte("img"), MimeType: "image/png"}}
+
+	_, err := client.Embed(context.Background(), &llm.EmbedRequest{Model: "gemini-embedding-2", Contents: contents, Purpose: llm.EmbedPurposeDocument})
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertJSON(t, `{"requests":[
+		{"model":"models/gemini-embedding-2","content":{"parts":[{"text":"title: none | text: a"}]}},
+		{"model":"models/gemini-embedding-2","content":{"parts":[{"inlineData":{"mimeType":"image/png","data":"aW1n"}}]}}
+	]}`, srv.last(t).Body)
+
+	// the text only model has a parameter in place of the instructions
+	_, err = client.Embed(context.Background(), &llm.EmbedRequest{Model: "gemini-embedding-001", Contents: contents[:1], Purpose: llm.EmbedPurposeQuery})
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertJSON(t, `{"requests":[{"model":"models/gemini-embedding-001","content":{"parts":[{"text":"a"}]},"taskType":"RETRIEVAL_QUERY"}]}`, srv.last(t).Body)
+
+	if _, err = client.Embed(context.Background(), &llm.EmbedRequest{Model: "gemini-embedding-001", Contents: contents}); !errors.Is(err, llm.ErrUnsupported) {
+		t.Fatalf("Expected ErrUnsupported, got %v", err)
+	}
+}

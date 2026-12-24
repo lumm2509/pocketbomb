@@ -404,6 +404,22 @@ type App interface {
 	// DeleteOldLogs delete all logs that are created before createdBefore.
 	DeleteOldLogs(createdBefore time.Time) error
 
+	// SaveVectors replaces the vectors of the record with the ones of the specified contents,
+	// so that the record could be found by their meaning with [App.SearchVectors].
+	//
+	// The vectors are NOT updated when the record changes, but they are deleted with it.
+	SaveVectors(ctx context.Context, record *Record, contents ...VectorContent) error
+
+	// DeleteVectors deletes all vectors of the record.
+	DeleteVectors(record *Record) error
+
+	// SearchVectors returns the collection records whose contents are the
+	// closest in meaning to the text, starting with the closest one.
+	//
+	// The optional records query must select only the ids of the records to search in
+	// (e.g. the ones that the user can view).
+	SearchVectors(ctx context.Context, collection *Collection, records *dbx.SelectQuery, text string, limit int) ([]*VectorMatch, error)
+
 	// LLMLogQuery returns a new LLMLog select query.
 	LLMLogQuery() *dbx.SelectQuery
 

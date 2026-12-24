@@ -13,7 +13,7 @@ import (
 // forkMigrationsTotal is the number of the system migrations applied after
 // the last upstream one (auth v2, llm logs, webhooks, webhook deliveries, rbac, applications,
 // api keys, application proxy, oauth2 resources, analytics and external issuer).
-const forkMigrationsTotal = 11
+const forkMigrationsTotal = 12
 
 // forkCollections are the system collections created by the fork migrations.
 var forkCollections = []string{
@@ -51,6 +51,10 @@ func downToUpstream(t testing.TB, app core.App) {
 		if app.AuxHasTable(table) {
 			t.Fatalf("Expected the %q aux table to be removed by the down migrations", table)
 		}
+	}
+
+	if app.HasTable(core.VectorsTableName) {
+		t.Fatal("Expected the vectors table to be removed by the down migrations")
 	}
 
 	if app.HasTable(core.ExternalIssuerRevocationsTableName) {

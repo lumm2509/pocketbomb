@@ -30,6 +30,8 @@ type (
 	StopReason     = driver.StopReason
 	EmbedRequest   = driver.EmbedRequest
 	EmbedResponse  = driver.EmbedResponse
+	EmbedContent   = driver.EmbedContent
+	EmbedPurpose   = driver.EmbedPurpose
 	APIError       = driver.APIError
 )
 
@@ -59,6 +61,9 @@ const (
 	ToolChoiceNone     = driver.ToolChoiceNone
 	ToolChoiceRequired = driver.ToolChoiceRequired
 	ToolChoiceTool     = driver.ToolChoiceTool
+
+	EmbedPurposeQuery    = driver.EmbedPurposeQuery
+	EmbedPurposeDocument = driver.EmbedPurposeDocument
 
 	ResponseFormatText = driver.ResponseFormatText
 	ResponseFormatJSON = driver.ResponseFormatJSON
