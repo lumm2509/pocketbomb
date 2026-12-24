@@ -19,6 +19,10 @@ func recordRequestEmailChange(e *core.RequestEvent) error {
 		return e.BadRequestError("All superusers can change their emails directly.", nil)
 	}
 
+	if collection.ExternalIssuer.Enabled {
+		return e.BadRequestError(externalIssuerForbiddenMessage, nil)
+	}
+
 	record := e.Auth
 	if record == nil {
 		return e.UnauthorizedError("The request requires valid auth record.", nil)

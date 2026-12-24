@@ -147,7 +147,7 @@ func resolveAPIKey(e *core.RequestEvent) (*core.RequestInfoAPIKey, error) {
 	// the access token (if any) must be issued to the same client
 	if e.Auth != nil {
 		oauth2, _ := e.Get(core.RequestEventKeyOAuth2).(*core.RequestInfoOAuth2)
-		if oauth2 == nil || oauth2.ClientId != client.ClientId() {
+		if !isSameTokenClient(e.App, e.Auth, oauth2, client.ClientId()) {
 			return nil, e.UnauthorizedError("The access token and the API key must belong to the same OAuth2 client.", nil)
 		}
 	}

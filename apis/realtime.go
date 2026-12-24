@@ -253,7 +253,7 @@ func realtimeSetSubscriptions(e *core.RequestEvent) error {
 		// (when the key is sent with the subscribe request this is already checked by the API key middleware)
 		if apiKey != nil && e.Auth != nil {
 			oauth2, _ := e.Get(core.RequestEventKeyOAuth2).(*core.RequestInfoOAuth2)
-			if oauth2 == nil || oauth2.ClientId != apiKey.ClientId {
+			if !isSameTokenClient(e.App, e.Auth, oauth2, apiKey.ClientId) {
 				return e.UnauthorizedError("The access token and the API key must belong to the same OAuth2 client.", nil)
 			}
 		}
@@ -458,7 +458,8 @@ func bindRealtimeEvents(app core.App) {
 				return err
 			}
 
-			if cached != nil && cached.AuthToken.Secret != e.Collection.AuthToken.Secret {
+			if cached != nil &&
+				(cached.AuthToken.Secret != e.Collection.AuthToken.Secret || cached.ExternalIssuer != e.Collection.ExternalIssuer) {
 				if err := realtimeUnsetClientsAuthByCollection(e.App, e.Collection); err != nil {
 					app.Logger().Warn(
 						"Failed to remove client(s) associated to the changed auth collection",
@@ -766,7 +767,7 @@ func realtimeBroadcastRecord(app core.App, action string, record *core.Record, d
 							Auth:    clientAuth,
 						}
 						if clientAuth != nil {
-							if oauth2Data, _ := client.Get(RealtimeClientOAuth2Key).(core.RequestInfoOAuth2); oauth2Data.ClientId != "" {
+							if oauth2Data, _ := client.Get(RealtimeClientOAuth2Key).(core.RequestInfoOAuth2); oauth2Data.ClientId != "" || oauth2Data.External {
 								requestInfo.OAuth2 = oauth2Data
 							}
 						}

@@ -72,6 +72,7 @@ func bindOAuth2ServerApi(app core.App, r *router.Router[*core.RequestEvent]) {
 
 	sub := r.Group("/oauth2/{collection}")
 	sub.Bind(oauth2ApplicationsIssuerGuard())
+	sub.Bind(externalIssuerGuard())
 
 	sub.GET("/.well-known/openid-configuration", oauth2ServerDiscovery)
 	sub.GET("/.well-known/oauth-authorization-server", oauth2ServerDiscovery)
@@ -180,6 +181,11 @@ func bindOAuth2ServerApi(app core.App, r *router.Router[*core.RequestEvent]) {
 	)
 	sub.POST("/logout", oauth2ServerLogout).Bind(
 		collectionPathRateLimit("", "oauth2Logout"),
+	)
+
+	// logout notifications of the collection external issuer
+	sub.POST("/backchannel-logout", externalIssuerBackchannelLogout).Bind(
+		collectionPathRateLimit("", "oauth2BackchannelLogout"),
 	)
 
 	// superuser only management endpoints (client secret, keys rotation)

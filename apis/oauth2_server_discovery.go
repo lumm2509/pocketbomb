@@ -78,6 +78,10 @@ func newOAuth2DiscoveryDocument(app core.App, collection *core.Collection) *oaut
 		grantTypes = []string{oauth2GrantTypeClientCredentials, oauth2GrantTypeTokenExchange}
 	}
 
+	if collection.ExternalIssuer.Enabled {
+		grantTypes = []string{oauth2GrantTypeTokenExchange}
+	}
+
 	promptValues := []string{oauth2PromptNone, oauth2PromptLogin, oauth2PromptConsent}
 	if oauth2SignupAllowed(collection) {
 		promptValues = append(promptValues, oauth2PromptCreate)
