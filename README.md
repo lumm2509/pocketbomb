@@ -41,6 +41,7 @@ for every upstream feature. The main differences at the moment are:
 | Auth | Vanilla PocketBase auth was replaced by **OAuth2/OIDC** (authorization code + PKCE, refresh rotation, token exchange, hosted login/consent pages). |
 | Resource servers | Protected resources per issuer (**Resource Indicators**, RFC 8707): the allowed clients get **JWT access tokens** (RFC 9068, `typ: at+jwt`) for other services, verifiable offline with the issuer JWKS, with custom claims from `OnOAuth2TokenRequest`. |
 | Authorization | Real **RBAC** with the built-in `Owner` role, staff roles, per-collection/system permissions and scopes. |
+| External issuer | An auth collection can take its tokens and sessions from **another OpenID Connect issuer** (or a small gateway in front of any auth vendor) while the rules, roles and relations stay in PocketBomb. |
 | API keys | Public and private keys bound to OAuth2 clients, with allowed origins, buyer IP and permission ceilings. |
 | Applications | Application catalog, manifests, installs/uninstalls, managed OAuth2 clients and dashboard extensions. |
 | Analytics | Product analytics compatible with the **PostHog SDKs**, stored in **Parquet** (local or S3) or **DuckDB**. |
@@ -220,6 +221,56 @@ app.OnOAuth2TokenRequest("users").BindFunc(func(e *core.OAuth2TokenRequestEvent)
 
 The resource tokens are not accepted by PocketBomb itself, and since they are verified
 offline a revoked session is cut off when they expire (the refresh token is rejected right away).
+
+### External issuer (bring your own auth)
+
+An auth collection can authenticate its records with the tokens of an external issuer instead
+of the local sign in methods. If the auth vendor is not compatible with the contract below,
+put a small web app (gateway) in front of it that signs in the user with the vendor and issues
+its own tokens. PocketBomb knows only the gateway, so replacing the vendor doesn't affect it.
+
+Enable it from **Collection options -> Auth -> External issuer**, or with
+`collection.ExternalIssuer`. The clients then send the issuer token to all APIs as usual:
+`Authorization: Bearer TOKEN`.
+
+**What the issuer must provide**
+
+- `GET {issuer}/.well-known/openid-configuration` with at least `issuer` and `jwks_uri`
+  (not needed if the JWKS URL is set in the collection options).
+- The JWKS with the public keys. Each key needs a `kid`; `RS256` (2048+ bits) and `ES256` are supported.
+- JWT access tokens with a `kid` header and these claims:
+
+| Claim | Required | Description |
+|-------|----------|-------------|
+| `iss` | yes | Exactly the configured issuer. |
+| `aud` | yes | Must contain the configured audience. |
+| `sub` | yes | Stable and never reused id of the user. |
+| `iat`, `exp` | yes | The lifetime can be up to 24h, but 5-15 minutes is recommended. |
+| `sid` | recommended | Session id. Needed to end a single session. |
+| `email`, `email_verified` | recommended | `email` is needed if the collection requires it. A verified email is kept in sync and could be used to link the existing records. |
+| `name`, `preferred_username`, `picture` | no | Saved on record creation in the fields mapped in the collection OAuth2 options. |
+
+**Logout.** The tokens are verified offline, so an ended session works until its token expires
+unless the issuer notifies it. Send an
+[OpenID Connect back-channel logout](https://openid.net/specs/openid-connect-backchannel-1_0.html)
+token, signed with the same keys, to end the session `sid` (or all sessions of `sub` if there is no `sid`):
+
+```sh
+curl -X POST https://example.com/oauth2/users/backchannel-logout -d logout_token=...
+```
+
+**What stays in PocketBomb**
+
+- Each user has a regular auth record, linked to the issuer `sub` in `_externalAuths`. It is created on
+  the first request (`createRecords`) or linked to the record with the same verified email (`linkByEmail`).
+- The roles are assigned only in PocketBomb. Role or scope claims in the token are ignored.
+- The collection `authRule` is checked on every request, e.g. `blocked = false` cuts off a user right away.
+  Deleting the record is not enough, because with `createRecords` it is created again on the next request.
+- The staff can still impersonate the users. `_superusers` always signs in locally,
+  so the dashboard remains accessible if the issuer is down.
+
+The issuer must use https. For local development run the app with `--dev`, or enable
+the private targets in the webhooks settings, to allow `http://localhost` issuers.
 
 ### Building and running the repo example
 
