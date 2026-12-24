@@ -45,6 +45,7 @@ func NewRouter(app core.App) (*router.Router[*core.RequestEvent], error) {
 	bindInstallerApi(app, apiGroup)
 	bindLogsApi(app, apiGroup)
 	bindLLMApi(app, apiGroup)
+	bindVectorApi(app, apiGroup)
 	bindWebhooksApi(app, apiGroup)
 	bindBackupApi(app, apiGroup)
 	bindCronApi(app, apiGroup)

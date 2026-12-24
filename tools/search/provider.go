@@ -225,9 +225,9 @@ func (s *Provider) Parse(urlQuery string) error {
 	return nil
 }
 
-// Exec executes the search provider and fills/scans
-// the provided `items` slice with the found models.
-func (s *Provider) Exec(items any) (*Result, error) {
+// BuildQuery returns a copy of the base query with the
+// provider's filters and sorting applied (but without pagination).
+func (s *Provider) BuildQuery() (*dbx.SelectQuery, error) {
 	if s.query == nil {
 		return nil, ErrEmptyQuery
 	}
@@ -278,6 +278,18 @@ func (s *Provider) Exec(items any) (*Result, error) {
 	if err := s.fieldResolver.UpdateQuery(&modelsQuery); err != nil {
 		return nil, err
 	}
+
+	return &modelsQuery, nil
+}
+
+// Exec executes the search provider and fills/scans
+// the provided `items` slice with the found models.
+func (s *Provider) Exec(items any) (*Result, error) {
+	query, err := s.BuildQuery()
+	if err != nil {
+		return nil, err
+	}
+	modelsQuery := *query
 
 	// normalize page
 	if s.page <= 0 {

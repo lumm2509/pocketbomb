@@ -1608,6 +1608,7 @@ func (app *BaseApp) registerBaseHooks() {
 	app.registerExternalIssuerHooks()
 	app.registerNotifyWatcherHooks()
 	app.registerLLMHooks()
+	app.registerVectorHooks()
 	app.registerAnalyticsHooks()
 	app.registerWebhooksHooks()
 }

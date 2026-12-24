@@ -271,18 +271,61 @@ func (r *Response) ToolCalls() []*ToolCall {
 	return r.Message.ToolCalls()
 }
 
+// EmbedPurpose defines what the embeddings are going to be used for.
+type EmbedPurpose string
+
+const (
+	EmbedPurposeQuery    EmbedPurpose = "query"
+	EmbedPurposeDocument EmbedPurpose = "document"
+)
+
+// EmbedContent defines a single text or file to embed.
+type EmbedContent struct {
+	Text string `json:"text,omitempty"`
+
+	// Data and MimeType are used only if Text is empty.
+	Data     []byte `json:"data,omitempty"`
+	MimeType string `json:"mimeType,omitempty"`
+}
+
 // EmbedRequest defines a normalized embeddings request.
 type EmbedRequest struct {
 	// Model is the embeddings model id (required).
 	Model string `json:"model"`
 
+	// Input is the list with the texts to embed.
+	//
+	// It is ignored if Contents is set.
 	Input []string `json:"input"`
+
+	// Contents is the list with the texts and files to embed, one vector for each.
+	//
+	// Drivers return [ErrUnsupported] for the files that their API can't embed.
+	Contents []EmbedContent `json:"contents,omitempty"`
+
+	// Purpose is an optional hint used only by the models that
+	// make different vectors for the searches and for what is searched.
+	Purpose EmbedPurpose `json:"purpose,omitempty"`
 
 	// Dimensions is the optional output vectors size (if supported by the model).
 	Dimensions int `json:"dimensions,omitempty"`
 
 	// Extra specifies raw provider specific body fields (see [Request.Extra]).
 	Extra map[string]any `json:"extra,omitempty"`
+}
+
+// AllContents returns the request Contents or, if not set, its Input as such.
+func (r *EmbedRequest) AllContents() []EmbedContent {
+	if len(r.Contents) > 0 {
+		return r.Contents
+	}
+
+	result := make([]EmbedContent, len(r.Input))
+	for i, text := range r.Input {
+		result[i] = EmbedContent{Text: text}
+	}
+
+	return result
 }
 
 // EmbedResponse defines a normalized embeddings response.
