@@ -1,0 +1,38 @@
+<section class="announcement scheme-{{ section.settings.scheme }}" style="padding:{{ section.settings.padding }}px 0"><div class="page flow flow--horizontal align-{{ section.settings.align }}" style="--gap:32px">{{ content_for_blocks }}</div></section>
+{% stylesheet %}
+.announcement{font-size:.875rem}
+.announcement .text p{margin:0}
+.announcement .flow{flex-wrap:wrap}
+.announcement .flow>*{flex:none}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Announcement bar",
+  "icon": "megaphone",
+  "settings": [
+    {"type": "alignment", "id": "align", "label": "Alignment", "default": "center"},
+    {"type": "range", "id": "padding", "label": "Padding", "default": 10, "min": 0, "max": 40, "step": 2, "unit": "px"},
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Color scheme",
+      "default": "dark",
+      "options": [
+        {"value": "default", "label": "Default"},
+        {"value": "soft", "label": "Soft"},
+        {"value": "dark", "label": "Dark"},
+        {"value": "accent", "label": "Accent"}
+      ]
+    }
+  ],
+  "blocks": ["text", "link", "icon"],
+  "presets": [
+    {
+      "name": "Announcement bar",
+      "category": "Header",
+      "blocks": {"text-1": {"type": "text", "settings": {"text": "<p>Welcome to our store</p>"}}},
+      "order": ["text-1"]
+    }
+  ]
+}
+{% endschema %}

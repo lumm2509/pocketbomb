@@ -26,7 +26,7 @@ import (
 	"golang.org/x/crypto/acme/autocert"
 )
 
-const defaultCSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http://127.0.0.1:* https://tile.openstreetmap.org data: blob:; connect-src 'self' http://127.0.0.1:* https://nominatim.openstreetmap.org; script-src 'self' http://127.0.0.1:*; frame-ancestors 'none'"
+const defaultCSP = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http://127.0.0.1:* https://tile.openstreetmap.org data: blob:; worker-src 'self'; connect-src 'self' http://127.0.0.1:* https://nominatim.openstreetmap.org; script-src 'self' http://127.0.0.1:*; frame-ancestors 'none'"
 
 // requestEventKeyDashboardNonce is the event store key of the dashboard index script nonce.
 const requestEventKeyDashboardNonce = "__dashboardNonce"
@@ -36,7 +36,7 @@ var dashboardScriptTagRegex = regexp.MustCompile(`<script\b`)
 // dashboardCSP returns the dashboard Content-Security-Policy of the request: [defaultCSP] with the scripts
 // limited to the ones started by the provided per-request nonce (the app proxy and pb_public paths share the
 // dashboard origin; none for the responses that aren't the index) and, when there are
-// active installations with extensions, the frame-src with exactly their origins.
+// active installations with extensions, the frame-src with their origins (and 'self' for the website previews).
 func dashboardCSP(app core.App, nonce string) string {
 	if nonce != "" {
 		return dashboardCSPWithScriptSrc(app, "script-src 'nonce-"+nonce+"' 'strict-dynamic'")
@@ -53,7 +53,7 @@ func dashboardCSPWithScriptSrc(app core.App, scriptSrc string) string {
 		return csp
 	}
 
-	return csp + "; frame-src " + strings.Join(origins, " ")
+	return csp + "; frame-src 'self' " + strings.Join(origins, " ")
 }
 
 // bindDashboardRoute registers the dashboard static route: the index is served
@@ -276,6 +276,13 @@ func Serve(app core.App, config ServeConfig) error {
 
 	// trigger the OnServe hook and start the tcp listener
 	serveHookErr := app.OnServe().Trigger(serveEvent, func(e *core.ServeEvent) error {
+		// the website is the fallback of all missing routes
+		//
+		// note: the pattern is the most general one so that it never conflicts with the user defined routes
+		if !e.Router.HasRoute("", "/") {
+			e.Router.Route("", "/", Website(nil, false)).Bind(Gzip())
+		}
+
 		handler, err := e.Router.BuildMux()
 		if err != nil {
 			return err
@@ -312,6 +319,8 @@ func Serve(app core.App, config ServeConfig) error {
 		} else {
 			listener = e.Listener
 		}
+
+		e.App.Website().Start()
 
 		if e.InstallerFunc != nil {
 			app := e.App

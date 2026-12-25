@@ -312,7 +312,7 @@ func TestDashboardFrameSrcCSP(t *testing.T) {
 	}
 	defer app.Cleanup()
 
-	base := "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http://127.0.0.1:* https://tile.openstreetmap.org data: blob:; connect-src 'self' http://127.0.0.1:* https://nominatim.openstreetmap.org; script-src 'none'; frame-ancestors 'none'"
+	base := "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http://127.0.0.1:* https://tile.openstreetmap.org data: blob:; worker-src 'self'; connect-src 'self' http://127.0.0.1:* https://nominatim.openstreetmap.org; script-src 'none'; frame-ancestors 'none'"
 
 	router, err := appRouterWithServe(t, app)
 	if err != nil {
@@ -335,7 +335,7 @@ func TestDashboardFrameSrcCSP(t *testing.T) {
 
 	first := extInstall(t, app, "csp-first", core.Permissions{})
 
-	if v := csp(); v != base+"; frame-src https://ext.example.com" {
+	if v := csp(); v != base+"; frame-src 'self' https://ext.example.com" {
 		t.Fatalf("Unexpected CSP %q", v)
 	}
 
@@ -369,14 +369,14 @@ func TestDashboardFrameSrcCSP(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if v := csp(); v != base+"; frame-src https://a.example.com:8443 https://ext.example.com" {
+	if v := csp(); v != base+"; frame-src 'self' https://a.example.com:8443 https://ext.example.com" {
 		t.Fatalf("Unexpected CSP %q", v)
 	}
 
 	if err := app.UninstallApplication(second.Installation); err != nil {
 		t.Fatal(err)
 	}
-	if v := csp(); v != base+"; frame-src https://ext.example.com" {
+	if v := csp(); v != base+"; frame-src 'self' https://ext.example.com" {
 		t.Fatalf("Unexpected CSP after the uninstall %q", v)
 	}
 

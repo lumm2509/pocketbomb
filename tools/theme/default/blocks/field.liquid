@@ -1,0 +1,28 @@
+<label {{ block.attributes }}>{{ block.settings.label }}{% if block.settings.type == 'textarea' %}<textarea name="{{ block.settings.name }}" rows="5"{% if block.settings.required %} required{% endif %}></textarea>{% else %}<input type="{{ block.settings.type }}" name="{{ block.settings.name }}"{% if block.settings.required %} required{% endif %}>{% endif %}</label>
+{% schema %}
+{
+  "name": "Form field",
+  "icon": "text",
+  "settings": [
+    {"type": "text", "id": "label", "label": "Label", "default": "Name"},
+    {"type": "text", "id": "name", "label": "Collection field", "default": "name"},
+    {
+      "type": "select",
+      "id": "type",
+      "label": "Type",
+      "default": "text",
+      "options": [
+        {"value": "text", "label": "Text"},
+        {"value": "email", "label": "Email"},
+        {"value": "tel", "label": "Phone"},
+        {"value": "number", "label": "Number"},
+        {"value": "date", "label": "Date"},
+        {"value": "url", "label": "Link"},
+        {"value": "textarea", "label": "Long text"}
+      ]
+    },
+    {"type": "checkbox", "id": "required", "label": "Required", "default": true}
+  ],
+  "presets": [{"name": "Form field", "category": "Basic", "settings": {"label": "Name", "name": "name"}}]
+}
+{% endschema %}

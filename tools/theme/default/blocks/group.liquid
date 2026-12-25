@@ -1,0 +1,67 @@
+<div class="group width-{{ block.settings.width }} {% if block.settings.scheme != 'none' %}scheme-{{ block.settings.scheme }} {% endif %}flow flow--{{ block.settings.direction }} align-{{ block.settings.align }} valign-{{ block.settings.valign }}{% if block.settings.stack %} flow--stack{% endif %}" style="--gap:{{ block.settings.gap }}px;--w:{{ block.settings.custom_width }}%;padding:{{ block.settings.padding }}px;border-radius:{{ block.settings.radius }}px{% if block.settings.border %};border:1px solid var(--line){% endif %}" {{ block.attributes }}>{{ content_for_blocks }}</div>
+{% schema %}
+{
+  "name": "Group",
+  "icon": "group",
+  "settings": [
+    {"type": "header", "label": "Layout"},
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "default": "vertical",
+      "options": [{"value": "vertical", "label": "Vertical"}, {"value": "horizontal", "label": "Horizontal"}]
+    },
+    {"type": "alignment", "id": "align", "label": "Alignment", "default": "left"},
+    {
+      "type": "select",
+      "id": "valign",
+      "label": "Position",
+      "default": "center",
+      "options": [{"value": "start", "label": "Top"}, {"value": "center", "label": "Center"}, {"value": "end", "label": "Bottom"}]
+    },
+    {"type": "range", "id": "gap", "label": "Gap", "default": 16, "min": 0, "max": 80, "step": 4, "unit": "px"},
+    {"type": "checkbox", "id": "stack", "label": "Stack on mobile", "default": true, "visible_if": {"direction": "horizontal"}},
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "fill",
+      "options": [{"value": "fit", "label": "Fit"}, {"value": "fill", "label": "Fill"}, {"value": "custom", "label": "Custom"}]
+    },
+    {
+      "type": "range",
+      "id": "custom_width",
+      "label": "Custom width",
+      "default": 50,
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "visible_if": {"width": "custom"}
+    },
+    {"type": "header", "label": "Appearance"},
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Color scheme",
+      "default": "none",
+      "options": [
+        {"value": "none", "label": "None"},
+        {"value": "default", "label": "Default"},
+        {"value": "soft", "label": "Soft"},
+        {"value": "dark", "label": "Dark"},
+        {"value": "accent", "label": "Accent"}
+      ]
+    },
+    {"type": "checkbox", "id": "border", "label": "Border", "default": false},
+    {"type": "range", "id": "radius", "label": "Corner radius", "default": 0, "min": 0, "max": 80, "step": 2, "unit": "px"},
+    {"type": "range", "id": "padding", "label": "Padding", "default": 0, "min": 0, "max": 80, "step": 4, "unit": "px"}
+  ],
+  "blocks": ["*"],
+  "presets": [
+    {"name": "Group", "category": "Layout", "settings": {"direction": "vertical"}},
+    {"name": "Row", "category": "Layout", "settings": {"direction": "horizontal"}}
+  ]
+}
+{% endschema %}

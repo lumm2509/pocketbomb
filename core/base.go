@@ -92,6 +92,7 @@ type BaseApp struct {
 	llmLogsWriter       *llmLogsWriter
 	webhooks            *Webhooks
 	analytics           *Analytics
+	website             *Website
 	issuerVerifier      *issuer.Verifier
 	applicationCatalogs *ApplicationCatalogs
 
@@ -253,6 +254,7 @@ func NewBaseApp(config BaseAppConfig) *BaseApp {
 	app.llmLogsWriter = newLLMLogsWriter(app)
 	app.webhooks = newWebhooks(app)
 	app.analytics = newAnalytics(app)
+	app.website = newWebsite(app)
 	app.issuerVerifier = issuer.NewVerifier()
 	app.applicationCatalogs = newApplicationCatalogs(app)
 
@@ -1610,6 +1612,8 @@ func (app *BaseApp) registerBaseHooks() {
 	app.registerLLMHooks()
 	app.registerAnalyticsHooks()
 	app.registerWebhooksHooks()
+	app.registerWebsiteHooks()
+	app.registerAgentTokenHooks()
 }
 
 // getLoggerMinLevel returns the logger min level based on the

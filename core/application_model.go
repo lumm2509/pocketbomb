@@ -325,23 +325,18 @@ func (m *ApplicationInstallation) WebhookSecret() string {
 	return m.GetString("webhookSecret")
 }
 
-// ProxyPrefix returns the "proxyPrefix" record field value (the effective app proxy path prefix).
-func (m *ApplicationInstallation) ProxyPrefix() string {
-	return m.GetString("proxyPrefix")
-}
-
 // ProxySubpath returns the "proxySubpath" record field value (the effective app proxy path subpath).
 func (m *ApplicationInstallation) ProxySubpath() string {
 	return m.GetString("proxySubpath")
 }
 
-// ProxyPathPrefix returns the public "/{prefix}/{subpath}" proxy path (empty if the installation has none).
+// ProxyPathPrefix returns the public "/application/{subpath}" proxy path (empty if the installation has none).
 func (m *ApplicationInstallation) ProxyPathPrefix() string {
 	if m.ProxySubpath() == "" {
 		return ""
 	}
 
-	return "/" + m.ProxyPrefix() + "/" + m.ProxySubpath()
+	return "/" + ApplicationProxyPathPrefix + "/" + m.ProxySubpath()
 }
 
 // -------------------------------------------------------------------

@@ -1,0 +1,43 @@
+{% assign src = block.settings.image %}
+{% if src != blank or preview %}
+<figure class="media ratio-{{ block.settings.ratio }}" style="--w:{{ block.settings.width }}%;border-radius:{{ block.settings.radius }}px;object-fit:{{ block.settings.fit }}" {{ block.attributes }}>
+  {% if block.settings.url != blank %}<a href="{{ block.settings.url }}">{% endif %}
+  {% render 'image', src: src, alt: block.settings.alt %}
+  {% if block.settings.url != blank %}</a>{% endif %}
+</figure>
+{% endif %}
+{% schema %}
+{
+  "name": "Image",
+  "icon": "image",
+  "settings": [
+    {"type": "image", "id": "image", "label": "Image"},
+    {"type": "text", "id": "alt", "label": "Alternative text"},
+    {"type": "url", "id": "url", "label": "Link"},
+    {"type": "header", "label": "Appearance"},
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "Aspect ratio",
+      "default": "auto",
+      "options": [
+        {"value": "auto", "label": "Original"},
+        {"value": "square", "label": "Square"},
+        {"value": "portrait", "label": "Portrait"},
+        {"value": "landscape", "label": "Landscape"},
+        {"value": "wide", "label": "Wide"}
+      ]
+    },
+    {
+      "type": "select",
+      "id": "fit",
+      "label": "Fit",
+      "default": "cover",
+      "options": [{"value": "cover", "label": "Cover"}, {"value": "contain", "label": "Contain"}]
+    },
+    {"type": "range", "id": "width", "label": "Width", "default": 100, "min": 10, "max": 100, "step": 5, "unit": "%"},
+    {"type": "range", "id": "radius", "label": "Corner radius", "default": 8, "min": 0, "max": 80, "step": 2, "unit": "px"}
+  ],
+  "presets": [{"name": "Image", "category": "Basic"}]
+}
+{% endschema %}

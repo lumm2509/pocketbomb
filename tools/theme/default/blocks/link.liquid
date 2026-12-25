@@ -1,0 +1,30 @@
+{% if block.blocks.size > 0 %}<details class="menu" name="menu" {{ block.attributes }}><summary class="link">{{ block.settings.label }}</summary><div class="menu__list">{{ content_for_blocks }}</div></details>{% else %}<a class="link" href="{{ block.settings.url }}" {{ block.attributes }}{% if block.settings.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ block.settings.label }}</a>{% endif %}
+{% stylesheet %}
+.menu{position:relative}
+.menu summary{cursor:pointer;list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary::after{content:"";display:inline-block;width:.4em;height:.4em;margin:0 0 .15em .5em;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.menu__list{position:absolute;z-index:20;top:calc(100% + .75rem);left:0;display:grid;gap:.75rem;min-width:12rem;padding:1rem;background:var(--background);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 8px 30px #0001}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Link",
+  "icon": "link",
+  "settings": [
+    {"type": "text", "id": "label", "label": "Label", "default": "Link"},
+    {"type": "url", "id": "url", "label": "Link", "default": "/"},
+    {"type": "checkbox", "id": "new_tab", "label": "Open in a new tab", "default": false}
+  ],
+  "blocks": ["link"],
+  "presets": [
+    {"name": "Link", "category": "Basic", "settings": {"label": "Link", "url": "/"}},
+    {
+      "name": "Submenu",
+      "category": "Layout",
+      "settings": {"label": "Menu"},
+      "blocks": {"link-1": {"type": "link", "settings": {"label": "Link", "url": "/"}}},
+      "order": ["link-1"]
+    }
+  ]
+}
+{% endschema %}

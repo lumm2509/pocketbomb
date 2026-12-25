@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/lumm2509/pocketbomb/core"
-	"github.com/lumm2509/pocketbomb/tools/hook"
 	"github.com/lumm2509/pocketbomb/tools/router"
 	"github.com/lumm2509/pocketbomb/tools/security"
 )
@@ -57,69 +56,45 @@ var applicationProxyStrippedResponseHeaders = []string{
 	"Service-Worker-Allowed",
 }
 
-// bindApplicationProxyRoutes registers the public app proxy routes.
+// bindApplicationProxyRoutes registers the public app proxy routes ("/application/{subpath}/{rest...}").
+//
+// The whole "/application/" path is reserved: the unknown subpaths are
+// 404 errors and never fall back to the static files or the website.
 //
 // note: the methods are explicit since a method-less pattern
-// would conflict with the "GET /{path...}" static catch-all.
-//
-// NB! A custom route that overlaps with them without being more specific or more
-// general (e.g. "/{a}/foo/bar") makes the mux panic at startup (intentionally loud).
+// would conflict with the "GET /{path...}" catch-all.
 func bindApplicationProxyRoutes(app core.App, r *router.Router[*core.RequestEvent]) {
-	for _, prefix := range core.ApplicationProxyPrefixes {
-		for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodOptions} {
-			for _, suffix := range []string{"", "/{rest...}"} {
-				r.Route(method, "/"+prefix+"/{subpath}"+suffix, applicationProxy(r, prefix)).
-					Bind(BodyLimit(core.ApplicationProxyMaxBodySize))
-			}
+	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete, http.MethodOptions} {
+		for _, suffix := range []string{"", "/{rest...}"} {
+			r.Route(method, "/"+core.ApplicationProxyPathPrefix+"/{subpath}"+suffix, applicationProxy).
+				Bind(BodyLimit(core.ApplicationProxyMaxBodySize))
 		}
 	}
 }
 
-func applicationProxy(r *router.Router[*core.RequestEvent], prefix string) func(*core.RequestEvent) error {
-	return func(e *core.RequestEvent) error {
-		subpath := e.Request.PathValue("subpath")
-
-		installation, application, manifest, err := e.App.FindActiveApplicationProxy(prefix, subpath)
-		if err != nil {
-			return applicationProxyFallthrough(r, e, err)
-		}
-
-		// public route, but a sent (and not loaded) token never falls back to a guest request
-		// (the invalid API keys are rejected by their middleware)
-		if e.Auth == nil && getAuthTokenFromRequest(e) != "" {
-			return e.UnauthorizedError("Invalid or expired authorization token.", nil)
-		}
-
-		event := new(core.ApplicationProxyRequestEvent)
-		event.RequestEvent = e
-		event.Application = application
-		event.Installation = installation
-
-		return e.App.OnApplicationProxyRequest().Trigger(event, func(e *core.ApplicationProxyRequestEvent) error {
-			return forwardApplicationProxyRequest(e.RequestEvent, e.Installation, manifest, prefix, subpath)
-		})
+func applicationProxy(e *core.RequestEvent) error {
+	installation, application, manifest, err := e.App.FindActiveApplicationProxy(e.Request.PathValue("subpath"))
+	if err != nil {
+		return e.NotFoundError("", err)
 	}
+
+	// public route, but a sent (and not loaded) token never falls back to a guest request
+	// (the invalid API keys are rejected by their middleware)
+	if e.Auth == nil && getAuthTokenFromRequest(e) != "" {
+		return e.UnauthorizedError("Invalid or expired authorization token.", nil)
+	}
+
+	event := new(core.ApplicationProxyRequestEvent)
+	event.RequestEvent = e
+	event.Application = application
+	event.Installation = installation
+
+	return e.App.OnApplicationProxyRequest().Trigger(event, func(e *core.ApplicationProxyRequestEvent) error {
+		return forwardApplicationProxyRequest(e.RequestEvent, e.Installation, manifest)
+	})
 }
 
-// applicationProxyFallthrough runs the "GET /{path...}" static
-// catch-all route (if any) for a path that isn't served by an installation.
-func applicationProxyFallthrough(r *router.Router[*core.RequestEvent], e *core.RequestEvent, notFoundErr error) error {
-	static := r.FindRoute(http.MethodGet, "/{"+StaticWildcardParam+"...}")
-	if static == nil || (e.Request.Method != http.MethodGet && e.Request.Method != http.MethodHead) {
-		return e.NotFoundError("", notFoundErr)
-	}
-
-	e.Request.SetPathValue(StaticWildcardParam, strings.TrimPrefix(e.Request.URL.Path, "/"))
-
-	chain := &hook.Hook[*core.RequestEvent]{}
-	for _, middleware := range static.Middlewares {
-		chain.Bind(middleware)
-	}
-
-	return chain.Trigger(e, static.Action)
-}
-
-func forwardApplicationProxyRequest(e *core.RequestEvent, installation *core.ApplicationInstallation, manifest *core.ApplicationManifest, prefix string, subpath string) error {
+func forwardApplicationProxyRequest(e *core.RequestEvent, installation *core.ApplicationInstallation, manifest *core.ApplicationManifest) error {
 	rest, ok := applicationProxyRestPath(e.Request.URL.EscapedPath())
 	if !ok {
 		return e.NotFoundError("", nil)
@@ -150,7 +125,7 @@ func forwardApplicationProxyRequest(e *core.RequestEvent, installation *core.App
 
 	params.Set("issuer", core.OAuth2Issuer(e.App, installation.Collection()))
 	params.Set("logged_in_customer_id", customerId)
-	params.Set("path_prefix", "/"+prefix+"/"+subpath)
+	params.Set("path_prefix", installation.ProxyPathPrefix())
 	params.Set("timestamp", strconv.FormatInt(time.Now().Unix(), 10))
 	params.Set("body_sha256", security.SHA256(string(body)))
 	params.Set("signature", core.ApplicationProxySignature(params, installation.WebhookSecret()))
@@ -195,7 +170,7 @@ func forwardApplicationProxyRequest(e *core.RequestEvent, installation *core.App
 	return nil
 }
 
-// applicationProxyRestPath returns the still escaped path after "/{prefix}/{subpath}"
+// applicationProxyRestPath returns the still escaped path after "/application/{subpath}"
 // (false if it has a dot segment, also when it is encoded).
 func applicationProxyRestPath(escapedPath string) (string, bool) {
 	parts := strings.SplitN(escapedPath, "/", 4)
@@ -270,17 +245,7 @@ func applicationInstallationProxyUpdate(e *core.RequestEvent, installation *core
 		return e.ForbiddenError("You are not allowed to perform this installation change (you must hold every permission of the grant).", err)
 	}
 
-	prefix := installation.ProxyPrefix()
-	if form.ProxyPrefix != nil {
-		prefix = *form.ProxyPrefix
-	}
-
-	subpath := installation.ProxySubpath()
-	if form.ProxySubpath != nil {
-		subpath = *form.ProxySubpath
-	}
-
-	if err := e.App.UpdateApplicationInstallationProxyPath(installation, prefix, subpath); err != nil {
+	if err := e.App.UpdateApplicationInstallationProxyPath(installation, *form.ProxySubpath); err != nil {
 		return firstApiError(err, e.BadRequestError("Failed to save the proxy path.", err))
 	}
 

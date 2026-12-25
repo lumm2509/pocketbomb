@@ -1,0 +1,39 @@
+<section class="utilities scheme-{{ section.settings.scheme }}"><div class="page utilities__row"><small>© {{ 'now' | date: '%Y' }} {{ site.name }}</small><nav>{{ content_for_blocks }}</nav></div></section>
+{% stylesheet %}
+.utilities{padding:1rem 0;border-top:1px solid var(--line);font-size:.875rem}
+.utilities__row,.utilities nav{display:flex;flex-wrap:wrap;gap:.75rem 1.5rem}
+.utilities__row{justify-content:space-between}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Utilities",
+  "icon": "footer",
+  "settings": [
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Color scheme",
+      "default": "default",
+      "options": [
+        {"value": "default", "label": "Default"},
+        {"value": "soft", "label": "Soft"},
+        {"value": "dark", "label": "Dark"},
+        {"value": "accent", "label": "Accent"}
+      ]
+    }
+  ],
+  "blocks": ["link"],
+  "presets": [
+    {
+      "name": "Utilities",
+      "category": "Footer",
+      "settings": {"scheme": "soft"},
+      "blocks": {
+        "link-1": {"type": "link", "settings": {"label": "Privacy", "url": "/privacy"}},
+        "link-2": {"type": "link", "settings": {"label": "Terms", "url": "/terms"}}
+      },
+      "order": ["link-1", "link-2"]
+    }
+  ]
+}
+{% endschema %}

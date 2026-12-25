@@ -1,0 +1,38 @@
+<span class="icon" style="width:{{ block.settings.size }}px;height:{{ block.settings.size }}px{% if block.settings.color != blank %};color:{{ block.settings.color }}{% endif %}" {{ block.attributes }}>{% render 'icon', name: block.settings.icon %}</span>
+{% stylesheet %}
+.icon{display:inline-block;flex:none}
+.icon svg{display:block;width:100%;height:100%}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Icon",
+  "icon": "star",
+  "settings": [
+    {
+      "type": "select",
+      "id": "icon",
+      "label": "Icon",
+      "default": "check",
+      "options": [
+        {"value": "check", "label": "Check"},
+        {"value": "star", "label": "Star"},
+        {"value": "heart", "label": "Heart"},
+        {"value": "truck", "label": "Truck"},
+        {"value": "shield", "label": "Shield"},
+        {"value": "chat", "label": "Chat"},
+        {"value": "gift", "label": "Gift"},
+        {"value": "clock", "label": "Clock"},
+        {"value": "lock", "label": "Lock"},
+        {"value": "phone", "label": "Phone"},
+        {"value": "mail", "label": "Mail"},
+        {"value": "pin", "label": "Location"},
+        {"value": "bolt", "label": "Bolt"},
+        {"value": "globe", "label": "World"}
+      ]
+    },
+    {"type": "range", "id": "size", "label": "Size", "default": 32, "min": 16, "max": 120, "step": 4, "unit": "px"},
+    {"type": "color", "id": "color", "label": "Color"}
+  ],
+  "presets": [{"name": "Icon", "category": "Basic", "settings": {"icon": "check"}}]
+}
+{% endschema %}

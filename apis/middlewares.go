@@ -255,6 +255,12 @@ func loadAuthToken() *hook.Handler[*core.RequestEvent] {
 				return e.Next()
 			}
 
+			// request of a MCP server tool
+			if staff, ok := e.Request.Context().Value(mcpStaffContextKey{}).(*core.Record); ok {
+				e.Auth = staff
+				return e.Next()
+			}
+
 			token := getAuthTokenFromRequest(e)
 			if token == "" {
 				return e.Next()

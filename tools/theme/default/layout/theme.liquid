@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="{{ settings.language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title != blank %}{{ page.title }} · {% endif %}{{ site.name }}</title>
+  <meta property="og:title" content="{{ page.title | default: site.name }}">
+  {% if page.description != blank %}<meta name="description" content="{{ page.description }}">
+  <meta property="og:description" content="{{ page.description }}">{% endif %}
+  {% if settings.social_image != blank %}<meta property="og:image" content="{% if settings.social_image contains '://' %}{{ settings.social_image }}{% else %}{{ site.url }}{{ settings.social_image }}{% endif %}">{% endif %}
+  {% if settings.favicon != blank %}<link rel="icon" href="{{ settings.favicon }}">{% endif %}
+  <link rel="stylesheet" href="{{ 'theme.css' | asset_url }}">
+  <style>:root,.scheme-default{--background:{{ settings.background }};--text:{{ settings.text }};--accent:{{ settings.accent }};--accent-text:{{ settings.accent_text }}}.scheme-soft{--background:{{ settings.soft_background }};--text:{{ settings.soft_text }};--accent:{{ settings.soft_accent }};--accent-text:{{ settings.soft_accent_text }}}.scheme-dark{--background:{{ settings.dark_background }};--text:{{ settings.dark_text }};--accent:{{ settings.dark_accent }};--accent-text:{{ settings.dark_accent_text }}}.scheme-accent{--background:{{ settings.vivid_background }};--text:{{ settings.vivid_text }};--accent:{{ settings.vivid_accent }};--accent-text:{{ settings.vivid_accent_text }}}:root{--page:{{ settings.page_width }}px;--radius:{{ settings.radius }}px;--button-radius:{{ settings.button_radius }}px;--heading-font:{{ settings.heading_font }};--heading-weight:{{ settings.heading_weight }};--heading-spacing:{{ settings.heading_spacing | divided_by: 100.0 }}em;--body-font:{{ settings.body_font }};font-size:{{ settings.font_size }}px}</style>
+  {% if settings.public_key != blank %}<meta name="pb-public-key" content="{{ settings.public_key }}">{% endif %}
+  {{ content_for_header }}
+</head>
+<body>
+<div id="pb-page">
+  {{ groups.header }}
+  <main>{{ content_for_layout }}</main>
+  {{ groups.footer }}
+</div>
+</body>
+</html>

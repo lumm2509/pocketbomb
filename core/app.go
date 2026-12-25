@@ -610,6 +610,9 @@ type App interface {
 	// Analytics returns the app product analytics service.
 	Analytics() *Analytics
 
+	// Website returns the app website service (theme files and the compiled pages).
+	Website() *Website
+
 	// ---------------------------------------------------------------
 
 	// FindAllOAuth2ClientsByCollection returns all OAuth2Client models
@@ -728,10 +731,10 @@ type App interface {
 	UpdateApplicationInstallation(installation *ApplicationInstallation, versionRef string, grant *Permissions) error
 
 	// UpdateApplicationInstallationProxyPath changes the installation public app proxy path.
-	UpdateApplicationInstallationProxyPath(installation *ApplicationInstallation, prefix string, subpath string) error
+	UpdateApplicationInstallationProxyPath(installation *ApplicationInstallation, subpath string) error
 
 	// FindActiveApplicationProxy returns the active installation served at the provided app proxy path.
-	FindActiveApplicationProxy(prefix string, subpath string) (*ApplicationInstallation, *Application, *ApplicationManifest, error)
+	FindActiveApplicationProxy(subpath string) (*ApplicationInstallation, *Application, *ApplicationManifest, error)
 
 	// UninstallApplication deletes the provided installation together with its
 	// managed OAuth2 client, webhooks and sessions.

@@ -92,7 +92,7 @@ func proxyInstall(t testing.TB, app core.App, vendor *proxyVendor) *core.Applica
 		"version":         "1.0.0",
 		"application_url": vendor.URL,
 		"access":          map[string]any{"scopes": []string{"write_app_proxy"}},
-		"app_proxy":       map[string]any{"url": vendor.URL + "/proxy", "prefix": "apps", "subpath": "reviews"},
+		"app_proxy":       map[string]any{"url": vendor.URL + "/proxy", "subpath": "reviews"},
 	})
 
 	manifest, err := core.ParseApplicationManifest(raw, core.ApplicationManifestFormatJSON)
@@ -164,7 +164,7 @@ func TestApplicationProxyForward(t *testing.T) {
 	secret := installed.WebhookSecret
 
 	t.Run("public guest request, path, query, reserved params and signature", func(t *testing.T) {
-		res, body := proxyDo(t, app, http.MethodPost, "/apps/reviews/x/y%2Fz?a=1&a=2&empty=&issuer=spoof&signature=spoof&timestamp=1&logged_in_customer_id=spoof&path_prefix=spoof&body_sha256=spoof", "payload", map[string]string{
+		res, body := proxyDo(t, app, http.MethodPost, "/application/reviews/x/y%2Fz?a=1&a=2&empty=&issuer=spoof&signature=spoof&timestamp=1&logged_in_customer_id=spoof&path_prefix=spoof&body_sha256=spoof", "payload", map[string]string{
 			"Content-Type":  "text/plain",
 			"X-Custom":      "keep",
 			"Cookie":        "a=b",
@@ -186,7 +186,7 @@ func TestApplicationProxyForward(t *testing.T) {
 		if params.Get("logged_in_customer_id") != "" || !params.Has("logged_in_customer_id") {
 			t.Fatalf("Unexpected logged_in_customer_id %q", params.Get("logged_in_customer_id"))
 		}
-		if params.Get("path_prefix") != "/apps/reviews" || !strings.HasSuffix(params.Get("issuer"), "/oauth2/_applicationInstallations") {
+		if params.Get("path_prefix") != "/application/reviews" || !strings.HasSuffix(params.Get("issuer"), "/oauth2/_applicationInstallations") {
 			t.Fatalf("Unexpected params %v", params)
 		}
 		if strings.Join(params["a"], ",") != "1,2" || !params.Has("empty") {
@@ -205,7 +205,7 @@ func TestApplicationProxyForward(t *testing.T) {
 	})
 
 	t.Run("no rest path", func(t *testing.T) {
-		res, _ := proxyDo(t, app, http.MethodGet, "/apps/reviews", "", nil)
+		res, _ := proxyDo(t, app, http.MethodGet, "/application/reviews", "", nil)
 		if res.StatusCode != http.StatusOK || vendor.last(t).URL.Path != "/proxy" {
 			t.Fatalf("Unexpected %d %s", res.StatusCode, vendor.last(t).URL.Path)
 		}
@@ -232,7 +232,7 @@ func TestApplicationProxyForward(t *testing.T) {
 		})
 		defer vendor.setRespond(nil)
 
-		res, body := proxyDo(t, app, http.MethodGet, "/apps/reviews/page", "", nil)
+		res, body := proxyDo(t, app, http.MethodGet, "/application/reviews/page", "", nil)
 		if res.StatusCode != http.StatusTeapot || body != "<html>" {
 			t.Fatalf("Unexpected response %d %q", res.StatusCode, body)
 		}
@@ -261,7 +261,7 @@ func TestApplicationProxyForward(t *testing.T) {
 	t.Run("unknown and dot segments", func(t *testing.T) {
 		before := vendor.count()
 
-		for _, path := range []string{"/apps/unknown/x", "/tools/reviews/x", "/apps/reviews/..%2f..%2fadmin", "/apps/reviews/x/%2e%2e/y"} {
+		for _, path := range []string{"/application/unknown/x", "/application/reviews/..%2f..%2fadmin", "/application/reviews/x/%2e%2e/y"} {
 			res, _ := proxyDo(t, app, http.MethodGet, path, "", nil)
 			if res.StatusCode != http.StatusNotFound {
 				t.Fatalf("[%s] Expected 404, got %d", path, res.StatusCode)
@@ -281,7 +281,7 @@ func TestApplicationProxyForward(t *testing.T) {
 			return e.Next()
 		})
 
-		res, body := proxyDo(t, app, http.MethodGet, "/apps/reviews/x", "", map[string]string{"X-Hook-Block": "1"})
+		res, body := proxyDo(t, app, http.MethodGet, "/application/reviews/x", "", map[string]string{"X-Hook-Block": "1"})
 		if res.StatusCode != http.StatusForbidden || !strings.Contains(body, installed.Installation.Id) || !strings.Contains(body, "proxy-app") {
 			t.Fatalf("Unexpected response %d %s", res.StatusCode, body)
 		}
@@ -306,7 +306,7 @@ func TestApplicationProxyCredentials(t *testing.T) {
 	_, staffToken := extStaffSession(t, app, "test@example.com")
 
 	t.Run("customer bearer", func(t *testing.T) {
-		res, _ := proxyDo(t, app, http.MethodGet, "/apps/reviews/x", "", map[string]string{"Authorization": "Bearer " + customerToken})
+		res, _ := proxyDo(t, app, http.MethodGet, "/application/reviews/x", "", map[string]string{"Authorization": "Bearer " + customerToken})
 		if res.StatusCode != http.StatusOK {
 			t.Fatalf("Unexpected status %d", res.StatusCode)
 		}
@@ -322,7 +322,7 @@ func TestApplicationProxyCredentials(t *testing.T) {
 	})
 
 	t.Run("staff bearer is not a customer", func(t *testing.T) {
-		res, _ := proxyDo(t, app, http.MethodGet, "/apps/reviews/x", "", map[string]string{"Authorization": staffToken})
+		res, _ := proxyDo(t, app, http.MethodGet, "/application/reviews/x", "", map[string]string{"Authorization": staffToken})
 		if res.StatusCode != http.StatusOK {
 			t.Fatalf("Unexpected status %d", res.StatusCode)
 		}
@@ -339,7 +339,7 @@ func TestApplicationProxyCredentials(t *testing.T) {
 			"public key":  {"X-PB-Public-Key": "pb_pk_invalid"},
 			"private key": {"X-PB-Private-Key": "pb_sk_invalid"},
 		} {
-			res, _ := proxyDo(t, app, http.MethodGet, "/apps/reviews/x", "", headers)
+			res, _ := proxyDo(t, app, http.MethodGet, "/application/reviews/x", "", headers)
 			if res.StatusCode != http.StatusUnauthorized {
 				t.Fatalf("[%s] Expected 401, got %d", name, res.StatusCode)
 			}
@@ -372,7 +372,7 @@ func TestApplicationProxyRejectsExtensionTokens(t *testing.T) {
 
 	for name, token := range map[string]string{"launch": launchToken, "session": sessionToken} {
 		for _, auth := range []string{token, "Bearer " + token} {
-			res, _ := proxyDo(t, app, http.MethodGet, "/apps/reviews/x", "", map[string]string{"Authorization": auth})
+			res, _ := proxyDo(t, app, http.MethodGet, "/application/reviews/x", "", map[string]string{"Authorization": auth})
 			if res.StatusCode != http.StatusUnauthorized {
 				t.Fatalf("[%s] Expected 401, got %d", name, res.StatusCode)
 			}
@@ -401,20 +401,20 @@ func TestApplicationProxyLifecycle(t *testing.T) {
 		}
 	}
 
-	expectStatus(t, "/apps/reviews/x", http.StatusOK)
+	expectStatus(t, "/application/reviews/x", http.StatusOK)
 
 	// staff customization
 	owner := mustOwnerToken(t, app)
-	status, body := appApi(t, app, http.MethodPatch, "/api/applications/installations/"+installed.Installation.Id, owner, `{"proxyPrefix":"tools","proxySubpath":"custom"}`)
+	status, body := appApi(t, app, http.MethodPatch, "/api/applications/installations/"+installed.Installation.Id, owner, `{"proxySubpath":"custom"}`)
 	if status != http.StatusOK || !strings.Contains(body, `"proxySubpath":"custom"`) {
 		t.Fatalf("Unexpected response %d %s", status, body)
 	}
-	expectStatus(t, "/apps/reviews/x", http.StatusNotFound)
-	expectStatus(t, "/tools/custom/x", http.StatusOK)
+	expectStatus(t, "/application/reviews/x", http.StatusNotFound)
+	expectStatus(t, "/application/custom/x", http.StatusOK)
 
 	for name, payload := range map[string]string{
 		"reserved": `{"proxySubpath":"admin"}`,
-		"prefix":   `{"proxyPrefix":"api"}`,
+		"empty":    `{"proxySubpath":""}`,
 		"mixed":    `{"proxySubpath":"z","versionRef":""}`,
 	} {
 		if status, body := appApi(t, app, http.MethodPatch, "/api/applications/installations/"+installed.Installation.Id, owner, payload); status != http.StatusBadRequest {
@@ -436,7 +436,7 @@ func TestApplicationProxyLifecycle(t *testing.T) {
 		"version":         "2.0.0",
 		"application_url": vendor.URL,
 		"access":          map[string]any{"scopes": []string{"write_app_proxy"}},
-		"app_proxy":       map[string]any{"url": vendor.URL + "/new", "prefix": "a", "subpath": "other"},
+		"app_proxy":       map[string]any{"url": vendor.URL + "/new", "subpath": "other"},
 	})
 	manifest, err := core.ParseApplicationManifest(raw, core.ApplicationManifestFormatJSON)
 	if err != nil {
@@ -449,8 +449,8 @@ func TestApplicationProxyLifecycle(t *testing.T) {
 	if err := app.UpdateApplicationInstallation(installed.Installation, imported.Version.Id, nil); err != nil {
 		t.Fatal(err)
 	}
-	expectStatus(t, "/a/other/x", http.StatusNotFound)
-	expectStatus(t, "/tools/custom/x", http.StatusOK)
+	expectStatus(t, "/application/other/x", http.StatusNotFound)
+	expectStatus(t, "/application/custom/x", http.StatusOK)
 	if p := vendor.last(t).URL.Path; p != "/new/x" {
 		t.Fatalf("Unexpected path %q", p)
 	}
@@ -460,7 +460,7 @@ func TestApplicationProxyLifecycle(t *testing.T) {
 	if _, err := app.DB().NewQuery("UPDATE _applicationInstallations SET status='pending' WHERE id='" + inactive.Id + "'").Execute(); err != nil {
 		t.Fatal(err)
 	}
-	expectStatus(t, "/tools/custom/x", http.StatusNotFound)
+	expectStatus(t, "/application/custom/x", http.StatusNotFound)
 	if _, err := app.DB().NewQuery("UPDATE _applicationInstallations SET status='active' WHERE id='" + inactive.Id + "'").Execute(); err != nil {
 		t.Fatal(err)
 	}
@@ -469,7 +469,7 @@ func TestApplicationProxyLifecycle(t *testing.T) {
 	if err := app.UninstallApplication(installed.Installation); err != nil {
 		t.Fatal(err)
 	}
-	expectStatus(t, "/tools/custom/x", http.StatusNotFound)
+	expectStatus(t, "/application/custom/x", http.StatusNotFound)
 }
 
 func TestApplicationProxyRedirectsAndLimits(t *testing.T) {
@@ -492,7 +492,7 @@ func TestApplicationProxyRedirectsAndLimits(t *testing.T) {
 			http.Redirect(w, r, "/proxy/final", http.StatusFound)
 		})
 
-		res, body := proxyDo(t, app, http.MethodPost, "/apps/reviews/start", "x", nil)
+		res, body := proxyDo(t, app, http.MethodPost, "/application/reviews/start", "x", nil)
 		if res.StatusCode != http.StatusOK || body != "final GET" {
 			t.Fatalf("Unexpected response %d %q", res.StatusCode, body)
 		}
@@ -505,7 +505,7 @@ func TestApplicationProxyRedirectsAndLimits(t *testing.T) {
 			http.Redirect(w, r, internal.URL+"/secret", http.StatusFound)
 		})
 
-		res, body := proxyDo(t, app, http.MethodGet, "/apps/reviews/x", "", nil)
+		res, body := proxyDo(t, app, http.MethodGet, "/application/reviews/x", "", nil)
 		if res.StatusCode != http.StatusBadGateway || strings.Contains(body, "signature") {
 			t.Fatalf("Unexpected response %d %s", res.StatusCode, body)
 		}
@@ -520,7 +520,7 @@ func TestApplicationProxyRedirectsAndLimits(t *testing.T) {
 		})
 
 		before := vendor.count()
-		res, _ := proxyDo(t, app, http.MethodGet, "/apps/reviews/x", "", nil)
+		res, _ := proxyDo(t, app, http.MethodGet, "/application/reviews/x", "", nil)
 		if res.StatusCode != http.StatusBadGateway {
 			t.Fatalf("Unexpected status %d", res.StatusCode)
 		}
@@ -538,18 +538,18 @@ func TestApplicationProxyRedirectsAndLimits(t *testing.T) {
 			_, _ = w.Write(make([]byte, core.ApplicationProxyMaxBodySize))
 		})
 
-		res, _ := proxyDo(t, app, http.MethodGet, "/apps/reviews/large", "", nil)
+		res, _ := proxyDo(t, app, http.MethodGet, "/application/reviews/large", "", nil)
 		if res.StatusCode != http.StatusBadGateway {
 			t.Fatalf("Expected 502, got %d", res.StatusCode)
 		}
 
-		res, body := proxyDo(t, app, http.MethodGet, "/apps/reviews/max", "", nil)
+		res, body := proxyDo(t, app, http.MethodGet, "/application/reviews/max", "", nil)
 		if res.StatusCode != http.StatusOK || int64(len(body)) != core.ApplicationProxyMaxBodySize {
 			t.Fatalf("Unexpected response %d %d", res.StatusCode, len(body))
 		}
 
 		before := vendor.count()
-		res, _ = proxyDo(t, app, http.MethodPost, "/apps/reviews/x", strings.Repeat("a", int(core.ApplicationProxyMaxBodySize)+1), nil)
+		res, _ = proxyDo(t, app, http.MethodPost, "/application/reviews/x", strings.Repeat("a", int(core.ApplicationProxyMaxBodySize)+1), nil)
 		if res.StatusCode != http.StatusRequestEntityTooLarge {
 			t.Fatalf("Expected 413, got %d", res.StatusCode)
 		}
@@ -559,7 +559,7 @@ func TestApplicationProxyRedirectsAndLimits(t *testing.T) {
 	})
 }
 
-func TestApplicationProxyStaticFallthrough(t *testing.T) {
+func TestApplicationProxyReservedPath(t *testing.T) {
 	t.Parallel()
 
 	app := newDevTestApp(t)
@@ -573,47 +573,28 @@ func TestApplicationProxyStaticFallthrough(t *testing.T) {
 		t.Fatal(err)
 	}
 	r.GET("/{path...}", apis.Static(fstest.MapFS{
-		"tools/docs/page.txt":   {Data: []byte("static tools")},
-		"apps/reviews/file.txt": {Data: []byte("shadowed")},
-		"apps/other/file.txt":   {Data: []byte("static apps")},
+		"apps/reviews/file.txt":        {Data: []byte("static apps")},
+		"application/reviews/file.txt": {Data: []byte("shadowed")},
+		"application/other/file.txt":   {Data: []byte("shadowed")},
 	}, false))
 	mux, err := r.BuildMux()
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	do := func(method string, path string, headers map[string]string) (int, string) {
-		req := httptest.NewRequest(method, path, nil)
-		for k, v := range headers {
-			req.Header.Set(k, v)
-		}
-		rec := httptest.NewRecorder()
-		mux.ServeHTTP(rec, req)
-		return rec.Code, rec.Body.String()
-	}
-
-	scenarios := []struct {
-		name    string
-		method  string
-		path    string
-		headers map[string]string
-		status  int
-		body    string
+	for path, expected := range map[string]struct {
+		status int
+		body   string
 	}{
-		{"unknown path: static file", http.MethodGet, "/tools/docs/page.txt", nil, http.StatusOK, "static tools"},
-		{"unknown subpath: static file", http.MethodGet, "/apps/other/file.txt", nil, http.StatusOK, "static apps"},
-		{"unknown subpath with a stale token: static file", http.MethodGet, "/apps/other/file.txt", map[string]string{"Authorization": "invalid"}, http.StatusOK, "static apps"},
-		{"unknown path: missing static file", http.MethodGet, "/tools/docs/missing.txt", nil, http.StatusNotFound, ""},
-		{"unknown path: other methods", http.MethodPost, "/tools/docs/page.txt", nil, http.StatusNotFound, ""},
-		{"known proxy path wins over a static file", http.MethodGet, "/apps/reviews/file.txt", nil, http.StatusOK, "hello"},
-	}
-	for _, s := range scenarios {
-		t.Run(s.name, func(t *testing.T) {
-			status, body := do(s.method, s.path, s.headers)
-			if status != s.status || (s.body != "" && body != s.body) {
-				t.Fatalf("Unexpected response %d %q", status, body)
-			}
-		})
+		"/apps/reviews/file.txt":        {http.StatusOK, "static apps"}, // the old prefixes are regular paths
+		"/application/reviews/file.txt": {http.StatusOK, "hello"},
+		"/application/other/file.txt":   {http.StatusNotFound, `"status":404`},
+	} {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Code != expected.status || !strings.Contains(rec.Body.String(), expected.body) {
+			t.Fatalf("[%s] Unexpected response %d %q", path, rec.Code, rec.Body.String())
+		}
 	}
 }
 
@@ -630,7 +611,7 @@ func TestApplicationProxySSRFBlocked(t *testing.T) {
 	vendor := newProxyVendor(t)
 	proxyInstall(t, app, vendor)
 
-	res, body := proxyDo(t, app, http.MethodGet, "/apps/reviews/x", "", nil)
+	res, body := proxyDo(t, app, http.MethodGet, "/application/reviews/x", "", nil)
 	if res.StatusCode != http.StatusBadGateway || strings.Contains(body, "signature") {
 		t.Fatalf("Unexpected response %d %s", res.StatusCode, body)
 	}
@@ -649,14 +630,14 @@ func TestApplicationProxyRateLimitAndLogs(t *testing.T) {
 	proxyInstall(t, app, vendor)
 
 	app.Settings().RateLimits.Enabled = true
-	app.Settings().RateLimits.Rules = []core.RateLimitRule{{Label: "/apps/", MaxRequests: 1, Duration: 60}}
+	app.Settings().RateLimits.Rules = []core.RateLimitRule{{Label: "/application/", MaxRequests: 1, Duration: 60}}
 
-	res, _ := proxyDo(t, app, http.MethodGet, "/apps/reviews/x", "", nil)
+	res, _ := proxyDo(t, app, http.MethodGet, "/application/reviews/x", "", nil)
 	if res.StatusCode != http.StatusOK {
 		t.Fatalf("Unexpected status %d", res.StatusCode)
 	}
 
-	res, _ = proxyDo(t, app, http.MethodGet, "/apps/reviews/x", "", nil)
+	res, _ = proxyDo(t, app, http.MethodGet, "/application/reviews/x", "", nil)
 	if res.StatusCode != http.StatusTooManyRequests {
 		t.Fatalf("Expected 429, got %d", res.StatusCode)
 	}

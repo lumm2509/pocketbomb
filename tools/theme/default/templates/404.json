@@ -1,0 +1,46 @@
+{
+  "title": "Page not found",
+  "sections": {
+    "main": {
+      "type": "section",
+      "settings": {
+        "align": "center",
+        "padding_top": 160,
+        "padding_bottom": 160
+      },
+      "blocks": {
+        "title": {
+          "type": "heading",
+          "settings": {
+            "text": "404",
+            "level": "h1",
+            "size": "3xl",
+            "align": "center"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>The page you are looking for doesn't exist.</p>",
+            "align": "center"
+          }
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Go to the home page",
+            "url": "/"
+          }
+        }
+      },
+      "order": [
+        "title",
+        "text",
+        "button"
+      ]
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

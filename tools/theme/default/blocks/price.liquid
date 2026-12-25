@@ -1,0 +1,36 @@
+<p class="price size-{{ block.settings.size }} align-{{ block.settings.align }}" style="{% if block.settings.color != blank %}color:{{ block.settings.color }}{% endif %}" {{ block.attributes }}>{{ block.settings.prefix }}{{ block.settings.value }}{{ block.settings.suffix }}{% if block.settings.compare != blank %} <s>{{ block.settings.prefix }}{{ block.settings.compare }}{{ block.settings.suffix }}</s>{% endif %}</p>
+{% stylesheet %}
+.price{margin:0;font-variant-numeric:tabular-nums}
+.price s{opacity:.55;font-size:.875em}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Price",
+  "icon": "price",
+  "settings": [
+    {"type": "text", "id": "value", "label": "Price", "default": "{price}"},
+    {"type": "text", "id": "compare", "label": "Previous price"},
+    {"type": "text", "id": "prefix", "label": "Before the price", "default": "$"},
+    {"type": "text", "id": "suffix", "label": "After the price"},
+    {"type": "header", "label": "Typography"},
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "default": "auto",
+      "options": [
+        {"value": "auto", "label": "Default"},
+        {"value": "xs", "label": "XS"},
+        {"value": "sm", "label": "S"},
+        {"value": "md", "label": "M"},
+        {"value": "lg", "label": "L"},
+        {"value": "xl", "label": "XL"},
+        {"value": "2xl", "label": "2XL"}
+      ]
+    },
+    {"type": "alignment", "id": "align", "label": "Alignment", "default": "left"},
+    {"type": "color", "id": "color", "label": "Text color"}
+  ],
+  "presets": [{"name": "Price", "category": "Records", "settings": {"value": "{price}"}}]
+}
+{% endschema %}

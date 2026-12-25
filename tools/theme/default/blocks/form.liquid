@@ -1,0 +1,59 @@
+<form class="form" data-collection="{{ block.settings.collection }}" {{ block.attributes }}>
+  {{ content_for_blocks }}
+  <button class="button" type="submit">{{ block.settings.button }}</button>
+  <p class="form__message" role="status" data-success="{{ block.settings.success }}" data-error="{{ block.settings.error }}" hidden></p>
+</form>
+{% stylesheet %}
+.form{display:grid;gap:1rem;width:100%;max-width:36rem;text-align:left}
+.form label{display:grid;gap:.375rem;font-size:.875rem;font-weight:600}
+.form input,.form textarea{width:100%;padding:.75rem;border:1px solid var(--line);border-radius:var(--radius);background:transparent;color:inherit;font:inherit;font-weight:400}
+.form .button{justify-self:start;border:0;cursor:pointer}
+.form__message{margin:0}
+{% endstylesheet %}
+{% javascript %}
+document.addEventListener("submit",async function(e){
+  var form=e.target.closest(".form[data-collection]");
+  if(!form)return;
+  e.preventDefault();
+  var button=form.querySelector("[type=submit]"),message=form.querySelector(".form__message"),ok=false;
+  button.disabled=true;
+  try{
+    ok=!!form.dataset.collection&&(await fetch("/api/collections/"+encodeURIComponent(form.dataset.collection)+"/records",{method:"POST",headers:{"X-PB-Public-Key":(document.querySelector("meta[name=pb-public-key]")||{}).content||""},body:new FormData(form)})).ok;
+  }catch(err){}
+  button.disabled=false;
+  message.textContent=ok?message.dataset.success:message.dataset.error;
+  message.hidden=false;
+  if(ok)form.reset();
+});
+{% endjavascript %}
+{% schema %}
+{
+  "name": "Form",
+  "icon": "form",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "The answers are stored as records. Its Create API rule must allow the guests, and the theme settings need a public API key."
+    },
+    {"type": "text", "id": "button", "label": "Button", "default": "Send"},
+    {"type": "text", "id": "success", "label": "Success message", "default": "Thanks! We received your message."},
+    {"type": "text", "id": "error", "label": "Error message", "default": "The form couldn't be sent. Check the fields and try again."}
+  ],
+  "blocks": ["field"],
+  "presets": [
+    {
+      "name": "Form",
+      "category": "Basic",
+      "settings": {"button": "Send", "success": "Thanks! We received your message.", "error": "The form couldn't be sent. Check the fields and try again."},
+      "blocks": {
+        "field-1": {"type": "field", "settings": {"label": "Name", "name": "name"}},
+        "field-2": {"type": "field", "settings": {"label": "Email", "name": "email", "type": "email"}},
+        "field-3": {"type": "field", "settings": {"label": "Message", "name": "message", "type": "textarea"}}
+      },
+      "order": ["field-1", "field-2", "field-3"]
+    }
+  ]
+}
+{% endschema %}

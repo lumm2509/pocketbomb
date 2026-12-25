@@ -1,0 +1,132 @@
+<section class="slideshow slideshow--{{ section.settings.height }} scheme-{{ section.settings.scheme }}{% if section.settings.inset %} slideshow--inset{% endif %}" style="--pt:{{ section.settings.padding_top }}px;--pb:{{ section.settings.padding_bottom }}px" data-autoplay="{% if section.settings.autoplay %}{{ section.settings.interval }}{% endif %}">
+  <div class="slideshow__track" tabindex="0">{{ content_for_blocks }}</div>
+  {% if section.blocks.size > 1 %}<div class="slideshow__nav"><button type="button" data-move="-1" aria-label="←">‹</button><button type="button" data-move="1" aria-label="→">›</button></div>{% endif %}
+</section>
+{% stylesheet %}
+.slideshow{position:relative;padding:var(--pt) 0 var(--pb)}
+.slideshow--inset .slideshow__track{width:min(100% - 3rem,var(--page));margin:auto;border-radius:calc(var(--radius)*2)}
+.slideshow__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slideshow__track::-webkit-scrollbar{display:none}
+.slide{position:relative;flex:0 0 100%;display:grid;min-height:32rem;padding:3rem 0;scroll-snap-align:start;overflow:hidden;color:#fff;--text:#fff;--line:#fff6}
+.slideshow--sm .slide{min-height:20rem}
+.slideshow--lg .slide{min-height:42rem}
+.slide>img,.slide>svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide__overlay{position:absolute;inset:0;background:#000}
+.slide__content{position:relative;height:100%}
+.slideshow__nav{position:absolute;right:1.5rem;bottom:calc(var(--pb) + 1.5rem);display:flex;gap:.5rem}
+.slideshow__nav button{width:2.5rem;height:2.5rem;border:0;border-radius:50%;background:#fffd;color:#111;font-size:1.5rem;line-height:1;cursor:pointer}
+{% endstylesheet %}
+{% javascript %}
+document.querySelectorAll(".slideshow").forEach(function(root){
+  var track=root.querySelector(".slideshow__track"),timer;
+  var move=function(step){
+    var total=track.children.length,current=Math.round(track.scrollLeft/track.clientWidth);
+    track.scrollTo({left:((current+step+total)%total)*track.clientWidth,behavior:"smooth"});
+  };
+  root.querySelectorAll("[data-move]").forEach(function(b){b.onclick=function(){clearInterval(timer);move(+b.dataset.move)}});
+  addEventListener("pb:select",function(e){
+    clearInterval(timer);
+    var slide=e.detail.target.closest(".slide");
+    if(slide&&track.contains(slide))track.scrollTo({left:slide.offsetLeft-track.offsetLeft,behavior:"instant"});
+  });
+  var seconds=+root.dataset.autoplay;
+  if(seconds&&track.children.length>1&&!matchMedia("(prefers-reduced-motion:reduce)").matches){
+    timer=setInterval(function(){if(!root.matches(":hover,:focus-within"))move(1)},seconds*1000);
+  }
+});
+{% endjavascript %}
+{% schema %}
+{
+  "name": "Slideshow",
+  "icon": "slideshow",
+  "settings": [
+    {"type": "checkbox", "id": "autoplay", "label": "Autoplay", "default": false},
+    {
+      "type": "range",
+      "id": "interval",
+      "label": "Change every",
+      "default": 5,
+      "min": 3,
+      "max": 15,
+      "step": 1,
+      "unit": "s",
+      "visible_if": {"autoplay": true}
+    },
+    {"type": "header", "label": "Appearance"},
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "default": "md",
+      "options": [{"value": "sm", "label": "S"}, {"value": "md", "label": "M"}, {"value": "lg", "label": "L"}]
+    },
+    {"type": "checkbox", "id": "inset", "label": "With margin", "default": false},
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Color scheme",
+      "default": "default",
+      "options": [
+        {"value": "default", "label": "Default"},
+        {"value": "soft", "label": "Soft"},
+        {"value": "dark", "label": "Dark"},
+        {"value": "accent", "label": "Accent"}
+      ]
+    },
+    {"type": "header", "label": "Padding"},
+    {"type": "range", "id": "padding_top", "label": "Top", "default": 0, "min": 0, "max": 160, "step": 4, "unit": "px"},
+    {"type": "range", "id": "padding_bottom", "label": "Bottom", "default": 0, "min": 0, "max": 160, "step": 4, "unit": "px"}
+  ],
+  "blocks": ["slide"],
+  "presets": [
+    {
+      "name": "Slideshow: full frame",
+      "category": "Banners",
+      "settings": {"height": "lg"},
+      "blocks": {
+        "slide-1": {
+          "type": "slide",
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "First slide", "level": "h2", "size": "2xl", "align": "center"}},
+            "button-2": {"type": "button", "settings": {"label": "See more", "url": "/"}}
+          },
+          "order": ["heading-1", "button-2"]
+        },
+        "slide-2": {
+          "type": "slide",
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "Second slide", "level": "h2", "size": "2xl", "align": "center"}},
+            "button-2": {"type": "button", "settings": {"label": "See more", "url": "/"}}
+          },
+          "order": ["heading-1", "button-2"]
+        }
+      },
+      "order": ["slide-1", "slide-2"]
+    },
+    {
+      "name": "Slideshow: with margin",
+      "category": "Banners",
+      "settings": {"inset": true, "padding_top": 24, "padding_bottom": 24},
+      "blocks": {
+        "slide-1": {
+          "type": "slide",
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "First slide", "level": "h2", "size": "2xl", "align": "center"}},
+            "button-2": {"type": "button", "settings": {"label": "See more", "url": "/"}}
+          },
+          "order": ["heading-1", "button-2"]
+        },
+        "slide-2": {
+          "type": "slide",
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "Second slide", "level": "h2", "size": "2xl", "align": "center"}},
+            "button-2": {"type": "button", "settings": {"label": "See more", "url": "/"}}
+          },
+          "order": ["heading-1", "button-2"]
+        }
+      },
+      "order": ["slide-1", "slide-2"]
+    }
+  ]
+}
+{% endschema %}

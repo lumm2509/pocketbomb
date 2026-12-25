@@ -1,0 +1,161 @@
+<section class="banner banner--{{ section.settings.height }} scheme-{{ section.settings.scheme }}" style="--pt:{{ section.settings.padding_top }}px;--pb:{{ section.settings.padding_bottom }}px;--gap:{{ section.settings.gap }}px">
+  <div class="banner__media{% if section.settings.stack_media %} banner__media--stack{% endif %}">
+    {% if section.settings.media_1 == 'video' and section.settings.video_1 != blank %}<video src="{{ section.settings.video_1 }}" autoplay muted loop playsinline></video>{% elsif section.settings.image_1 != blank %}{% render 'image', src: section.settings.image_1, alt: '', eager: true %}{% elsif preview %}{% render 'image', src: '', alt: '' %}{% endif %}
+    {% if section.settings.media_2 == 'video' and section.settings.video_2 != blank %}<video src="{{ section.settings.video_2 }}" autoplay muted loop playsinline></video>{% elsif section.settings.image_2 != blank %}{% render 'image', src: section.settings.image_2, alt: '', eager: true %}{% endif %}
+  </div>
+  <div class="banner__overlay" style="opacity:{{ section.settings.overlay | divided_by: 100.0 }}"></div>
+  {% if section.settings.url != blank %}<a class="banner__link" href="{{ section.settings.url }}" aria-label="{{ section.settings.link_label | default: site.name }}"></a>{% endif %}
+  <div class="banner__content {% if section.settings.width == 'page' %}page{% else %}page page--full{% endif %} flow flow--{{ section.settings.direction }} align-{{ section.settings.align }} valign-{{ section.settings.valign }}{% if section.settings.stack %} flow--stack{% endif %}">{{ content_for_blocks }}</div>
+</section>
+{% stylesheet %}
+.banner{position:relative;display:grid;overflow:hidden;padding:var(--pt) 0 var(--pb)}
+.banner--sm{min-height:20rem}
+.banner--md{min-height:32rem}
+.banner--lg{min-height:42rem}
+.banner--screen{min-height:100svh}
+.banner__media{position:absolute;inset:0;display:flex}
+.banner__media>*{flex:1;min-width:0;width:100%;height:100%;object-fit:cover}
+.banner__overlay{position:absolute;inset:0;background:#000}
+.banner__link{position:absolute;inset:0;z-index:1}
+.banner__content{position:relative;height:100%}
+.banner__content>*{z-index:2}
+@media(max-width:48rem){.banner--lg,.banner--md{min-height:28rem}.banner__media--stack{flex-direction:column}.banner__media--stack>*{min-height:0}}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Hero",
+  "icon": "section",
+  "settings": [
+    {"type": "header", "label": "Media 1"},
+    {
+      "type": "select",
+      "id": "media_1",
+      "label": "Type",
+      "default": "image",
+      "options": [{"value": "image", "label": "Image"}, {"value": "video", "label": "Video"}]
+    },
+    {"type": "image", "id": "image_1", "label": "Image", "visible_if": {"media_1": "image"}},
+    {"type": "video", "id": "video_1", "label": "Video", "visible_if": {"media_1": "video"}},
+    {"type": "header", "label": "Media 2"},
+    {
+      "type": "select",
+      "id": "media_2",
+      "label": "Type",
+      "default": "image",
+      "options": [{"value": "image", "label": "Image"}, {"value": "video", "label": "Video"}]
+    },
+    {"type": "image", "id": "image_2", "label": "Image", "visible_if": {"media_2": "image"}},
+    {"type": "video", "id": "video_2", "label": "Video", "visible_if": {"media_2": "video"}},
+    {"type": "checkbox", "id": "stack_media", "label": "Stack the media on mobile", "default": false},
+    {"type": "header", "label": "Section link"},
+    {"type": "url", "id": "url", "label": "Link"},
+    {"type": "text", "id": "link_label", "label": "Link description"},
+    {"type": "header", "label": "Layout"},
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "default": "vertical",
+      "options": [{"value": "vertical", "label": "Vertical"}, {"value": "horizontal", "label": "Horizontal"}]
+    },
+    {"type": "alignment", "id": "align", "label": "Alignment", "default": "left"},
+    {
+      "type": "select",
+      "id": "valign",
+      "label": "Position",
+      "default": "center",
+      "options": [{"value": "start", "label": "Top"}, {"value": "center", "label": "Center"}, {"value": "end", "label": "Bottom"}]
+    },
+    {"type": "range", "id": "gap", "label": "Gap", "default": 16, "min": 0, "max": 80, "step": 4, "unit": "px"},
+    {"type": "checkbox", "id": "stack", "label": "Stack on mobile", "default": true, "visible_if": {"direction": "horizontal"}},
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "page",
+      "options": [{"value": "page", "label": "Page"}, {"value": "full", "label": "Full"}]
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "Height",
+      "default": "md",
+      "options": [{"value": "sm", "label": "S"}, {"value": "md", "label": "M"}, {"value": "lg", "label": "L"}, {"value": "screen", "label": "Full screen"}]
+    },
+    {"type": "header", "label": "Appearance"},
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Color scheme",
+      "default": "dark",
+      "options": [
+        {"value": "default", "label": "Default"},
+        {"value": "soft", "label": "Soft"},
+        {"value": "dark", "label": "Dark"},
+        {"value": "accent", "label": "Accent"}
+      ]
+    },
+    {"type": "range", "id": "overlay", "label": "Overlay", "default": 35, "min": 0, "max": 90, "step": 5, "unit": "%"},
+    {"type": "header", "label": "Padding"},
+    {"type": "range", "id": "padding_top", "label": "Top", "default": 48, "min": 0, "max": 160, "step": 4, "unit": "px"},
+    {"type": "range", "id": "padding_bottom", "label": "Bottom", "default": 48, "min": 0, "max": 160, "step": 4, "unit": "px"}
+  ],
+  "blocks": ["*"],
+  "presets": [
+    {
+      "name": "Hero",
+      "category": "Banners",
+      "settings": {"align": "center"},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "Discover our new collection", "level": "h1", "size": "3xl", "align": "center"}},
+        "text-2": {"type": "text", "settings": {"text": "<p>Quality products made to last.</p>", "align": "center"}},
+        "button-3": {"type": "button", "settings": {"label": "See products", "url": "/", "size": "lg"}}
+      },
+      "order": ["heading-1", "text-2", "button-3"]
+    },
+    {
+      "name": "Hero: bottom aligned",
+      "category": "Banners",
+      "settings": {"align": "left", "valign": "end", "height": "lg"},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "Discover our new collection", "level": "h1", "size": "3xl"}},
+        "button-2": {"type": "button", "settings": {"label": "See products", "url": "/", "size": "lg"}}
+      },
+      "order": ["heading-1", "button-2"]
+    },
+    {
+      "name": "Split showcase",
+      "category": "Banners",
+      "settings": {"direction": "horizontal", "valign": "end", "height": "lg", "gap": 32},
+      "blocks": {
+        "group-1": {
+          "type": "group",
+          "settings": {"direction": "vertical"},
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "For her", "level": "h2", "size": "2xl"}},
+            "button-2": {"type": "button", "settings": {"label": "See products", "url": "/"}}
+          },
+          "order": ["heading-1", "button-2"]
+        },
+        "group-2": {
+          "type": "group",
+          "settings": {"direction": "vertical"},
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "For him", "level": "h2", "size": "2xl"}},
+            "button-2": {"type": "button", "settings": {"label": "See products", "url": "/"}}
+          },
+          "order": ["heading-1", "button-2"]
+        }
+      },
+      "order": ["group-1", "group-2"]
+    },
+    {
+      "name": "Large logo",
+      "category": "Banners",
+      "settings": {"align": "center", "valign": "end", "width": "full", "height": "lg"},
+      "blocks": {"heading-1": {"type": "heading", "settings": {"text": "YOUR BRAND", "level": "h1", "size": "3xl", "align": "center"}}},
+      "order": ["heading-1"]
+    }
+  ]
+}
+{% endschema %}
