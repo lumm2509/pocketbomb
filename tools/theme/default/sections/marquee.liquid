@@ -1,0 +1,68 @@
+<section class="marquee scheme-{{ section.settings.scheme }}" style="--pt:{{ section.settings.padding_top }}px;--pb:{{ section.settings.padding_bottom }}px;--speed:{{ section.settings.speed }}s;--gap:{{ section.settings.gap }}px">
+  <div class="marquee__track">{{ content_for_blocks }}</div>
+</section>
+{% stylesheet %}
+.marquee{overflow:hidden;padding:var(--pt) 0 var(--pb)}
+.marquee__track,.marquee__copy{display:flex;align-items:center;gap:var(--gap);white-space:nowrap}
+.marquee__track{width:max-content}
+.marquee__track>*{flex:none;max-width:none}
+.marquee__track.is-ready{animation:marquee var(--speed) linear infinite}
+.marquee:hover .marquee__track{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(calc(-50% - var(--gap)/2))}}
+@media(prefers-reduced-motion:reduce){.marquee__track.is-ready{animation:none}}
+{% endstylesheet %}
+{% javascript %}
+document.querySelectorAll(".marquee__track").forEach(function(track){
+  if(!track.children.length)return;
+  var copy=document.createElement("div");
+  copy.className="marquee__copy";
+  copy.append.apply(copy,track.childNodes);
+  track.append(copy);
+  // enough copies to fill the screen, and the same again for the continuous loop
+  for(var i=0;i<20&&copy.offsetWidth<innerWidth;i++)Array.from(copy.children).forEach(function(n){copy.append(n.cloneNode(true))});
+  var clone=copy.cloneNode(true);
+  clone.setAttribute("aria-hidden","true");clone.inert=true;
+  track.append(clone);
+  track.classList.add("is-ready");
+});
+{% endjavascript %}
+{% schema %}
+{
+  "name": "Marquee",
+  "icon": "marquee",
+  "settings": [
+    {"type": "range", "id": "speed", "label": "Duration", "default": 30, "min": 5, "max": 120, "step": 5, "unit": "s"},
+    {"type": "range", "id": "gap", "label": "Gap", "default": 48, "min": 8, "max": 160, "step": 8, "unit": "px"},
+    {"type": "header", "label": "Appearance"},
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Color scheme",
+      "default": "default",
+      "options": [
+        {"value": "default", "label": "Default"},
+        {"value": "soft", "label": "Soft"},
+        {"value": "dark", "label": "Dark"},
+        {"value": "accent", "label": "Accent"}
+      ]
+    },
+    {"type": "header", "label": "Padding"},
+    {"type": "range", "id": "padding_top", "label": "Top", "default": 24, "min": 0, "max": 160, "step": 4, "unit": "px"},
+    {"type": "range", "id": "padding_bottom", "label": "Bottom", "default": 24, "min": 0, "max": 160, "step": 4, "unit": "px"}
+  ],
+  "blocks": ["heading", "image", "icon", "text"],
+  "presets": [
+    {
+      "name": "Marquee",
+      "category": "Banners",
+      "settings": {"scheme": "accent"},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "Free delivery", "level": "p", "size": "lg"}},
+        "heading-2": {"type": "heading", "settings": {"text": "New collection", "level": "p", "size": "lg"}},
+        "heading-3": {"type": "heading", "settings": {"text": "30 days to return", "level": "p", "size": "lg"}}
+      },
+      "order": ["heading-1", "heading-2", "heading-3"]
+    }
+  ]
+}
+{% endschema %}

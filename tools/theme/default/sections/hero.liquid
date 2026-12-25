@@ -1,0 +1,29 @@
+<section class="hero hero--{{ section.settings.align }}"{% if section.settings.image != blank %} data-image{% endif %}>
+  {% if section.settings.image != blank %}<img class="hero__image" src="{{ section.settings.image }}" alt="">{% endif %}
+  <div class="hero__content">
+    <h1>{{ section.settings.title }}</h1>
+    {% if section.settings.text != blank %}<p>{{ section.settings.text | newline_to_br }}</p>{% endif %}
+    {{ content_for_blocks }}
+  </div>
+</section>
+{% stylesheet %}
+.hero{position:relative;display:grid;align-items:center;min-height:60vh;padding:4rem max(1.5rem,calc((100% - 72rem)/2));overflow:hidden}
+.hero--center{text-align:center}
+.hero h1{font-size:clamp(2.25rem,6vw,4.5rem);line-height:1.05;margin:0 0 1rem}
+.hero p{font-size:1.125rem;margin:0 0 1.5rem}
+.hero[data-image]{color:#fff}
+.hero__image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6)}
+.hero__content{position:relative}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Hero",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Welcome" },
+    { "type": "textarea", "id": "text", "label": "Text" },
+    { "type": "image", "id": "image", "label": "Background image" },
+    { "type": "select", "id": "align", "label": "Alignment", "default": "center", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }] }
+  ],
+  "blocks": ["button", "text"]
+}
+{% endschema %}

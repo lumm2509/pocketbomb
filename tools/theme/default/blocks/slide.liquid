@@ -1,0 +1,35 @@
+<div class="slide" {{ block.attributes }}>
+  {% if block.settings.image != blank or preview %}{% render 'image', src: block.settings.image, alt: '' %}{% endif %}
+  <div class="slide__overlay" style="opacity:{{ block.settings.overlay | divided_by: 100.0 }}"></div>
+  <div class="slide__content page flow flow--vertical align-{{ block.settings.align }} valign-{{ block.settings.valign }}" style="--gap:16px">{{ content_for_blocks }}</div>
+</div>
+{% schema %}
+{
+  "name": "Slide",
+  "icon": "image",
+  "settings": [
+    {"type": "image", "id": "image", "label": "Image"},
+    {"type": "range", "id": "overlay", "label": "Overlay", "default": 35, "min": 0, "max": 90, "step": 5, "unit": "%"},
+    {"type": "alignment", "id": "align", "label": "Alignment", "default": "center"},
+    {
+      "type": "select",
+      "id": "valign",
+      "label": "Position",
+      "default": "center",
+      "options": [{"value": "start", "label": "Top"}, {"value": "center", "label": "Center"}, {"value": "end", "label": "Bottom"}]
+    }
+  ],
+  "blocks": ["*"],
+  "presets": [
+    {
+      "name": "Slide",
+      "category": "Layout",
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "Slide title", "level": "h2", "size": "2xl", "align": "center"}},
+        "button-2": {"type": "button", "settings": {"label": "See more", "url": "/"}}
+      },
+      "order": ["heading-1", "button-2"]
+    }
+  ]
+}
+{% endschema %}

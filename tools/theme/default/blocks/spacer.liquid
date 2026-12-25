@@ -1,0 +1,9 @@
+<div style="height:{{ block.settings.height }}px;width:100%" aria-hidden="true" {{ block.attributes }}></div>
+{% schema %}
+{
+  "name": "Spacer",
+  "icon": "spacer",
+  "settings": [{"type": "range", "id": "height", "label": "Height", "default": 32, "min": 4, "max": 200, "step": 4, "unit": "px"}],
+  "presets": [{"name": "Spacer", "category": "Layout"}]
+}
+{% endschema %}

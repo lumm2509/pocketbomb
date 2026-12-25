@@ -1,0 +1,542 @@
+<section class="section scheme-{{ section.settings.scheme }}" style="--pt:{{ section.settings.padding_top }}px;--pb:{{ section.settings.padding_bottom }}px;--gap:{{ section.settings.gap }}px">
+  <div class="{% if section.settings.width == 'page' %}page{% elsif section.settings.width == 'narrow' %}page page--narrow{% else %}page page--full{% endif %} flow flow--{{ section.settings.direction }} align-{{ section.settings.align }} valign-{{ section.settings.valign }}{% if section.settings.stack %} flow--stack{% endif %}">{{ content_for_blocks }}</div>
+</section>
+{% schema %}
+{
+  "name": "Section",
+  "icon": "section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "default": "page",
+      "options": [{"value": "narrow", "label": "Narrow"}, {"value": "page", "label": "Page"}, {"value": "full", "label": "Full"}]
+    },
+    {"type": "header", "label": "Layout"},
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Direction",
+      "default": "vertical",
+      "options": [{"value": "vertical", "label": "Vertical"}, {"value": "horizontal", "label": "Horizontal"}]
+    },
+    {"type": "alignment", "id": "align", "label": "Alignment", "default": "left"},
+    {
+      "type": "select",
+      "id": "valign",
+      "label": "Position",
+      "default": "center",
+      "options": [{"value": "start", "label": "Top"}, {"value": "center", "label": "Center"}, {"value": "end", "label": "Bottom"}]
+    },
+    {"type": "range", "id": "gap", "label": "Gap", "default": 16, "min": 0, "max": 80, "step": 4, "unit": "px"},
+    {"type": "checkbox", "id": "stack", "label": "Stack on mobile", "default": true, "visible_if": {"direction": "horizontal"}},
+    {"type": "header", "label": "Appearance"},
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Color scheme",
+      "default": "default",
+      "options": [
+        {"value": "default", "label": "Default"},
+        {"value": "soft", "label": "Soft"},
+        {"value": "dark", "label": "Dark"},
+        {"value": "accent", "label": "Accent"}
+      ]
+    },
+    {"type": "header", "label": "Padding"},
+    {"type": "range", "id": "padding_top", "label": "Top", "default": 48, "min": 0, "max": 160, "step": 4, "unit": "px"},
+    {"type": "range", "id": "padding_bottom", "label": "Bottom", "default": 48, "min": 0, "max": 160, "step": 4, "unit": "px"}
+  ],
+  "blocks": ["*"],
+  "presets": [
+    {
+      "name": "Featured products",
+      "category": "Records",
+      "settings": {"gap": 32},
+      "blocks": {
+        "group-1": {
+          "type": "group",
+          "settings": {"direction": "horizontal", "valign": "end", "stack": false},
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "Featured products", "level": "h2", "size": "xl"}},
+            "button-2": {"type": "button", "settings": {"label": "See all", "url": "/", "style": "link"}}
+          },
+          "order": ["heading-1", "button-2"]
+        },
+        "records-2": {
+          "type": "records",
+          "settings": {"columns": 4},
+          "blocks": {
+            "image-1": {"type": "image", "settings": {"image": "{image}", "ratio": "square", "url": "{record_url}"}},
+            "heading-2": {"type": "heading", "settings": {"text": "{name}", "level": "h3", "size": "sm", "url": "{record_url}"}},
+            "price-3": {"type": "price", "settings": {"value": "{price}", "prefix": "$"}}
+          },
+          "order": ["image-1", "heading-2", "price-3"]
+        }
+      },
+      "order": ["group-1", "records-2"]
+    },
+    {
+      "name": "Product carousel",
+      "category": "Records",
+      "settings": {"gap": 32},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "New arrivals", "level": "h2", "size": "xl"}},
+        "records-2": {
+          "type": "records",
+          "settings": {"columns": 4, "layout": "carousel"},
+          "blocks": {
+            "image-1": {"type": "image", "settings": {"image": "{image}", "ratio": "square", "url": "{record_url}"}},
+            "heading-2": {"type": "heading", "settings": {"text": "{name}", "level": "h3", "size": "sm", "url": "{record_url}"}},
+            "price-3": {"type": "price", "settings": {"value": "{price}", "prefix": "$"}}
+          },
+          "order": ["image-1", "heading-2", "price-3"]
+        }
+      },
+      "order": ["heading-1", "records-2"]
+    },
+    {
+      "name": "Latest articles",
+      "category": "Records",
+      "settings": {"gap": 32},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "From the blog", "level": "h2", "size": "xl"}},
+        "records-2": {
+          "type": "records",
+          "settings": {"columns": 3, "gap": 32, "columns_mobile": 1},
+          "blocks": {
+            "image-1": {"type": "image", "settings": {"image": "{image}", "ratio": "landscape", "url": "{record_url}"}},
+            "heading-2": {"type": "heading", "settings": {"text": "{title}", "level": "h3", "size": "md", "url": "{record_url}"}},
+            "text-3": {"type": "text", "settings": {"text": "<p>{description}</p>"}}
+          },
+          "order": ["image-1", "heading-2", "text-3"]
+        }
+      },
+      "order": ["heading-1", "records-2"]
+    },
+    {
+      "name": "Product details",
+      "category": "Records",
+      "record": true,
+      "settings": {"direction": "horizontal", "gap": 64, "valign": "start"},
+      "blocks": {
+        "group-1": {
+          "type": "group",
+          "settings": {"direction": "vertical"},
+          "blocks": {"image-1": {"type": "image", "settings": {"image": "{image}", "ratio": "square"}}},
+          "order": ["image-1"]
+        },
+        "group-2": {
+          "type": "group",
+          "settings": {"direction": "vertical", "gap": 20, "valign": "start"},
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "{name}", "level": "h1", "size": "2xl"}},
+            "price-2": {"type": "price", "settings": {"value": "{price}", "size": "lg"}},
+            "text-3": {"type": "text", "settings": {"text": "<p>{description}</p>"}},
+            "button-4": {"type": "button", "settings": {"label": "Contact us", "url": "/", "size": "lg"}}
+          },
+          "order": ["heading-1", "price-2", "text-3", "button-4"]
+        }
+      },
+      "order": ["group-1", "group-2"]
+    },
+    {
+      "name": "Article",
+      "category": "Records",
+      "record": true,
+      "settings": {"width": "narrow", "gap": 24},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "{title}", "level": "h1", "size": "2xl"}},
+        "image-2": {"type": "image", "settings": {"image": "{image}", "ratio": "wide"}},
+        "text-3": {"type": "text", "settings": {"text": "{content}"}}
+      },
+      "order": ["heading-1", "image-2", "text-3"]
+    },
+    {
+      "name": "Rich text",
+      "category": "Text",
+      "settings": {"width": "narrow", "align": "center"},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "Talk about your brand", "level": "h2", "size": "xl", "align": "center"}},
+        "text-2": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Share information about your brand with your customers. Describe a product, make announcements or welcome them.</p>",
+            "align": "center"
+          }
+        },
+        "button-3": {"type": "button", "settings": {"label": "See more", "url": "/", "style": "secondary"}}
+      },
+      "order": ["heading-1", "text-2", "button-3"]
+    },
+    {
+      "name": "Pull quote",
+      "category": "Text",
+      "settings": {"width": "narrow", "align": "center", "padding_top": 80, "padding_bottom": 80},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "“A phrase that sums up what you do.”", "level": "h2", "size": "2xl", "align": "center"}}
+      },
+      "order": ["heading-1"]
+    },
+    {
+      "name": "Frequently asked questions",
+      "category": "Text",
+      "settings": {"width": "narrow", "gap": 24},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "Frequently asked questions", "level": "h2", "size": "xl"}},
+        "group-2": {
+          "type": "group",
+          "settings": {"direction": "vertical", "gap": 0},
+          "blocks": {
+            "accordion-1": {
+              "type": "accordion",
+              "settings": {"title": "How long does the delivery take?", "open": true},
+              "blocks": {"text-1": {"type": "text", "settings": {"text": "<p>Between 2 and 5 business days.</p>"}}},
+              "order": ["text-1"]
+            },
+            "accordion-2": {
+              "type": "accordion",
+              "settings": {"title": "Can I return my order?"},
+              "blocks": {"text-1": {"type": "text", "settings": {"text": "<p>Yes, during the first 30 days.</p>"}}},
+              "order": ["text-1"]
+            },
+            "accordion-3": {
+              "type": "accordion",
+              "settings": {"title": "How can I contact you?"},
+              "blocks": {"text-1": {"type": "text", "settings": {"text": "<p>Write to us and we answer the same day.</p>"}}},
+              "order": ["text-1"]
+            }
+          },
+          "order": ["accordion-1", "accordion-2", "accordion-3"]
+        }
+      },
+      "order": ["heading-1", "group-2"]
+    },
+    {
+      "name": "Image with text",
+      "category": "Images",
+      "settings": {"direction": "horizontal", "gap": 64},
+      "blocks": {
+        "group-1": {
+          "type": "group",
+          "settings": {"direction": "vertical"},
+          "blocks": {"image-1": {"type": "image", "settings": {"ratio": "landscape"}}},
+          "order": ["image-1"]
+        },
+        "group-2": {
+          "type": "group",
+          "settings": {"direction": "vertical", "gap": 16},
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "Tell your story", "level": "h2", "size": "xl"}},
+            "text-2": {"type": "text", "settings": {"text": "<p>Use this text to share information about your brand.</p>"}},
+            "button-3": {"type": "button", "settings": {"label": "See more", "url": "/"}}
+          },
+          "order": ["heading-1", "text-2", "button-3"]
+        }
+      },
+      "order": ["group-1", "group-2"]
+    },
+    {
+      "name": "Text with image",
+      "category": "Images",
+      "settings": {"direction": "horizontal", "gap": 64},
+      "blocks": {
+        "group-1": {
+          "type": "group",
+          "settings": {"direction": "vertical", "gap": 16},
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "Tell your story", "level": "h2", "size": "xl"}},
+            "text-2": {"type": "text", "settings": {"text": "<p>Use this text to share information about your brand.</p>"}},
+            "button-3": {"type": "button", "settings": {"label": "See more", "url": "/"}}
+          },
+          "order": ["heading-1", "text-2", "button-3"]
+        },
+        "group-2": {
+          "type": "group",
+          "settings": {"direction": "vertical"},
+          "blocks": {"image-1": {"type": "image", "settings": {"ratio": "landscape"}}},
+          "order": ["image-1"]
+        }
+      },
+      "order": ["group-1", "group-2"]
+    },
+    {
+      "name": "Image gallery",
+      "category": "Images",
+      "settings": {"gap": 16},
+      "blocks": {
+        "group-1": {
+          "type": "group",
+          "settings": {"direction": "horizontal", "gap": 16},
+          "blocks": {
+            "group-1": {
+              "type": "group",
+              "settings": {"direction": "vertical"},
+              "blocks": {"image-1": {"type": "image", "settings": {"ratio": "square"}}},
+              "order": ["image-1"]
+            },
+            "group-2": {
+              "type": "group",
+              "settings": {"direction": "vertical"},
+              "blocks": {"image-1": {"type": "image", "settings": {"ratio": "square"}}},
+              "order": ["image-1"]
+            },
+            "group-3": {
+              "type": "group",
+              "settings": {"direction": "vertical"},
+              "blocks": {"image-1": {"type": "image", "settings": {"ratio": "square"}}},
+              "order": ["image-1"]
+            }
+          },
+          "order": ["group-1", "group-2", "group-3"]
+        }
+      },
+      "order": ["group-1"]
+    },
+    {
+      "name": "Editorial collage",
+      "category": "Images",
+      "settings": {"direction": "horizontal", "gap": 16},
+      "blocks": {
+        "group-1": {
+          "type": "group",
+          "settings": {"direction": "vertical"},
+          "blocks": {"image-1": {"type": "image", "settings": {"ratio": "portrait"}}},
+          "order": ["image-1"]
+        },
+        "group-2": {
+          "type": "group",
+          "settings": {"direction": "vertical", "gap": 16},
+          "blocks": {"image-1": {"type": "image", "settings": {"ratio": "landscape"}}, "image-2": {"type": "image", "settings": {"ratio": "landscape"}}},
+          "order": ["image-1", "image-2"]
+        }
+      },
+      "order": ["group-1", "group-2"]
+    },
+    {
+      "name": "Video",
+      "category": "Images",
+      "settings": {"gap": 24, "align": "center"},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "See how it works", "level": "h2", "size": "xl", "align": "center"}},
+        "video-2": {"type": "video", "settings": {"ratio": "wide"}}
+      },
+      "order": ["heading-1", "video-2"]
+    },
+    {
+      "name": "Icons with text",
+      "category": "Content",
+      "settings": {"gap": 32},
+      "blocks": {
+        "group-1": {
+          "type": "group",
+          "settings": {"direction": "horizontal", "gap": 32, "valign": "start"},
+          "blocks": {
+            "group-1": {
+              "type": "group",
+              "settings": {"direction": "vertical", "gap": 12, "align": "center", "valign": "start"},
+              "blocks": {
+                "icon-1": {"type": "icon", "settings": {"icon": "truck"}},
+                "heading-2": {"type": "heading", "settings": {"text": "Fast delivery", "level": "h3", "size": "md", "align": "center"}},
+                "text-3": {"type": "text", "settings": {"text": "<p>Your order at home in a few days.</p>", "align": "center"}}
+              },
+              "order": ["icon-1", "heading-2", "text-3"]
+            },
+            "group-2": {
+              "type": "group",
+              "settings": {"direction": "vertical", "gap": 12, "align": "center", "valign": "start"},
+              "blocks": {
+                "icon-1": {"type": "icon", "settings": {"icon": "shield"}},
+                "heading-2": {"type": "heading", "settings": {"text": "Secure payment", "level": "h3", "size": "md", "align": "center"}},
+                "text-3": {"type": "text", "settings": {"text": "<p>Your data is always protected.</p>", "align": "center"}}
+              },
+              "order": ["icon-1", "heading-2", "text-3"]
+            },
+            "group-3": {
+              "type": "group",
+              "settings": {"direction": "vertical", "gap": 12, "align": "center", "valign": "start"},
+              "blocks": {
+                "icon-1": {"type": "icon", "settings": {"icon": "chat"}},
+                "heading-2": {"type": "heading", "settings": {"text": "We help you", "level": "h3", "size": "md", "align": "center"}},
+                "text-3": {"type": "text", "settings": {"text": "<p>Write to us and we answer the same day.</p>", "align": "center"}}
+              },
+              "order": ["icon-1", "heading-2", "text-3"]
+            }
+          },
+          "order": ["group-1", "group-2", "group-3"]
+        }
+      },
+      "order": ["group-1"]
+    },
+    {
+      "name": "Testimonials",
+      "category": "Content",
+      "settings": {"gap": 32},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "What our customers say", "level": "h2", "size": "xl"}},
+        "group-2": {
+          "type": "group",
+          "settings": {"direction": "horizontal", "gap": 24, "valign": "start"},
+          "blocks": {
+            "group-1": {
+              "type": "group",
+              "settings": {"direction": "vertical", "scheme": "soft", "padding": 24, "radius": 12, "gap": 12, "valign": "start"},
+              "blocks": {
+                "text-1": {"type": "text", "settings": {"text": "<p>★★★★★</p>"}},
+                "text-2": {"type": "text", "settings": {"text": "<p>“Excellent quality and very fast delivery.”</p>"}},
+                "heading-3": {"type": "heading", "settings": {"text": "Andrea M.", "level": "p", "size": "xs"}}
+              },
+              "order": ["text-1", "text-2", "heading-3"]
+            },
+            "group-2": {
+              "type": "group",
+              "settings": {"direction": "vertical", "scheme": "soft", "padding": 24, "radius": 12, "gap": 12, "valign": "start"},
+              "blocks": {
+                "text-1": {"type": "text", "settings": {"text": "<p>★★★★★</p>"}},
+                "text-2": {"type": "text", "settings": {"text": "<p>“The service is outstanding.”</p>"}},
+                "heading-3": {"type": "heading", "settings": {"text": "Carlos R.", "level": "p", "size": "xs"}}
+              },
+              "order": ["text-1", "text-2", "heading-3"]
+            },
+            "group-3": {
+              "type": "group",
+              "settings": {"direction": "vertical", "scheme": "soft", "padding": 24, "radius": 12, "gap": 12, "valign": "start"},
+              "blocks": {
+                "text-1": {"type": "text", "settings": {"text": "<p>★★★★★</p>"}},
+                "text-2": {"type": "text", "settings": {"text": "<p>“I would buy again without thinking twice.”</p>"}},
+                "heading-3": {"type": "heading", "settings": {"text": "Lucía P.", "level": "p", "size": "xs"}}
+              },
+              "order": ["text-1", "text-2", "heading-3"]
+            }
+          },
+          "order": ["group-1", "group-2", "group-3"]
+        }
+      },
+      "order": ["heading-1", "group-2"]
+    },
+    {
+      "name": "Statistics",
+      "category": "Content",
+      "settings": {"scheme": "dark"},
+      "blocks": {
+        "group-1": {
+          "type": "group",
+          "settings": {"direction": "horizontal", "gap": 32},
+          "blocks": {
+            "group-1": {
+              "type": "group",
+              "settings": {"direction": "vertical", "gap": 4, "align": "center"},
+              "blocks": {
+                "heading-1": {"type": "heading", "settings": {"text": "10k+", "level": "p", "size": "2xl", "align": "center"}},
+                "text-2": {"type": "text", "settings": {"text": "<p>Customers</p>", "align": "center"}}
+              },
+              "order": ["heading-1", "text-2"]
+            },
+            "group-2": {
+              "type": "group",
+              "settings": {"direction": "vertical", "gap": 4, "align": "center"},
+              "blocks": {
+                "heading-1": {"type": "heading", "settings": {"text": "98%", "level": "p", "size": "2xl", "align": "center"}},
+                "text-2": {"type": "text", "settings": {"text": "<p>Would recommend us</p>", "align": "center"}}
+              },
+              "order": ["heading-1", "text-2"]
+            },
+            "group-3": {
+              "type": "group",
+              "settings": {"direction": "vertical", "gap": 4, "align": "center"},
+              "blocks": {
+                "heading-1": {"type": "heading", "settings": {"text": "24 h", "level": "p", "size": "2xl", "align": "center"}},
+                "text-2": {"type": "text", "settings": {"text": "<p>Average answer time</p>", "align": "center"}}
+              },
+              "order": ["heading-1", "text-2"]
+            }
+          },
+          "order": ["group-1", "group-2", "group-3"]
+        }
+      },
+      "order": ["group-1"]
+    },
+    {
+      "name": "Price table",
+      "category": "Content",
+      "settings": {"gap": 32, "align": "center"},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "Choose your plan", "level": "h2", "size": "xl", "align": "center"}},
+        "group-2": {
+          "type": "group",
+          "settings": {"direction": "horizontal", "gap": 24, "valign": "start"},
+          "blocks": {
+            "group-1": {
+              "type": "group",
+              "settings": {"direction": "vertical", "border": true, "padding": 32, "radius": 16, "gap": 16, "valign": "start"},
+              "blocks": {
+                "heading-1": {"type": "heading", "settings": {"text": "Basic", "level": "h3", "size": "md"}},
+                "heading-2": {"type": "heading", "settings": {"text": "$9", "level": "p", "size": "2xl"}},
+                "text-3": {"type": "text", "settings": {"text": "<ul><li>First advantage</li><li>Second advantage</li><li>Third advantage</li></ul>"}},
+                "button-4": {"type": "button", "settings": {"label": "Choose", "url": "/", "full": true, "style": "secondary"}}
+              },
+              "order": ["heading-1", "heading-2", "text-3", "button-4"]
+            },
+            "group-2": {
+              "type": "group",
+              "settings": {"direction": "vertical", "border": true, "padding": 32, "radius": 16, "gap": 16, "valign": "start"},
+              "blocks": {
+                "heading-1": {"type": "heading", "settings": {"text": "Professional", "level": "h3", "size": "md"}},
+                "heading-2": {"type": "heading", "settings": {"text": "$29", "level": "p", "size": "2xl"}},
+                "text-3": {"type": "text", "settings": {"text": "<ul><li>First advantage</li><li>Second advantage</li><li>Third advantage</li></ul>"}},
+                "button-4": {"type": "button", "settings": {"label": "Choose", "url": "/", "full": true}}
+              },
+              "order": ["heading-1", "heading-2", "text-3", "button-4"]
+            },
+            "group-3": {
+              "type": "group",
+              "settings": {"direction": "vertical", "border": true, "padding": 32, "radius": 16, "gap": 16, "valign": "start"},
+              "blocks": {
+                "heading-1": {"type": "heading", "settings": {"text": "Business", "level": "h3", "size": "md"}},
+                "heading-2": {"type": "heading", "settings": {"text": "$99", "level": "p", "size": "2xl"}},
+                "text-3": {"type": "text", "settings": {"text": "<ul><li>First advantage</li><li>Second advantage</li><li>Third advantage</li></ul>"}},
+                "button-4": {"type": "button", "settings": {"label": "Choose", "url": "/", "full": true, "style": "secondary"}}
+              },
+              "order": ["heading-1", "heading-2", "text-3", "button-4"]
+            }
+          },
+          "order": ["group-1", "group-2", "group-3"]
+        }
+      },
+      "order": ["heading-1", "group-2"]
+    },
+    {
+      "name": "Call to action",
+      "category": "Content",
+      "settings": {"align": "center", "scheme": "accent", "padding_top": 80, "padding_bottom": 80},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "Ready to start?", "level": "h2", "size": "2xl", "align": "center"}},
+        "text-2": {"type": "text", "settings": {"text": "<p>Join the customers who already trust us.</p>", "align": "center"}},
+        "button-3": {"type": "button", "settings": {"label": "Start now", "url": "/", "size": "lg"}}
+      },
+      "order": ["heading-1", "text-2", "button-3"]
+    },
+    {
+      "name": "Contact form",
+      "category": "Content",
+      "settings": {"width": "narrow", "gap": 24},
+      "blocks": {
+        "heading-1": {"type": "heading", "settings": {"text": "Contact us", "level": "h2", "size": "xl"}},
+        "form-2": {
+          "type": "form",
+          "settings": {"button": "Send", "success": "Thanks! We received your message.", "error": "The form couldn't be sent. Check the fields and try again."},
+          "blocks": {
+            "field-1": {"type": "field", "settings": {"label": "Name", "name": "name"}},
+            "field-2": {"type": "field", "settings": {"label": "Email", "name": "email", "type": "email"}},
+            "field-3": {"type": "field", "settings": {"label": "Message", "name": "message", "type": "textarea"}}
+          },
+          "order": ["field-1", "field-2", "field-3"]
+        }
+      },
+      "order": ["heading-1", "form-2"]
+    },
+    {"name": "Blank section", "category": "Layout"}
+  ]
+}
+{% endschema %}

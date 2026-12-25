@@ -1,0 +1,29 @@
+<details class="accordion"{% if block.settings.open %} open{% endif %} {{ block.attributes }}><summary>{{ block.settings.title }}</summary><div>{{ content_for_blocks }}</div></details>
+{% stylesheet %}
+.accordion{width:100%;border-bottom:1px solid var(--line)}
+.accordion summary{display:flex;justify-content:space-between;gap:1rem;padding:1.125rem 0;font-weight:600;cursor:pointer;list-style:none}
+.accordion summary::-webkit-details-marker{display:none}
+.accordion summary::after{content:"+";font-weight:400;font-size:1.25em;line-height:1}
+.accordion[open] summary::after{content:"–"}
+.accordion>div{padding-bottom:1.25rem;opacity:.85}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Collapsible row",
+  "icon": "accordion",
+  "settings": [
+    {"type": "text", "id": "title", "label": "Title", "default": "Question"},
+    {"type": "checkbox", "id": "open", "label": "Open by default", "default": false}
+  ],
+  "blocks": ["*"],
+  "presets": [
+    {
+      "name": "Collapsible row",
+      "category": "Layout",
+      "settings": {"title": "Question"},
+      "blocks": {"text-1": {"type": "text", "settings": {"text": "<p>Answer the question here.</p>"}}},
+      "order": ["text-1"]
+    }
+  ]
+}
+{% endschema %}

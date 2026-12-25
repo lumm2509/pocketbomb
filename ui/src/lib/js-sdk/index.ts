@@ -8,6 +8,17 @@ export * from "./types"
 export type { Application, ApplicationExtension, CatalogItem } from "./admin/applications"
 export type { LLMLog } from "./admin/llm"
 export type { WebhookDelivery, WebhookTopics } from "./admin/webhooks"
+export type {
+  WebsiteChanges,
+  WebsiteInfo,
+  WebsiteMedia,
+  WebsiteNode,
+  WebsitePreset,
+  WebsiteSchema,
+  WebsiteSetting,
+  WebsiteTemplate,
+  WebsiteTheme,
+} from "./admin/website"
 export type { DeepPartial } from "./admin"
 
 export type SdkConfig = {

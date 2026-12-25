@@ -88,7 +88,6 @@ type applicationInstallationResponse struct {
 	InstalledBy     string                        `json:"installedBy"`
 	SecretRotatedAt string                        `json:"secretRotatedAt"`
 	Webhooks        []*applicationWebhookResponse `json:"webhooks"`
-	ProxyPrefix     string                        `json:"proxyPrefix"`
 	ProxySubpath    string                        `json:"proxySubpath"`
 	Created         string                        `json:"created"`
 	Updated         string                        `json:"updated"`
@@ -138,7 +137,6 @@ func newApplicationInstallationResponse(e *core.RequestEvent, installation *core
 		TokenURL:        core.OAuth2Issuer(e.App, installation.Collection()) + "/token",
 		InstalledBy:     installation.InstalledBy(),
 		SecretRotatedAt: installation.SecretRotatedAt().String(),
-		ProxyPrefix:     installation.ProxyPrefix(),
 		ProxySubpath:    installation.ProxySubpath(),
 		Created:         installation.GetDateTime("created").String(),
 		Updated:         installation.GetDateTime("updated").String(),
@@ -546,7 +544,6 @@ type applicationInstallationUpdateForm struct {
 	Permissions *core.Permissions `json:"permissions"`
 	VersionRef  *string           `json:"versionRef"`
 
-	ProxyPrefix  *string `json:"proxyPrefix"`
 	ProxySubpath *string `json:"proxySubpath"`
 }
 
@@ -572,7 +569,7 @@ func applicationInstallationUpdate(e *core.RequestEvent) error {
 		return e.BadRequestError("An error occurred while loading the submitted data.", err)
 	}
 
-	if form.ProxyPrefix != nil || form.ProxySubpath != nil {
+	if form.ProxySubpath != nil {
 		return applicationInstallationProxyUpdate(e, installation, form)
 	}
 

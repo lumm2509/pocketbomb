@@ -65,8 +65,7 @@ import (
 //
 //	[app_proxy]                                          # requires the write_app_proxy scope
 //	url     = "https://example.com/proxy"                # same host as application_url
-//	prefix  = "apps"                                     # a, apps, community or tools
-//	subpath = "reviews"                                  # ^[A-Za-z0-9_-]{1,30}$ (not admin, services, password or login)
+//	subpath = "reviews"                                  # public at /application/reviews, ^[A-Za-z0-9_-]{1,30}$ (not admin, services, password or login)
 //
 // The webhooks topics can't be in the "application" lifecycle namespace (the applications learn about
 // their own lifecycle only through the install_url/uninstall_url notifications).
@@ -140,7 +139,7 @@ var applicationManifestSchema = map[string]any{
 	"extensions": nil, // list of tables (see applicationManifestExtensionSchema)
 	"app_proxy": map[string]any{
 		"url":     nil,
-		"prefix":  nil,
+		"prefix":  nil, // ignored (see [ApplicationManifestAppProxy])
 		"subpath": nil,
 	},
 }
@@ -182,7 +181,7 @@ type ApplicationManifest struct {
 	// Extensions is the list of the declarative dashboard extensions (see [ApplicationExtensionTypes]).
 	Extensions []ApplicationManifestExtension `json:"extensions,omitzero"`
 
-	// AppProxy is the optional application proxy configuration (see [ApplicationProxyPrefixes]).
+	// AppProxy is the optional application proxy configuration (see [ApplicationProxyPathPrefix]).
 	AppProxy *ApplicationManifestAppProxy `json:"app_proxy,omitzero"`
 }
 
@@ -191,9 +190,12 @@ type ApplicationManifestAppProxy struct {
 	// URL is the base proxy target url (on the application_url host; it always comes from the installed version).
 	URL string `json:"url"`
 
-	// Prefix and Subpath are the defaults of a new installation public path "/{prefix}/{subpath}".
-	Prefix  string `json:"prefix"`
+	// Subpath is the default of a new installation public path "/application/{subpath}".
 	Subpath string `json:"subpath"`
+
+	// Prefix is accepted only for the manifests written before the
+	// fixed "/application" path prefix and it has no effect.
+	Prefix string `json:"prefix,omitzero"`
 }
 
 // ApplicationManifestExtension defines a single declarative manifest extension.
@@ -611,7 +613,6 @@ func (m *ApplicationManifest) Validate() error {
 
 	if proxy := m.AppProxy; proxy != nil {
 		set("app_proxy.url", validation.Validate(proxy.URL, validation.Required, validation.Length(1, 2000), validation.By(checkApplicationNotificationURL), validation.By(m.checkApplicationHost), validation.By(checkApplicationProxyURLShape)))
-		set("app_proxy.prefix", validation.Validate(proxy.Prefix, validation.Required, validation.By(checkApplicationProxyPrefix)))
 		set("app_proxy.subpath", validation.Validate(proxy.Subpath, validation.Required, validation.By(checkApplicationProxySubpath)))
 
 		if !slices.Contains(applicationManifestAllowedScopes(m), OAuth2SystemScope(PermissionResourceAppProxy, PermissionLevelWrite)) {

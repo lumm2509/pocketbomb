@@ -1,0 +1,29 @@
+<a class="button button--{{ block.settings.style }} button--{{ block.settings.size }}{% if block.settings.full %} button--full{% endif %}" href="{{ block.settings.url }}" {{ block.attributes }}{% if block.settings.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ block.settings.label }}</a>
+{% schema %}
+{
+  "name": "Button",
+  "icon": "button",
+  "settings": [
+    {"type": "text", "id": "label", "label": "Label", "default": "See more"},
+    {"type": "url", "id": "url", "label": "Link", "default": "/"},
+    {"type": "checkbox", "id": "new_tab", "label": "Open in a new tab", "default": false},
+    {"type": "header", "label": "Appearance"},
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "default": "primary",
+      "options": [{"value": "primary", "label": "Primary"}, {"value": "secondary", "label": "Secondary"}, {"value": "link", "label": "Link"}]
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "Size",
+      "default": "md",
+      "options": [{"value": "sm", "label": "S"}, {"value": "md", "label": "M"}, {"value": "lg", "label": "L"}]
+    },
+    {"type": "checkbox", "id": "full", "label": "Full width", "default": false}
+  ],
+  "presets": [{"name": "Button", "category": "Basic", "settings": {"label": "See more", "url": "/"}}]
+}
+{% endschema %}

@@ -1,0 +1,7 @@
+<div class="columns" {{ block.attributes }}>{% for item in block.blocks %}<div>{{ item.content }}</div>{% endfor %}</div>
+{% stylesheet %}
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:2rem;width:100%}
+{% endstylesheet %}
+{% schema %}
+{"name": "Columns", "icon": "columns", "settings": [], "blocks": ["*"]}
+{% endschema %}

@@ -86,6 +86,7 @@ export function getRouteMap(): RouteObject[] {
                 children: [{ path: ":id", lazy: () => import("../../routes/webhooks/delivery-detail") }],
               },
             ]),
+            guarded("/website", "website", [{ path: "", lazy: () => import("../../routes/website/theme-list") }]),
             guarded("/applications", "applications", [
               {
                 path: "",
@@ -101,6 +102,11 @@ export function getRouteMap(): RouteObject[] {
             { path: "/extensions/:name/*", errorElement: <ErrorBoundary />, lazy: () => import("../../routes/extensions/extension-page") },
           ],
         },
+        // full screen, aka. without the main menu
+        guarded("/website/themes/:theme", "website", [
+          { path: "", lazy: () => import("../../routes/website/website-editor") },
+          { path: "code", handle: { permission: "owner" }, lazy: () => import("../../routes/website/code-editor") },
+        ]),
         {
           path: "/settings",
           element: <SettingsLayout />,
@@ -126,6 +132,7 @@ export function getRouteMap(): RouteObject[] {
               },
               { path: ":id", lazy: () => import("../../routes/settings/oauth2-clients/client-detail") },
             ]),
+            { path: "agents", errorElement: <ErrorBoundary />, lazy: () => import("../../routes/settings/agents") },
             guarded("roles", "roles", [
               {
                 path: "",

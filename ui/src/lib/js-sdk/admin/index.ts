@@ -26,6 +26,7 @@ import type {
 import { Applications } from "./applications"
 import { LLM } from "./llm"
 import { Webhooks } from "./webhooks"
+import { Website } from "./website"
 
 const enc = encodeURIComponent
 
@@ -223,6 +224,35 @@ class OAuth2Clients {
   }
 }
 
+export type AgentToken = {
+  id: string
+  name: string
+  /** Email of the staff member as whom the agent acts. */
+  staff: string
+  staffId: string
+  tokenPrefix: string
+  scopes: string[]
+  expired: boolean
+  expiresAt: string
+  lastUsedAt: string
+  created: string
+}
+
+/** Tokens of the MCP server (/api/mcp). */
+class AgentTokens {
+  constructor(private client: Client) {}
+
+  list() {
+    return this.client.fetch<AgentToken[]>("/api/agent-tokens")
+  }
+  create(body: { name: string; scopes: string[]; expiresIn: number }) {
+    return this.client.fetch<{ agentToken: AgentToken; token: string }>("/api/agent-tokens", { method: "POST", body })
+  }
+  delete(id: string) {
+    return this.client.fetch(`/api/agent-tokens/${enc(id)}`, { method: "DELETE" })
+  }
+}
+
 class Analytics {
   constructor(private client: Client) {}
 
@@ -306,6 +336,8 @@ export class Admin {
   applications: Applications
   llm: LLM
   webhooks: Webhooks
+  website: Website
+  agentTokens: AgentTokens
 
   constructor(private client: Client) {
     this.collections = new Collections(client)
@@ -321,6 +353,8 @@ export class Admin {
     this.applications = new Applications(client)
     this.llm = new LLM(client)
     this.webhooks = new Webhooks(client)
+    this.website = new Website(client)
+    this.agentTokens = new AgentTokens(client)
   }
 
   records<T extends RecordModel = RecordModel>(collection: string) {

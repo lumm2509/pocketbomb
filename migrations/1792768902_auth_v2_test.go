@@ -12,8 +12,8 @@ import (
 
 // forkMigrationsTotal is the number of the system migrations applied after
 // the last upstream one (auth v2, llm logs, webhooks, webhook deliveries, rbac, applications,
-// api keys, application proxy, oauth2 resources, analytics and external issuer).
-const forkMigrationsTotal = 12
+// api keys, application proxy, oauth2 resources, analytics, external issuer, application proxy path, vectors, website, website media, website themes and agent tokens).
+const forkMigrationsTotal = 17
 
 // forkCollections are the system collections created by the fork migrations.
 var forkCollections = []string{

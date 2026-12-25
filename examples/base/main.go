@@ -122,12 +122,12 @@ func main() {
 		return e.Next()
 	})
 
-	// static route to serves files from the provided public dir
+	// static route to serves files from the provided public dir with fallback to the website pages
 	// (if publicDir exists and the route path is not already defined)
 	app.OnServe().Bind(&hook.Handler[*core.ServeEvent]{
 		Func: func(e *core.ServeEvent) error {
 			if !e.Router.HasRoute(http.MethodGet, "/{path...}") {
-				e.Router.GET("/{path...}", apis.Static(os.DirFS(publicDir), indexFallback))
+				e.Router.GET("/{path...}", apis.Website(os.DirFS(publicDir), indexFallback)).Bind(apis.Gzip())
 			}
 
 			return e.Next()

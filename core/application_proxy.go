@@ -24,7 +24,7 @@ import (
 // Application proxy (the Shopify App Proxy equivalent)
 // -------------------------------------------------------------------
 //
-// An installation with the app_proxy permission receives the public "/{prefix}/{subpath}/{rest...}"
+// An installation with the app_proxy permission receives the public "/application/{subpath}/{rest...}"
 // requests at its installed version manifest app_proxy.url + "/{rest...}" (a url change therefore applies
 // as soon as the installation is on the new version, while the path is fixed on install and only the
 // staff can change it). See apis/applications_proxy.go for the request handling.
@@ -40,22 +40,13 @@ const (
 	applicationProxyMaxRedirects       = 3
 )
 
-// ApplicationProxyPrefixes is the list of the supported public app proxy path prefixes.
-var ApplicationProxyPrefixes = []string{"a", "apps", "community", "tools"}
+// ApplicationProxyPathPrefix is the first path segment of the public app proxy paths ("/application/{subpath}").
+const ApplicationProxyPathPrefix = "application"
 
 var (
 	applicationProxySubpathRegex    = regexp.MustCompile(`^[A-Za-z0-9_-]{1,30}$`)
 	applicationProxyReservedSubpath = []string{"admin", "services", "password", "login"}
 )
-
-func checkApplicationProxyPrefix(value any) error {
-	v, _ := value.(string)
-	if v != "" && !slices.Contains(ApplicationProxyPrefixes, v) {
-		return validation.NewError("validation_invalid_app_proxy_prefix", "Must be one of "+strings.Join(ApplicationProxyPrefixes, ", ")+".")
-	}
-
-	return nil
-}
 
 func checkApplicationProxySubpath(value any) error {
 	v, _ := value.(string)
@@ -91,19 +82,9 @@ func checkApplicationProxyURLShape(value any) error {
 
 // checkApplicationInstallationProxyPath checks the installation proxy path format and that it isn't taken.
 func checkApplicationInstallationProxyPath(app App, record *Record) error {
-	prefix := record.GetString("proxyPrefix")
 	subpath := record.GetString("proxySubpath")
-
-	if prefix == "" && subpath == "" {
+	if subpath == "" {
 		return nil
-	}
-
-	if prefix == "" || subpath == "" {
-		return validation.NewError("validation_app_proxy_path_incomplete", "Both the proxy prefix and subpath are required.")
-	}
-
-	if err := checkApplicationProxyPrefix(prefix); err != nil {
-		return err
 	}
 
 	if err := checkApplicationProxySubpath(subpath); err != nil {
@@ -113,7 +94,7 @@ func checkApplicationInstallationProxyPath(app App, record *Record) error {
 	var total int
 	err := app.RecordQuery(CollectionNameApplicationInstallations).
 		Select("count(*)").
-		AndWhere(dbx.HashExp{"proxyPrefix": prefix, "proxySubpath": subpath}).
+		AndWhere(dbx.HashExp{"proxySubpath": subpath}).
 		AndWhere(dbx.Not(dbx.HashExp{"id": record.Id})).
 		Row(&total)
 	if err != nil {
@@ -121,7 +102,7 @@ func checkApplicationInstallationProxyPath(app App, record *Record) error {
 	}
 
 	if total > 0 {
-		return validation.NewError("validation_app_proxy_path_conflict", fmt.Sprintf("The proxy path /%s/%s is used by another installation.", prefix, subpath))
+		return validation.NewError("validation_app_proxy_path_conflict", fmt.Sprintf("The proxy path /%s/%s is used by another installation.", ApplicationProxyPathPrefix, subpath))
 	}
 
 	return nil
@@ -135,7 +116,6 @@ func assignApplicationInstallationProxyPath(installation *ApplicationInstallatio
 		return false
 	}
 
-	installation.Set("proxyPrefix", manifest.AppProxy.Prefix)
 	installation.Set("proxySubpath", manifest.AppProxy.Subpath)
 
 	return true
@@ -143,9 +123,13 @@ func assignApplicationInstallationProxyPath(installation *ApplicationInstallatio
 
 // UpdateApplicationInstallationProxyPath changes the installation public proxy path
 // (the application is notified, best-effort, since the path is part of the signed requests).
-func (app *BaseApp) UpdateApplicationInstallationProxyPath(installation *ApplicationInstallation, prefix string, subpath string) error {
+func (app *BaseApp) UpdateApplicationInstallationProxyPath(installation *ApplicationInstallation, subpath string) error {
 	if installation == nil || installation.Id == "" {
 		return errors.New("missing application installation")
+	}
+
+	if subpath == "" {
+		return validation.Errors{"proxySubpath": validation.ErrRequired}
 	}
 
 	fresh, err := app.FindApplicationInstallationById(installation.Id)
@@ -153,7 +137,6 @@ func (app *BaseApp) UpdateApplicationInstallationProxyPath(installation *Applica
 		return err
 	}
 
-	fresh.Set("proxyPrefix", prefix)
 	fresh.Set("proxySubpath", subpath)
 
 	if err := app.Save(fresh); err != nil {
@@ -203,11 +186,11 @@ func (app *BaseApp) notifyApplicationProxyUpdated(installation *ApplicationInsta
 // FindActiveApplicationProxy returns the active installation (with its application and manifest)
 // served at the provided proxy path; the installation must still be granted the app proxy
 // and its installed version must have an app_proxy table.
-func (app *BaseApp) FindActiveApplicationProxy(prefix string, subpath string) (*ApplicationInstallation, *Application, *ApplicationManifest, error) {
+func (app *BaseApp) FindActiveApplicationProxy(subpath string) (*ApplicationInstallation, *Application, *ApplicationManifest, error) {
 	installation := &ApplicationInstallation{}
 
 	err := app.RecordQuery(CollectionNameApplicationInstallations).
-		AndWhere(dbx.HashExp{"proxyPrefix": prefix, "proxySubpath": subpath}).
+		AndWhere(dbx.HashExp{"proxySubpath": subpath}).
 		Limit(1).
 		One(installation)
 	if err != nil {

@@ -24,21 +24,21 @@ application_url = "https://app.example.com"
 		raw   string
 		error string // the expected error key (empty = valid)
 	}{
-		{"valid", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"reviews\"\n", ""},
-		{"valid optional scope", base + "[access]\noptional_scopes = [\"write_app_proxy\"]\n[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"a\"\nsubpath=\"R_1-x\"\n", ""},
-		{"missing scope", base + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"reviews\"\n", "access.scopes"},
-		{"other host", base + scopes + "[app_proxy]\nurl=\"https://other.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"reviews\"\n", "app_proxy.url"},
-		{"http non loopback", base + scopes + "[app_proxy]\nurl=\"http://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"reviews\"\n", "app_proxy.url"},
-		{"url with query", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy?a=1\"\nprefix=\"apps\"\nsubpath=\"reviews\"\n", "app_proxy.url"},
-		{"missing url", base + scopes + "[app_proxy]\nprefix=\"apps\"\nsubpath=\"reviews\"\n", "app_proxy.url"},
-		{"invalid prefix", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"api\"\nsubpath=\"reviews\"\n", "app_proxy.prefix"},
-		{"invalid subpath", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"a/b\"\n", "app_proxy.subpath"},
-		{"long subpath", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"" + strings.Repeat("a", 31) + "\"\n", "app_proxy.subpath"},
-		{"reserved admin", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"admin\"\n", "app_proxy.subpath"},
-		{"reserved services", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"services\"\n", "app_proxy.subpath"},
-		{"reserved password", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"password\"\n", "app_proxy.subpath"},
-		{"reserved login case", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"LOGIN\"\n", "app_proxy.subpath"},
-		{"unknown key", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"reviews\"\nextra=\"x\"\n", "app_proxy.extra"},
+		{"valid", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nsubpath=\"reviews\"\n", ""},
+		{"valid optional scope", base + "[access]\noptional_scopes = [\"write_app_proxy\"]\n[app_proxy]\nurl=\"https://app.example.com/proxy\"\nsubpath=\"R_1-x\"\n", ""},
+		{"missing scope", base + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nsubpath=\"reviews\"\n", "access.scopes"},
+		{"other host", base + scopes + "[app_proxy]\nurl=\"https://other.example.com/proxy\"\nsubpath=\"reviews\"\n", "app_proxy.url"},
+		{"http non loopback", base + scopes + "[app_proxy]\nurl=\"http://app.example.com/proxy\"\nsubpath=\"reviews\"\n", "app_proxy.url"},
+		{"url with query", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy?a=1\"\nsubpath=\"reviews\"\n", "app_proxy.url"},
+		{"missing url", base + scopes + "[app_proxy]\nsubpath=\"reviews\"\n", "app_proxy.url"},
+		{"ignored prefix (old manifests)", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nprefix=\"apps\"\nsubpath=\"reviews\"\n", ""},
+		{"invalid subpath", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nsubpath=\"a/b\"\n", "app_proxy.subpath"},
+		{"long subpath", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nsubpath=\"" + strings.Repeat("a", 31) + "\"\n", "app_proxy.subpath"},
+		{"reserved admin", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nsubpath=\"admin\"\n", "app_proxy.subpath"},
+		{"reserved services", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nsubpath=\"services\"\n", "app_proxy.subpath"},
+		{"reserved password", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nsubpath=\"password\"\n", "app_proxy.subpath"},
+		{"reserved login case", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nsubpath=\"LOGIN\"\n", "app_proxy.subpath"},
+		{"unknown key", base + scopes + "[app_proxy]\nurl=\"https://app.example.com/proxy\"\nsubpath=\"reviews\"\nextra=\"x\"\n", "app_proxy.extra"},
 	}
 
 	for _, s := range scenarios {
@@ -99,7 +99,7 @@ func TestApplicationInstallationProxyPath(t *testing.T) {
 		manifest, err := core.ParseApplicationManifest([]byte(`{
 			"handle":"`+handle+`","name":"x","version":"1.0.0","application_url":"https://app.example.com",
 			"access":{"scopes":["write_app_proxy"]},
-			"app_proxy":{"url":"https://app.example.com/proxy","prefix":"apps","subpath":"reviews"}
+			"app_proxy":{"url":"https://app.example.com/proxy","subpath":"reviews"}
 		}`), core.ApplicationManifestFormatJSON)
 		if err != nil {
 			t.Fatal(err)
@@ -128,7 +128,7 @@ func TestApplicationInstallationProxyPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if second.Installation.ProxyPathPrefix() != "/apps/reviews" {
+	if second.Installation.ProxyPathPrefix() != "/application/reviews" {
 		t.Fatalf("Unexpected proxy path %q", second.Installation.ProxyPathPrefix())
 	}
 
@@ -142,24 +142,24 @@ func TestApplicationInstallationProxyPath(t *testing.T) {
 		t.Fatal("Expected a conflict error")
 	}
 
-	// customized and the old pair is free again
-	if err := app.UpdateApplicationInstallationProxyPath(second.Installation, "tools", "custom"); err != nil {
+	// customized and the old path is free again
+	if err := app.UpdateApplicationInstallationProxyPath(second.Installation, "custom"); err != nil {
 		t.Fatal(err)
 	}
 	if err := app.UpdateApplicationInstallation(first.Installation, "", &granted); err != nil {
 		t.Fatal(err)
 	}
-	if first.Installation.ProxyPathPrefix() != "/apps/reviews" {
+	if first.Installation.ProxyPathPrefix() != "/application/reviews" {
 		t.Fatalf("Unexpected proxy path %q", first.Installation.ProxyPathPrefix())
 	}
 
-	for _, invalid := range [][]string{{"api", "x"}, {"apps", "admin"}, {"apps", "a b"}, {"apps", ""}, {"", "x"}} {
-		if err := app.UpdateApplicationInstallationProxyPath(second.Installation, invalid[0], invalid[1]); err == nil {
-			t.Fatalf("Expected a validation error for %v", invalid)
+	for _, invalid := range []string{"admin", "a b", "a/b", ""} {
+		if err := app.UpdateApplicationInstallationProxyPath(second.Installation, invalid); err == nil {
+			t.Fatalf("Expected a validation error for %q", invalid)
 		}
 	}
 
-	if _, _, _, err := app.FindActiveApplicationProxy("tools", "custom"); err != nil {
+	if _, _, _, err := app.FindActiveApplicationProxy("custom"); err != nil {
 		t.Fatalf("Expected the proxy to be active: %v", err)
 	}
 
@@ -167,7 +167,7 @@ func TestApplicationInstallationProxyPath(t *testing.T) {
 	if err := app.UpdateApplicationInstallation(second.Installation, "", &core.Permissions{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, _, err := app.FindActiveApplicationProxy("tools", "custom"); err == nil {
+	if _, _, _, err := app.FindActiveApplicationProxy("custom"); err == nil {
 		t.Fatal("Expected the narrowed proxy to be inactive")
 	}
 }

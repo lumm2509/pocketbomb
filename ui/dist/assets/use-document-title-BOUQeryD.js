@@ -1,0 +1,1 @@
+import{Qn as e,d as t,tr as n}from"./index-CsAb80vD.js";var r=n(e(),1),i=e=>{let{settings:n}=t(),i=n?.meta.appName||`PocketBomb`;r.useEffect(()=>{document.title=e?`${e} · ${i}`:i},[e,i])};export{i as t};

@@ -1,0 +1,50 @@
+{% assign src = block.settings.video %}
+{% if block.settings.source == 'youtube' and block.settings.youtube != blank %}
+{% assign id = block.settings.youtube | split: 'v=' | last | split: '&' | first | split: '/' | last | split: '?' | first %}
+<div class="media ratio-{{ block.settings.ratio }}" style="border-radius:{{ block.settings.radius }}px" {{ block.attributes }}><iframe src="https://www.youtube-nocookie.com/embed/{{ id | url_encode }}" title="Video" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+{% elsif block.settings.source == 'file' and src != blank %}
+<div class="media ratio-{{ block.settings.ratio }}" style="border-radius:{{ block.settings.radius }}px" {{ block.attributes }}><video src="{{ src }}"{% if block.settings.poster != blank %} poster="{{ block.settings.poster }}"{% endif %} playsinline{% if block.settings.autoplay %} autoplay muted loop{% else %} controls preload="metadata"{% endif %}></video></div>
+{% elsif preview %}
+<div class="media ratio-{{ block.settings.ratio }}" style="border-radius:{{ block.settings.radius }}px" {{ block.attributes }}>{% render 'image', src: '', alt: '' %}</div>
+{% endif %}
+{% schema %}
+{
+  "name": "Video",
+  "icon": "video",
+  "settings": [
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Source",
+      "default": "file",
+      "options": [{"value": "file", "label": "File"}, {"value": "youtube", "label": "YouTube"}]
+    },
+    {"type": "video", "id": "video", "label": "Video", "visible_if": {"source": "file"}},
+    {"type": "image", "id": "poster", "label": "Cover image", "visible_if": {"source": "file"}},
+    {"type": "checkbox", "id": "autoplay", "label": "Autoplay without sound", "default": false, "visible_if": {"source": "file"}},
+    {
+      "type": "text",
+      "id": "youtube",
+      "label": "YouTube link",
+      "placeholder": "https://www.youtube.com/watch?v=…",
+      "visible_if": {"source": "youtube"}
+    },
+    {"type": "header", "label": "Appearance"},
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "Aspect ratio",
+      "default": "wide",
+      "options": [
+        {"value": "auto", "label": "Original"},
+        {"value": "square", "label": "Square"},
+        {"value": "portrait", "label": "Portrait"},
+        {"value": "landscape", "label": "Landscape"},
+        {"value": "wide", "label": "Wide"}
+      ]
+    },
+    {"type": "range", "id": "radius", "label": "Corner radius", "default": 8, "min": 0, "max": 80, "step": 2, "unit": "px"}
+  ],
+  "presets": [{"name": "Video", "category": "Basic"}]
+}
+{% endschema %}

@@ -60,6 +60,7 @@ const (
 	PermissionResourceImpersonate   = "impersonate"
 	PermissionResourceApplications  = "applications"
 	PermissionResourceAppProxy      = "app_proxy"
+	PermissionResourceWebsite       = "website"
 
 	// PermissionResourceSQL is available only for the Owners
 	// (raw SQL bypasses everything and it is not assignable).
@@ -161,6 +162,7 @@ var PermissionResources = []PermissionResource{
 	newPermissionResource(PermissionResourceImpersonate, "Impersonate", []string{PermissionLevelWrite}, nil, ""),
 	newPermissionResource(PermissionResourceApplications, "Applications (install, grants and credentials)", readWrite, nil, ""),
 	applicationGrantable(newPermissionResource(PermissionResourceAppProxy, "App proxy (receive public storefront requests)", []string{PermissionLevelWrite}, nil, "")),
+	newPermissionResource(PermissionResourceWebsite, "Website (pages and content; the theme code is Owner only)", readWrite, nil, ""),
 	newPermissionResource(PermissionResourceSQL, "SQL console", []string{PermissionLevelWrite}, []string{PermissionLevelWrite},
 		"Owner only (raw SQL bypasses everything)"),
 }

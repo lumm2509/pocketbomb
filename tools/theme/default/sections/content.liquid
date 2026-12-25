@@ -1,0 +1,11 @@
+<section class="content" style="--content-width:{{ section.settings.width }}rem">{{ content_for_blocks }}</section>
+{% stylesheet %}
+.content{max-width:var(--content-width);margin:0 auto;padding:3rem 1.5rem}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Content",
+  "settings": [{ "type": "range", "id": "width", "label": "Width", "default": 48, "min": 24, "max": 96, "step": 4, "unit": "rem" }],
+  "blocks": ["*"]
+}
+{% endschema %}

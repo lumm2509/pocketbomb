@@ -1,0 +1,74 @@
+<footer class="site-footer scheme-{{ section.settings.scheme }}" style="padding:{{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px"><div class="page site-footer__row"><div class="text">{{ section.settings.text }}</div>{% if section.blocks.size > 0 %}<div class="site-footer__blocks">{{ content_for_blocks }}</div>{% endif %}</div></footer>
+{% stylesheet %}
+.site-footer{font-size:.9375rem}
+.site-footer__row,.site-footer__blocks{display:flex;flex-wrap:wrap;gap:2rem}
+.site-footer__row{justify-content:space-between}
+.site-footer__row>.text:empty{display:none}
+.site-footer__blocks{flex:1;justify-content:space-between}
+.site-footer__blocks>.link{flex:none}
+.site-footer__blocks>.group{flex:1 1 10rem}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Footer",
+  "icon": "footer",
+  "settings": [
+    {"type": "richtext", "id": "text", "label": "Text"},
+    {"type": "header", "label": "Appearance"},
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Color scheme",
+      "default": "default",
+      "options": [
+        {"value": "default", "label": "Default"},
+        {"value": "soft", "label": "Soft"},
+        {"value": "dark", "label": "Dark"},
+        {"value": "accent", "label": "Accent"}
+      ]
+    },
+    {"type": "header", "label": "Padding"},
+    {"type": "range", "id": "padding_top", "label": "Top", "default": 48, "min": 0, "max": 160, "step": 4, "unit": "px"},
+    {"type": "range", "id": "padding_bottom", "label": "Bottom", "default": 48, "min": 0, "max": 160, "step": 4, "unit": "px"}
+  ],
+  "blocks": ["*"],
+  "presets": [
+    {
+      "name": "Footer",
+      "category": "Footer",
+      "settings": {"scheme": "soft"},
+      "blocks": {
+        "group-1": {
+          "type": "group",
+          "settings": {"direction": "vertical", "gap": 8, "valign": "start"},
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "Your brand", "level": "p", "size": "md"}},
+            "text-2": {"type": "text", "settings": {"text": "<p>A short sentence about what you do.</p>"}}
+          },
+          "order": ["heading-1", "text-2"]
+        },
+        "group-2": {
+          "type": "group",
+          "settings": {"direction": "vertical", "gap": 8, "valign": "start"},
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "Links", "level": "p", "size": "sm"}},
+            "link-2": {"type": "link", "settings": {"label": "Home", "url": "/"}},
+            "link-3": {"type": "link", "settings": {"label": "Products", "url": "/products"}}
+          },
+          "order": ["heading-1", "link-2", "link-3"]
+        },
+        "group-3": {
+          "type": "group",
+          "settings": {"direction": "vertical", "gap": 8, "valign": "start"},
+          "blocks": {
+            "heading-1": {"type": "heading", "settings": {"text": "Help", "level": "p", "size": "sm"}},
+            "link-2": {"type": "link", "settings": {"label": "Contact", "url": "/contact"}}
+          },
+          "order": ["heading-1", "link-2"]
+        }
+      },
+      "order": ["group-1", "group-2", "group-3"]
+    }
+  ]
+}
+{% endschema %}

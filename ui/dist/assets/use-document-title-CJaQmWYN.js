@@ -1,1 +1,0 @@
-import{Kn as e,Yn as t,d as n}from"./index-CufQnJXx.js";var r=t(e(),1),i=e=>{let{settings:t}=n(),i=t?.meta.appName||`PocketBomb`;r.useEffect(()=>{document.title=e?`${e} · ${i}`:i},[e,i])};export{i as t};

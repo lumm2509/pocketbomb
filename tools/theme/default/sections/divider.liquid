@@ -1,0 +1,26 @@
+<div class="scheme-{{ section.settings.scheme }}" style="padding:{{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px"><div class="page"><hr class="divider" style="border-top-width:{{ section.settings.thickness }}px;margin:0"></div></div>
+{% schema %}
+{
+  "name": "Divider",
+  "icon": "divider",
+  "settings": [
+    {"type": "range", "id": "thickness", "label": "Thickness", "default": 1, "min": 1, "max": 10, "step": 1, "unit": "px"},
+    {
+      "type": "select",
+      "id": "scheme",
+      "label": "Color scheme",
+      "default": "default",
+      "options": [
+        {"value": "default", "label": "Default"},
+        {"value": "soft", "label": "Soft"},
+        {"value": "dark", "label": "Dark"},
+        {"value": "accent", "label": "Accent"}
+      ]
+    },
+    {"type": "header", "label": "Padding"},
+    {"type": "range", "id": "padding_top", "label": "Top", "default": 16, "min": 0, "max": 160, "step": 4, "unit": "px"},
+    {"type": "range", "id": "padding_bottom", "label": "Bottom", "default": 16, "min": 0, "max": 160, "step": 4, "unit": "px"}
+  ],
+  "presets": [{"name": "Divider", "category": "Layout"}]
+}
+{% endschema %}
