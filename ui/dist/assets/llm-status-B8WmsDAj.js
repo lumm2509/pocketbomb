@@ -1,0 +1,1 @@
+import{t as e}from"./status-badge-CBcxN1ij.js";import{In as t}from"./index-CsAb80vD.js";var n=t(),r={success:`success`,error:`critical`,denied:`warning`},i=({status:t})=>n.jsx(e,{color:r[t],children:t}),a=e=>e?e<1e3?`${Math.round(e)} ms`:`${(e/1e3).toFixed(e<1e4?2:1)} s`:`–`;export{a as n,i as t};

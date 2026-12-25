@@ -1,1 +1,0 @@
-export{t as Component}from"./collection-list-BUsvDcg3.js";

@@ -1,0 +1,1 @@
+export{t as Component}from"./analytics-person-list-CffIWJ80.js";

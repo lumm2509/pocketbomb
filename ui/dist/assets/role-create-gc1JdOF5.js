@@ -1,0 +1,1 @@
+import{Dn as e,In as t}from"./index-CsAb80vD.js";import{r as n}from"./modals-D3COC9CE.js";import{t as r}from"./role-form-6XvECPxa.js";var i=t(),a=()=>{let{t}=e();return i.jsxs(n,{className:`max-w-2xl`,children:[i.jsx(n.Header,{title:t(`Create role`)}),i.jsx(r,{})]})};export{a as Component};
