@@ -15,6 +15,8 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": { target: backend, ws: true },
+      // website previews
+      "/assets": { target: backend },
       "/oauth2": { target: backend },
       "/extensions.js": { target: backend, rewrite: (path) => "/_" + path },
     },

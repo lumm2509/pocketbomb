@@ -1,4 +1,4 @@
-export const downloadFile = (content: string, name: string, type = "application/json") => {
+export const downloadFile = (content: BlobPart, name: string, type = "application/json") => {
   const url = URL.createObjectURL(new Blob([content], { type }))
   const link = document.createElement("a")
   link.href = url

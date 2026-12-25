@@ -14,7 +14,6 @@ import { StatusBadge } from "@/components/common/status-badge"
 import { TwoColumnPage } from "@/components/layout/pages"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApplicationCatalog, useApplicationMutation, useApplications } from "@/hooks/api/applications"
 import { useCollections } from "@/hooks/api/collections"
@@ -337,18 +336,17 @@ const ExternalURL = ({ url, label }: { url?: string; label?: string }) =>
   )
 
 type ProxyProps = {
-  manifest: { url: string; prefix: string; subpath: string }
+  manifest: { url: string; subpath: string }
   installation?: Record<string, any>
   canEdit: boolean
-  onSave: (values: { proxyPrefix: string; proxySubpath: string }) => void
+  onSave: (values: { proxySubpath: string }) => void
 }
 
 const ProxySection = ({ manifest, installation, canEdit, onSave }: ProxyProps) => {
   const { t } = useTranslation()
-  const [prefix, setPrefix] = useState(installation?.proxyPrefix || manifest.prefix)
   const [subpath, setSubpath] = useState(installation?.proxySubpath || manifest.subpath)
   const isActive = !!installation?.proxySubpath
-  const isDirty = isActive && (prefix !== installation?.proxyPrefix || subpath !== installation?.proxySubpath)
+  const isDirty = isActive && subpath !== installation?.proxySubpath
 
   return (
     <Section>
@@ -366,22 +364,10 @@ const ProxySection = ({ manifest, installation, canEdit, onSave }: ProxyProps) =
           className="flex items-center gap-2"
           onSubmit={(e) => {
             e.preventDefault()
-            onSave({ proxyPrefix: prefix, proxySubpath: subpath })
+            onSave({ proxySubpath: subpath })
           }}
         >
-          <Select value={prefix} onValueChange={setPrefix} disabled={!isActive || !canEdit}>
-            <SelectTrigger className="w-36" aria-label={t("Prefix")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {["a", "apps", "community", "tools"].map((p) => (
-                <SelectItem key={p} value={p}>
-                  /{p}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          /
+          <code>/application/</code>
           <Input aria-label={t("Subpath")} value={subpath} onChange={(e) => setSubpath(e.target.value)} disabled={!isActive || !canEdit} />
           {isDirty && <Button type="submit">{t("Save")}</Button>}
         </form>
