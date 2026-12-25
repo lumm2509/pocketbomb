@@ -1,4 +1,4 @@
-// 1798091264
+// 1798184028
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
 // -------------------------------------------------------------------
@@ -1971,8 +1971,8 @@ namespace os {
   * than ReadFrom. This is used to permit ReadFrom to call io.Copy
   * without leading to a recursive call to ReadFrom.
   */
- type _skbelTe = noReadFrom&File
- interface fileWithoutReadFrom extends _skbelTe {
+ type _sjbTRzu = noReadFrom&File
+ interface fileWithoutReadFrom extends _sjbTRzu {
  }
  interface File {
   /**
@@ -2016,8 +2016,8 @@ namespace os {
   * than WriteTo. This is used to permit WriteTo to call io.Copy
   * without leading to a recursive call to WriteTo.
   */
- type _skgkmHM = noWriteTo&File
- interface fileWithoutWriteTo extends _skgkmHM {
+ type _sUBprrn = noWriteTo&File
+ interface fileWithoutWriteTo extends _sUBprrn {
  }
  interface File {
   /**
@@ -2964,8 +2964,8 @@ namespace os {
   * 
   * The methods of File are safe for concurrent use.
   */
- type _sqfKpOA = file
- interface File extends _sqfKpOA {
+ type _sOzPkfs = file
+ interface File extends _sOzPkfs {
  }
  /**
   * A FileInfo describes a file and is returned by [Stat] and [Lstat].
@@ -3632,6 +3632,111 @@ namespace security {
  }
 }
 
+/**
+ * Package template is a thin wrapper around the standard html/template
+ * and text/template packages that implements a convenient registry to
+ * load and cache templates on the fly concurrently.
+ * 
+ * It was created to assist the JSVM plugin HTML rendering, but could be used in other Go code.
+ * 
+ * Example:
+ * 
+ * ```
+ * 	registry := template.NewRegistry()
+ * 
+ * 	html1, err := registry.LoadFiles(
+ * 		// the files set wil be parsed only once and then cached
+ * 		"layout.html",
+ * 		"content.html",
+ * 	).Render(map[string]any{"name": "John"})
+ * 
+ * 	html2, err := registry.LoadFiles(
+ * 		// reuse the already parsed and cached files set
+ * 		"layout.html",
+ * 		"content.html",
+ * 	).Render(map[string]any{"name": "Jane"})
+ * ```
+ */
+namespace template {
+ interface newRegistry {
+  /**
+   * NewRegistry creates and initializes a new templates registry with
+   * some defaults (eg. global "raw" template function for unescaped HTML).
+   * 
+   * Use the Registry.Load* methods to load templates into the registry.
+   */
+  (): (Registry)
+ }
+ /**
+  * Registry defines a templates registry that is safe to be used by multiple goroutines.
+  * 
+  * Use the Registry.Load* methods to load templates into the registry.
+  */
+ interface Registry {
+ }
+ interface Registry {
+  /**
+   * AddFuncs registers new global template functions.
+   * 
+   * The key of each map entry is the function name that will be used in the templates.
+   * If a function with the map entry name already exists it will be replaced with the new one.
+   * 
+   * The value of each map entry is a function that must have either a
+   * single return value, or two return values of which the second has type error.
+   * 
+   * Example:
+   * 
+   * ```
+   * 	r.AddFuncs(map[string]any{
+   * 	  "toUpper": func(str string) string {
+   * 	      return strings.ToUppser(str)
+   * 	  },
+   * 	  ...
+   * 	})
+   * ```
+   */
+  addFuncs(funcs: _TygojaDict): (Registry)
+ }
+ interface Registry {
+  /**
+   * LoadFiles caches (if not already) the specified filenames set as a
+   * single template and returns a ready to use Renderer instance.
+   * 
+   * There must be at least 1 filename specified.
+   */
+  loadFiles(...filenames: string[]): (Renderer)
+ }
+ interface Registry {
+  /**
+   * LoadString caches (if not already) the specified inline string as a
+   * single template and returns a ready to use Renderer instance.
+   */
+  loadString(text: string): (Renderer)
+ }
+ interface Registry {
+  /**
+   * LoadFS caches (if not already) the specified fs and globPatterns
+   * pair as single template and returns a ready to use Renderer instance.
+   * 
+   * There must be at least 1 file matching the provided globPattern(s)
+   * (note that most file names serves as glob patterns matching themselves).
+   */
+  loadFS(fsys: fs.FS, ...globPatterns: string[]): (Renderer)
+ }
+ /**
+  * Renderer defines a single parsed template.
+  */
+ interface Renderer {
+ }
+ interface Renderer {
+  /**
+   * Render executes the template with the specified data as the dot object
+   * and returns the result as plain string.
+   */
+  render(data: any): string
+ }
+}
+
 namespace filesystem {
  /**
   * FileReader defines an interface for a file resource reader.
@@ -3728,8 +3833,8 @@ namespace filesystem {
    */
   open(): io.ReadSeekCloser
  }
- type _syEcOBw = bytes.Reader
- interface bytesReadSeekCloser extends _syEcOBw {
+ type _sfvOtRm = bytes.Reader
+ interface bytesReadSeekCloser extends _sfvOtRm {
  }
  interface bytesReadSeekCloser {
   /**
@@ -3747,13 +3852,13 @@ namespace filesystem {
    */
   open(): io.ReadSeekCloser
  }
- type _sUYtmEK = hook.Event
- interface DeleteEvent extends _sUYtmEK {
+ type _smbJOQC = hook.Event
+ interface DeleteEvent extends _smbJOQC {
   filesystem?: System
   fileKey: string
  }
- type _sUFtspE = hook.Event
- interface NewWriterEvent extends _sUFtspE {
+ type _sRKrIBG = hook.Event
+ interface NewWriterEvent extends _sRKrIBG {
   filesystem?: System
   fileKey: string
   options?: blob.WriterOptions
@@ -4306,14 +4411,14 @@ namespace dbx {
  /**
   * MssqlBuilder is the builder for SQL Server databases.
   */
- type _skwixVc = BaseBuilder
- interface MssqlBuilder extends _skwixVc {
+ type _sEIqaxm = BaseBuilder
+ interface MssqlBuilder extends _sEIqaxm {
  }
  /**
   * MssqlQueryBuilder is the query builder for SQL Server databases.
   */
- type _sEvNCJB = BaseQueryBuilder
- interface MssqlQueryBuilder extends _sEvNCJB {
+ type _sJjzjEY = BaseQueryBuilder
+ interface MssqlQueryBuilder extends _sJjzjEY {
  }
  interface newMssqlBuilder {
   /**
@@ -4384,8 +4489,8 @@ namespace dbx {
  /**
   * MysqlBuilder is the builder for MySQL databases.
   */
- type _slcnPEV = BaseBuilder
- interface MysqlBuilder extends _slcnPEV {
+ type _szezEja = BaseBuilder
+ interface MysqlBuilder extends _szezEja {
  }
  interface newMysqlBuilder {
   /**
@@ -4460,14 +4565,14 @@ namespace dbx {
  /**
   * OciBuilder is the builder for Oracle databases.
   */
- type _sEGRBLK = BaseBuilder
- interface OciBuilder extends _sEGRBLK {
+ type _sVxAYyT = BaseBuilder
+ interface OciBuilder extends _sVxAYyT {
  }
  /**
   * OciQueryBuilder is the query builder for Oracle databases.
   */
- type _sxJzcSt = BaseQueryBuilder
- interface OciQueryBuilder extends _sxJzcSt {
+ type _swYVCgl = BaseQueryBuilder
+ interface OciQueryBuilder extends _swYVCgl {
  }
  interface newOciBuilder {
   /**
@@ -4530,8 +4635,8 @@ namespace dbx {
  /**
   * PgsqlBuilder is the builder for PostgreSQL databases.
   */
- type _soNZQTc = BaseBuilder
- interface PgsqlBuilder extends _soNZQTc {
+ type _skOSQVa = BaseBuilder
+ interface PgsqlBuilder extends _skOSQVa {
  }
  interface newPgsqlBuilder {
   /**
@@ -4598,8 +4703,8 @@ namespace dbx {
  /**
   * SqliteQueryBuilder is the query builder for SQLite databases.
   */
- type _sHOFMPb = BaseQueryBuilder
- interface SqliteQueryBuilder extends _sHOFMPb {
+ type _sbkjMLX = BaseQueryBuilder
+ interface SqliteQueryBuilder extends _sbkjMLX {
  }
  interface SqliteQueryBuilder {
   /**
@@ -4620,8 +4725,8 @@ namespace dbx {
  /**
   * SqliteBuilder is the builder for SQLite databases.
   */
- type _sbhtebT = BaseBuilder
- interface SqliteBuilder extends _sbhtebT {
+ type _suHrFuU = BaseBuilder
+ interface SqliteBuilder extends _suHrFuU {
  }
  interface newSqliteBuilder {
   /**
@@ -4720,8 +4825,8 @@ namespace dbx {
  /**
   * StandardBuilder is the builder that is used by DB for an unknown driver.
   */
- type _sGBdDTF = BaseBuilder
- interface StandardBuilder extends _sGBdDTF {
+ type _sOjQtjk = BaseBuilder
+ interface StandardBuilder extends _sOjQtjk {
  }
  interface newStandardBuilder {
   /**
@@ -4787,8 +4892,8 @@ namespace dbx {
   * DB enhances sql.DB by providing a set of DB-agnostic query building methods.
   * DB allows easier query building and population of data into Go variables.
   */
- type _sGzyIsI = Builder
- interface DB extends _sGzyIsI {
+ type _sRyERyG = Builder
+ interface DB extends _sRyERyG {
   /**
    * FieldMapper maps struct fields to DB columns. Defaults to DefaultFieldMapFunc.
    */
@@ -5618,8 +5723,8 @@ namespace dbx {
   * Rows enhances sql.Rows by providing additional data query methods.
   * Rows can be obtained by calling Query.Rows(). It is mainly used to populate data row by row.
   */
- type _siocvRa = sql.Rows
- interface Rows extends _siocvRa {
+ type _salJMvT = sql.Rows
+ interface Rows extends _salJMvT {
  }
  interface Rows {
   /**
@@ -5994,8 +6099,8 @@ namespace dbx {
   }): string }
  interface structInfo {
  }
- type _sdpyQgd = structInfo
- interface structValue extends _sdpyQgd {
+ type _sfzOEOK = structInfo
+ interface structValue extends _sfzOEOK {
  }
  interface fieldInfo {
  }
@@ -6034,8 +6139,8 @@ namespace dbx {
  /**
   * Tx enhances sql.Tx with additional querying methods.
   */
- type _siMzHpD = Builder
- interface Tx extends _siMzHpD {
+ type _smJSyGh = Builder
+ interface Tx extends _smJSyGh {
  }
  interface Tx {
   /**
@@ -6202,6 +6307,59 @@ namespace exec {
  */
 namespace core {
  /**
+  * AgentToken allows an AI agent to act as a staff member, only with the MCP server tools of its scopes.
+  * 
+  * It isn't a regular auth token (aka. it is useless in the rest of the API) and
+  * it never has more access than the current one of its staff member.
+  */
+ interface AgentToken {
+  id: string
+  name: string
+  staffId: string
+  tokenHash: string
+  tokenPrefix: string
+  scopes: types.JSONArray<string>
+  expiresAt: types.DateTime
+  lastUsedAt: types.DateTime
+  created: types.DateTime
+ }
+ interface AgentToken {
+  /**
+   * HasScope reports whether the token has the scope or the write one that includes it.
+   */
+  hasScope(scope: string): boolean
+ }
+ interface createAgentToken {
+  /**
+   * CreateAgentToken stores the token (its id, hash and dates are populated) and returns its plain value, that can't be retrieved later.
+   */
+  (app: App, token: AgentToken): string
+ }
+ interface findAgentTokens {
+  /**
+   * FindAgentTokens returns the tokens of a staff member (an empty id for all of them), the latest first.
+   */
+  (app: App, staffId: string): Array<(AgentToken | undefined)>
+ }
+ interface findAgentTokenById {
+  /**
+   * FindAgentTokenById returns a single token.
+   */
+  (app: App, id: string): (AgentToken)
+ }
+ interface findAgentTokenByPlain {
+  /**
+   * FindAgentTokenByPlain returns the not expired token with the provided plain value and its staff member.
+   */
+  (app: App, plain: string): [(AgentToken), (Record)]
+ }
+ interface deleteAgentToken {
+  /**
+   * DeleteAgentToken revokes a token.
+   */
+  (app: App, id: string): void
+ }
+ /**
   * AnalyticsPerson is an identified person or a person with custom properties.
   */
  interface AnalyticsPerson {
@@ -6325,8 +6483,8 @@ namespace core {
   * The key permissions are a ceiling of the regular collections actions of the requests
   * carrying the key (the collection rules always still apply; see [Authorize]).
   */
- type _sFThUtC = Record
- interface APIKey extends _sFThUtC {
+ type _szdlLCJ = Record
+ interface APIKey extends _szdlLCJ {
  }
  interface newAPIKey {
   /**
@@ -7270,6 +7428,10 @@ namespace core {
    */
   analytics(): (Analytics)
   /**
+   * Website returns the app website service (theme files and the compiled pages).
+   */
+  website(): (Website)
+  /**
    * FindAllOAuth2ClientsByCollection returns all OAuth2Client models
    * registered for the provided auth collection.
    */
@@ -7410,11 +7572,11 @@ namespace core {
   /**
    * UpdateApplicationInstallationProxyPath changes the installation public app proxy path.
    */
-  updateApplicationInstallationProxyPath(installation: ApplicationInstallation, prefix: string, subpath: string): void
+  updateApplicationInstallationProxyPath(installation: ApplicationInstallation, subpath: string): void
   /**
    * FindActiveApplicationProxy returns the active installation served at the provided app proxy path.
    */
-  findActiveApplicationProxy(prefix: string, subpath: string): [(ApplicationInstallation), (Application), (ApplicationManifest)]
+  findActiveApplicationProxy(subpath: string): [(ApplicationInstallation), (Application), (ApplicationManifest)]
   /**
    * UninstallApplication deletes the provided installation together with its
    * managed OAuth2 client, webhooks and sessions.
@@ -9139,7 +9301,7 @@ namespace core {
    */
   extensions: Array<ApplicationManifestExtension>
   /**
-   * AppProxy is the optional application proxy configuration (see [ApplicationProxyPrefixes]).
+   * AppProxy is the optional application proxy configuration (see [ApplicationProxyPathPrefix]).
    */
   appProxy?: ApplicationManifestAppProxy
  }
@@ -9152,10 +9314,14 @@ namespace core {
    */
   url: string
   /**
-   * Prefix and Subpath are the defaults of a new installation public path "/{prefix}/{subpath}".
+   * Subpath is the default of a new installation public path "/application/{subpath}".
+   */
+  subpath: string
+  /**
+   * Prefix is accepted only for the manifests written before the
+   * fixed "/application" path prefix and it has no effect.
    */
   prefix: string
-  subpath: string
  }
  /**
   * ApplicationManifestExtension defines a single declarative manifest extension.
@@ -9271,8 +9437,8 @@ namespace core {
  /**
   * Application defines a Record proxy for working with the applications collection.
   */
- type _sjlCHZM = Record
- interface Application extends _sjlCHZM {
+ type _stmxXwQ = Record
+ interface Application extends _stmxXwQ {
  }
  interface newApplication {
   /**
@@ -9328,8 +9494,8 @@ namespace core {
  /**
   * ApplicationVersion defines a Record proxy for working with the (immutable) application versions collection.
   */
- type _saxBPbN = Record
- interface ApplicationVersion extends _saxBPbN {
+ type _sGMJJdw = Record
+ interface ApplicationVersion extends _sGMJJdw {
  }
  interface newApplicationVersion {
   /**
@@ -9384,8 +9550,8 @@ namespace core {
   * ApplicationInstallation defines a Record proxy for working with the
   * application installations auth collection (aka. the application actors).
   */
- type _sciQfiD = Record
- interface ApplicationInstallation extends _sciQfiD {
+ type _sXUwQje = Record
+ interface ApplicationInstallation extends _sXUwQje {
  }
  interface newApplicationInstallation {
   /**
@@ -9477,19 +9643,13 @@ namespace core {
  }
  interface ApplicationInstallation {
   /**
-   * ProxyPrefix returns the "proxyPrefix" record field value (the effective app proxy path prefix).
-   */
-  proxyPrefix(): string
- }
- interface ApplicationInstallation {
-  /**
    * ProxySubpath returns the "proxySubpath" record field value (the effective app proxy path subpath).
    */
   proxySubpath(): string
  }
  interface ApplicationInstallation {
   /**
-   * ProxyPathPrefix returns the public "/{prefix}/{subpath}" proxy path (empty if the installation has none).
+   * ProxyPathPrefix returns the public "/application/{subpath}" proxy path (empty if the installation has none).
    */
   proxyPathPrefix(): string
  }
@@ -9519,7 +9679,7 @@ namespace core {
    * UpdateApplicationInstallationProxyPath changes the installation public proxy path
    * (the application is notified, best-effort, since the path is part of the signed requests).
    */
-  updateApplicationInstallationProxyPath(installation: ApplicationInstallation, prefix: string, subpath: string): void
+  updateApplicationInstallationProxyPath(installation: ApplicationInstallation, subpath: string): void
  }
  interface BaseApp {
   /**
@@ -9527,7 +9687,7 @@ namespace core {
    * served at the provided proxy path; the installation must still be granted the app proxy
    * and its installed version must have an app_proxy table.
    */
-  findActiveApplicationProxy(prefix: string, subpath: string): [(ApplicationInstallation), (Application), (ApplicationManifest)]
+  findActiveApplicationProxy(subpath: string): [(ApplicationInstallation), (Application), (ApplicationManifest)]
  }
  interface applicationProxySignature {
   /**
@@ -9617,8 +9777,8 @@ namespace core {
  /**
   * AuthOrigin defines a Record proxy for working with the authOrigins collection.
   */
- type _sFokGUD = Record
- interface AuthOrigin extends _sFokGUD {
+ type _sqEBDxc = Record
+ interface AuthOrigin extends _sqEBDxc {
  }
  interface newAuthOrigin {
   /**
@@ -9766,8 +9926,8 @@ namespace core {
   * Note that the session describes how/when/where/through which client
   * the actor authenticated and it is not the actor itself (see [AuthSession.RecordRef]).
   */
- type _sMtnVqA = Record
- interface AuthSession extends _sMtnVqA {
+ type _srbSmGd = Record
+ interface AuthSession extends _srbSmGd {
  }
  interface newAuthSession {
   /**
@@ -11708,8 +11868,8 @@ namespace core {
   * @todo experiment eventually replacing the rules *string with a struct?
   * @todo consider changing the Indexes field to a "getter" for the sqlite_master table?
   */
- type _syovqIo = BaseModel
- interface baseCollection extends _syovqIo {
+ type _sFQFXDt = BaseModel
+ interface baseCollection extends _sFQFXDt {
   listRule?: string
   viewRule?: string
   createRule?: string
@@ -11736,8 +11896,8 @@ namespace core {
  /**
   * Collection defines the table, fields and various options related to a set of records.
   */
- type _sKsZAvQ = baseCollection&collectionAuthOptions&collectionViewOptions
- interface Collection extends _sKsZAvQ {
+ type _sLPLxTR = baseCollection&collectionAuthOptions&collectionViewOptions
+ interface Collection extends _sLPLxTR {
  }
  interface newCollection {
   /**
@@ -13013,8 +13173,8 @@ namespace core {
  /**
   * RequestEvent defines the PocketBase router handler event.
   */
- type _sXQLgTi = router.Event
- interface RequestEvent extends _sXQLgTi {
+ type _swgkSIy = router.Event
+ interface RequestEvent extends _swgkSIy {
   app: App
   auth?: Record
  }
@@ -13195,8 +13355,8 @@ namespace core {
    */
   clone(): (RequestInfo)
  }
- type _siXiYDI = hook.Event&RequestEvent
- interface BatchRequestEvent extends _siXiYDI {
+ type _sgEpkcD = hook.Event&RequestEvent
+ interface BatchRequestEvent extends _sgEpkcD {
   batch: Array<(InternalRequest | undefined)>
  }
  interface InternalRequest {
@@ -13238,24 +13398,24 @@ namespace core {
    */
   tags(): Array<string>
  }
- type _sIVYGkj = hook.Event
- interface BootstrapEvent extends _sIVYGkj {
+ type _sJekFoa = hook.Event
+ interface BootstrapEvent extends _sJekFoa {
   app: App
  }
- type _slWlBxX = hook.Event
- interface TerminateEvent extends _slWlBxX {
+ type _sfzZeiD = hook.Event
+ interface TerminateEvent extends _sfzZeiD {
   app: App
   isRestart: boolean
  }
- type _sXLBspz = hook.Event
- interface BackupEvent extends _sXLBspz {
+ type _snQxqfl = hook.Event
+ interface BackupEvent extends _snQxqfl {
   app: App
   context: context.Context
   name: string // the name of the backup to create/restore.
   exclude: Array<string> // list of dir entries to exclude from the backup create/restore.
  }
- type _sRHKWiV = hook.Event
- interface ServeEvent extends _sRHKWiV {
+ type _sAVrzqV = hook.Event
+ interface ServeEvent extends _sAVrzqV {
   app: App
   router?: router.Router<RequestEvent | undefined>
   server?: http.Server
@@ -13301,35 +13461,35 @@ namespace core {
    */
   fs: fs.FS
  }
- type _sjQmXNB = hook.Event&RequestEvent
- interface SettingsListRequestEvent extends _sjQmXNB {
+ type _sjktNpV = hook.Event&RequestEvent
+ interface SettingsListRequestEvent extends _sjktNpV {
   settings?: Settings
  }
- type _sFjwnSL = hook.Event&RequestEvent
- interface SettingsUpdateRequestEvent extends _sFjwnSL {
+ type _srUylOY = hook.Event&RequestEvent
+ interface SettingsUpdateRequestEvent extends _srUylOY {
   oldSettings?: Settings
   newSettings?: Settings
  }
- type _sliLDgv = hook.Event
- interface SettingsReloadEvent extends _sliLDgv {
+ type _smGDhiw = hook.Event
+ interface SettingsReloadEvent extends _smGDhiw {
   app: App
  }
- type _sLsvZmh = hook.Event
- interface MailerEvent extends _sLsvZmh {
+ type _sohqMnD = hook.Event
+ interface MailerEvent extends _sohqMnD {
   app: App
   mailer: mailer.Mailer
   message?: mailer.Message
  }
- type _sCuZMtB = MailerEvent&baseRecordEventData
- interface MailerRecordEvent extends _sCuZMtB {
+ type _sqykqJh = MailerEvent&baseRecordEventData
+ interface MailerRecordEvent extends _sqykqJh {
   meta: _TygojaDict
  }
- type _stwTNXK = hook.Event&filesystem.NewWriterEvent
- interface FilesystemNewWriterEvent extends _stwTNXK {
+ type _syfMqfK = hook.Event&filesystem.NewWriterEvent
+ interface FilesystemNewWriterEvent extends _syfMqfK {
   app: App
  }
- type _sNwCbLp = hook.Event&filesystem.DeleteEvent
- interface FilesystemDeleteEvent extends _sNwCbLp {
+ type _sVfesJb = hook.Event&filesystem.DeleteEvent
+ interface FilesystemDeleteEvent extends _sVfesJb {
   app: App
  }
  interface baseLLMEventData {
@@ -13358,8 +13518,8 @@ namespace core {
   * 
   * Handlers could modify the e.Request or return an error to abort it.
   */
- type _sgjvxDK = hook.Event&llm.BeforeRequestEvent&baseLLMEventData
- interface LLMRequestEvent extends _sgjvxDK {
+ type _sVYcXlE = hook.Event&llm.BeforeRequestEvent&baseLLMEventData
+ interface LLMRequestEvent extends _sVYcXlE {
   app: App
  }
  /**
@@ -13369,29 +13529,12 @@ namespace core {
   * Handlers could modify the e.Response or replace/clear the e.Error
   * (e.Next() returns e.Error).
   */
- type _szsTnJk = hook.Event&llm.AfterResponseEvent&baseLLMEventData
- interface LLMResponseEvent extends _szsTnJk {
+ type _sqyUMwL = hook.Event&llm.AfterResponseEvent&baseLLMEventData
+ interface LLMResponseEvent extends _sqyUMwL {
   app: App
  }
- type _sQYQUmP = hook.Event&baseModelEventData
- interface ModelEvent extends _sQYQUmP {
-  app: App
-  context: context.Context
-  /**
-   * Could be any of the ModelEventType* constants, like:
-   * - create
-   * - update
-   * - delete
-   * - validate
-   */
-  type: string
- }
- type _sthehTO = ModelEvent
- interface ModelErrorEvent extends _sthehTO {
-  error: Error
- }
- type _smHkdlm = hook.Event&baseRecordEventData
- interface RecordEvent extends _smHkdlm {
+ type _sDPiSPp = hook.Event&baseModelEventData
+ interface ModelEvent extends _sDPiSPp {
   app: App
   context: context.Context
   /**
@@ -13403,12 +13546,12 @@ namespace core {
    */
   type: string
  }
- type _syVfOrQ = RecordEvent
- interface RecordErrorEvent extends _syVfOrQ {
+ type _sQzAqwb = ModelEvent
+ interface ModelErrorEvent extends _sQzAqwb {
   error: Error
  }
- type _sLpkAvq = hook.Event&baseCollectionEventData
- interface CollectionEvent extends _sLpkAvq {
+ type _sBPXMvo = hook.Event&baseRecordEventData
+ interface RecordEvent extends _sBPXMvo {
   app: App
   context: context.Context
   /**
@@ -13420,16 +13563,33 @@ namespace core {
    */
   type: string
  }
- type _sbgjLdW = CollectionEvent
- interface CollectionErrorEvent extends _sbgjLdW {
+ type _stZnlzu = RecordEvent
+ interface RecordErrorEvent extends _stZnlzu {
   error: Error
  }
- type _sDsubrk = hook.Event&RequestEvent&baseRecordEventData
- interface FileTokenRequestEvent extends _sDsubrk {
+ type _stDuARk = hook.Event&baseCollectionEventData
+ interface CollectionEvent extends _stDuARk {
+  app: App
+  context: context.Context
+  /**
+   * Could be any of the ModelEventType* constants, like:
+   * - create
+   * - update
+   * - delete
+   * - validate
+   */
+  type: string
+ }
+ type _sDlCENb = CollectionEvent
+ interface CollectionErrorEvent extends _sDlCENb {
+  error: Error
+ }
+ type _sXMPryo = hook.Event&RequestEvent&baseRecordEventData
+ interface FileTokenRequestEvent extends _sXMPryo {
   token: string
  }
- type _sKeRVnm = hook.Event&RequestEvent&baseCollectionEventData
- interface FileDownloadRequestEvent extends _sKeRVnm {
+ type _saLjVaB = hook.Event&RequestEvent&baseCollectionEventData
+ interface FileDownloadRequestEvent extends _saLjVaB {
   record?: Record
   fileField?: FileField
   servedPath: string
@@ -13443,21 +13603,21 @@ namespace core {
    */
   thumbError: Error
  }
- type _sGGyzUJ = hook.Event&RequestEvent
- interface CollectionsListRequestEvent extends _sGGyzUJ {
+ type _sLEjRyx = hook.Event&RequestEvent
+ interface CollectionsListRequestEvent extends _sLEjRyx {
   collections: Array<(Collection | undefined)>
   result?: search.Result
  }
- type _sZBElWU = hook.Event&RequestEvent
- interface CollectionsImportRequestEvent extends _sZBElWU {
+ type _slQLHFD = hook.Event&RequestEvent
+ interface CollectionsImportRequestEvent extends _slQLHFD {
   collectionsData: Array<_TygojaDict>
   deleteMissing: boolean
  }
- type _sNrRpMd = hook.Event&RequestEvent&baseCollectionEventData
- interface CollectionRequestEvent extends _sNrRpMd {
+ type _sjVOvwm = hook.Event&RequestEvent&baseCollectionEventData
+ interface CollectionRequestEvent extends _sjVOvwm {
  }
- type _smOKoCv = hook.Event&RequestEvent
- interface RealtimeConnectRequestEvent extends _smOKoCv {
+ type _sKKMdoW = hook.Event&RequestEvent
+ interface RealtimeConnectRequestEvent extends _sKKMdoW {
   client: subscriptions.Client
   /**
    * IdleTimeout specifies the max duration to wait for a new message
@@ -13481,67 +13641,67 @@ namespace core {
    */
   maxTimeout: time.Duration
  }
- type _sTiUPne = hook.Event&RequestEvent
- interface RealtimeMessageEvent extends _sTiUPne {
+ type _schQJae = hook.Event&RequestEvent
+ interface RealtimeMessageEvent extends _schQJae {
   client: subscriptions.Client
   message?: subscriptions.Message
  }
- type _svnZhGv = hook.Event&RequestEvent
- interface RealtimeSubscribeRequestEvent extends _svnZhGv {
+ type _sdrmEdx = hook.Event&RequestEvent
+ interface RealtimeSubscribeRequestEvent extends _sdrmEdx {
   client: subscriptions.Client
   subscriptions: Array<string>
  }
- type _sJNiWVA = hook.Event&RequestEvent&baseCollectionEventData
- interface RecordsListRequestEvent extends _sJNiWVA {
+ type _sIuMWnS = hook.Event&RequestEvent&baseCollectionEventData
+ interface RecordsListRequestEvent extends _sIuMWnS {
   /**
    * @todo consider removing and maybe add as generic to the search.Result?
    */
   records: Array<(Record | undefined)>
   result?: search.Result
  }
- type _sqGutEC = hook.Event&RequestEvent&baseCollectionEventData
- interface RecordRequestEvent extends _sqGutEC {
+ type _spoWhoM = hook.Event&RequestEvent&baseCollectionEventData
+ interface RecordRequestEvent extends _spoWhoM {
   record?: Record
  }
- type _sdRfEGM = hook.Event&baseRecordEventData
- interface RecordEnrichEvent extends _sdRfEGM {
+ type _sDatlTB = hook.Event&baseRecordEventData
+ interface RecordEnrichEvent extends _sDatlTB {
   app: App
   requestInfo?: RequestInfo
  }
- type _sXWEuTo = hook.Event&RequestEvent
- interface GraphQLRequestEvent extends _sXWEuTo {
+ type _sfWnAWm = hook.Event&RequestEvent
+ interface GraphQLRequestEvent extends _sfWnAWm {
   query: string
   variables: _TygojaDict
   operationName: string
  }
- type _sbHyZmi = hook.Event&RequestEvent&baseCollectionEventData
- interface RecordRequestPasswordResetRequestEvent extends _sbHyZmi {
+ type _scbikyt = hook.Event&RequestEvent&baseCollectionEventData
+ interface RecordRequestPasswordResetRequestEvent extends _scbikyt {
   record?: Record
  }
- type _sxtdNwD = hook.Event&RequestEvent&baseCollectionEventData
- interface RecordConfirmPasswordResetRequestEvent extends _sxtdNwD {
+ type _sryIfvt = hook.Event&RequestEvent&baseCollectionEventData
+ interface RecordConfirmPasswordResetRequestEvent extends _sryIfvt {
   record?: Record
  }
- type _sqoMdSA = hook.Event&RequestEvent&baseCollectionEventData
- interface RecordRequestVerificationRequestEvent extends _sqoMdSA {
+ type _sKbTMzG = hook.Event&RequestEvent&baseCollectionEventData
+ interface RecordRequestVerificationRequestEvent extends _sKbTMzG {
   record?: Record
  }
- type _sYQRmsW = hook.Event&RequestEvent&baseCollectionEventData
- interface RecordConfirmVerificationRequestEvent extends _sYQRmsW {
+ type _smEiYiC = hook.Event&RequestEvent&baseCollectionEventData
+ interface RecordConfirmVerificationRequestEvent extends _smEiYiC {
   record?: Record
  }
- type _soZNARA = hook.Event&RequestEvent&baseCollectionEventData
- interface RecordRequestEmailChangeRequestEvent extends _soZNARA {
-  record?: Record
-  newEmail: string
- }
- type _svNmubR = hook.Event&RequestEvent&baseCollectionEventData
- interface RecordConfirmEmailChangeRequestEvent extends _svNmubR {
+ type _sWllPse = hook.Event&RequestEvent&baseCollectionEventData
+ interface RecordRequestEmailChangeRequestEvent extends _sWllPse {
   record?: Record
   newEmail: string
  }
- type _sgYZkOn = hook.Event&RequestEvent&baseCollectionEventData
- interface AuthSessionStepRequestEvent extends _sgYZkOn {
+ type _sPIddPi = hook.Event&RequestEvent&baseCollectionEventData
+ interface RecordConfirmEmailChangeRequestEvent extends _sPIddPi {
+  record?: Record
+  newEmail: string
+ }
+ type _swpDJiE = hook.Event&RequestEvent&baseCollectionEventData
+ interface AuthSessionStepRequestEvent extends _swpDJiE {
   /**
    * Session is the auth session of the hosted login flow.
    */
@@ -13565,8 +13725,8 @@ namespace core {
   * Note that the extra token claims are not part of this event
   * (use [OAuth2TokenRequestEvent.IdTokenClaims] instead).
   */
- type _sBdMxpZ = hook.Event&RequestEvent&baseCollectionEventData
- interface AuthSessionCompleteRequestEvent extends _sBdMxpZ {
+ type _sYpEpjH = hook.Event&RequestEvent&baseCollectionEventData
+ interface AuthSessionCompleteRequestEvent extends _sYpEpjH {
   /**
    * Session is the completed auth session.
    */
@@ -13591,8 +13751,8 @@ namespace core {
    */
   sso: boolean
  }
- type _sAdeXxD = hook.Event&RequestEvent&baseCollectionEventData
- interface OAuth2AuthorizeRequestEvent extends _sAdeXxD {
+ type _skehUzz = hook.Event&RequestEvent&baseCollectionEventData
+ interface OAuth2AuthorizeRequestEvent extends _skehUzz {
   /**
    * Client is the OAuth2 client requesting the authorization.
    */
@@ -13609,8 +13769,8 @@ namespace core {
   state: string
   nonce: string
  }
- type _szSNqzq = hook.Event&RequestEvent&baseCollectionEventData
- interface OAuth2TokenRequestEvent extends _szSNqzq {
+ type _sGuBzTH = hook.Event&RequestEvent&baseCollectionEventData
+ interface OAuth2TokenRequestEvent extends _sGuBzTH {
   /**
    * GrantType is the token request grant type
    * (e.g. "authorization_code", "refresh_token", "urn:ietf:params:oauth:grant-type:token-exchange").
@@ -13642,8 +13802,8 @@ namespace core {
    */
   accessTokenClaims: _TygojaDict
  }
- type _sLbiaYd = hook.Event&RequestEvent&baseCollectionEventData
- interface OAuth2RevokeRequestEvent extends _sLbiaYd {
+ type _sfgOkbJ = hook.Event&RequestEvent&baseCollectionEventData
+ interface OAuth2RevokeRequestEvent extends _sfgOkbJ {
   client?: OAuth2Client
   session?: AuthSession
   /**
@@ -13652,8 +13812,8 @@ namespace core {
    */
   tokenTypeHint: string
  }
- type _sWvfppS = hook.Event
- interface ApplicationManifestImportEvent extends _sWvfppS {
+ type _sidvcIR = hook.Event
+ interface ApplicationManifestImportEvent extends _sidvcIR {
   app: App
   /**
    * Manifest is the parsed, validated and normalized manifest to import.
@@ -13672,8 +13832,8 @@ namespace core {
    */
   result?: ApplicationManifestImportResult
  }
- type _stZjaWL = hook.Event
- interface ApplicationInstallEvent extends _stZjaWL {
+ type _sCiZkie = hook.Event
+ interface ApplicationInstallEvent extends _sCiZkie {
   app: App
   application?: Application
   /**
@@ -13689,8 +13849,8 @@ namespace core {
    */
   result?: ApplicationInstallResult
  }
- type _sNpJDzD = hook.Event
- interface ApplicationInstallationUpdateEvent extends _sNpJDzD {
+ type _sfbCvpx = hook.Event
+ interface ApplicationInstallationUpdateEvent extends _sfbCvpx {
   app: App
   installation?: ApplicationInstallation
   /**
@@ -13702,8 +13862,8 @@ namespace core {
    */
   permissions?: Permissions
  }
- type _saDlZyq = hook.Event
- interface ApplicationSecretRotateEvent extends _saDlZyq {
+ type _svXuzKS = hook.Event
+ interface ApplicationSecretRotateEvent extends _svXuzKS {
   app: App
   installation?: ApplicationInstallation
   /**
@@ -13713,13 +13873,13 @@ namespace core {
   client?: OAuth2Client
   clientSecret: string
  }
- type _saJHUFk = hook.Event
- interface ApplicationUninstallEvent extends _saJHUFk {
+ type _sTkBlbq = hook.Event
+ interface ApplicationUninstallEvent extends _sTkBlbq {
   app: App
   installation?: ApplicationInstallation
  }
- type _sIFAmEQ = hook.Event&RequestEvent
- interface ApplicationManifestImportRequestEvent extends _sIFAmEQ {
+ type _smaRsmU = hook.Event&RequestEvent
+ interface ApplicationManifestImportRequestEvent extends _smaRsmU {
   /**
    * Manifest is the parsed, validated and normalized manifest to import
    * (it is also the manifest built from the "create custom application" form).
@@ -13734,8 +13894,8 @@ namespace core {
    */
   result?: ApplicationManifestImportResult
  }
- type _shaEusf = hook.Event&RequestEvent
- interface ApplicationInstallRequestEvent extends _shaEusf {
+ type _sunoMqR = hook.Event&RequestEvent
+ interface ApplicationInstallRequestEvent extends _sunoMqR {
   application?: Application
   /**
    * Permissions is the installation grant.
@@ -13760,8 +13920,8 @@ namespace core {
   * It is triggered inside the apply transaction (e.App is the transactional app)
   * and the changes are available after calling e.Next().
   */
- type _sYLrPTf = hook.Event&RequestEvent
- interface GraphQLSchemaApplyRequestEvent extends _sYLrPTf {
+ type _sAkknlM = hook.Event&RequestEvent
+ interface GraphQLSchemaApplyRequestEvent extends _sAkknlM {
   schema: string
   planHash: string
   allowDestructive: boolean
@@ -13775,13 +13935,13 @@ namespace core {
    */
   migrationFile: string
  }
- type _svARxEp = hook.Event&RequestEvent
- interface ApplicationProxyRequestEvent extends _svARxEp {
+ type _suGsfNj = hook.Event&RequestEvent
+ interface ApplicationProxyRequestEvent extends _suGsfNj {
   application?: Application
   installation?: ApplicationInstallation
  }
- type _sofTbVN = hook.Event&RequestEvent
- interface ApplicationUninstallRequestEvent extends _sofTbVN {
+ type _sbqPsyW = hook.Event&RequestEvent
+ interface ApplicationUninstallRequestEvent extends _sbqPsyW {
   application?: Application
   installation?: ApplicationInstallation
  }
@@ -13817,8 +13977,8 @@ namespace core {
   * skip the attempt by not calling e.Next() (the delivery is marked as "disabled")
   * or return an error (the attempt is marked as failed and retried).
   */
- type _sInooxF = hook.Event&baseWebhookEventData
- interface WebhookSendEvent extends _sInooxF {
+ type _sZKMCAz = hook.Event&baseWebhookEventData
+ interface WebhookSendEvent extends _sZKMCAz {
   app: App
   request?: webhooks.Request
  }
@@ -13827,16 +13987,16 @@ namespace core {
   * 
   * Attempt is nil for the disabled (aka. not sent) deliveries.
   */
- type _shuXGLX = hook.Event&baseWebhookEventData
- interface WebhookDeliveryEvent extends _shuXGLX {
+ type _sZbXaGm = hook.Event&baseWebhookEventData
+ interface WebhookDeliveryEvent extends _sZbXaGm {
   app: App
   attempt?: webhooks.Attempt
  }
  /**
   * ExternalAuth defines a Record proxy for working with the externalAuths collection.
   */
- type _sCztqvk = Record
- interface ExternalAuth extends _sCztqvk {
+ type _swItqIY = Record
+ interface ExternalAuth extends _swItqIY {
  }
  interface newExternalAuth {
   /**
@@ -16443,8 +16603,8 @@ namespace core {
  interface onlyFieldType {
   type: string
  }
- type _shjLUtH = Field
- interface fieldWithType extends _shjLUtH {
+ type _sGTdCWe = Field
+ interface fieldWithType extends _sGTdCWe {
   type: string
  }
  interface fieldWithType {
@@ -16496,8 +16656,8 @@ namespace core {
   source: string // settings | env
   isDefault: boolean
  }
- type _sPcmizv = LLMProviderConfig
- interface resolvedLLMProvider extends _sPcmizv {
+ type _sBhqhco = LLMProviderConfig
+ interface resolvedLLMProvider extends _sBhqhco {
  }
  interface BaseApp {
   /**
@@ -16576,8 +16736,8 @@ namespace core {
  /**
   * LLMLog defines a single LLM call usage log entry.
   */
- type _sXsNYMP = BaseModel
- interface LLMLog extends _sXsNYMP {
+ type _sIZEHyC = BaseModel
+ interface LLMLog extends _sIZEHyC {
   created: types.DateTime
   /**
    * Provider is the name of the resolved provider config.
@@ -16858,8 +17018,8 @@ namespace core {
    */
   reserveLLMQuota(profile: LLMProfile, authRecord: Record, ip: string): () => void
  }
- type _stLQswC = BaseModel
- interface Log extends _stLQswC {
+ type _sAfjhQX = BaseModel
+ interface Log extends _sAfjhQX {
   created: types.DateTime
   data: types.JSONMap<any>
   message: string
@@ -17017,8 +17177,8 @@ namespace core {
   * OAuth2Client defines a Record proxy for working with the OAuth2 server clients collection
   * (aka. the applications registered to authenticate users via an auth collection OAuth2 server).
   */
- type _sBBmmXK = Record
- interface OAuth2Client extends _sBBmmXK {
+ type _sjkwlMU = Record
+ interface OAuth2Client extends _sjkwlMU {
  }
  interface newOAuth2Client {
   /**
@@ -17354,8 +17514,8 @@ namespace core {
   * A consent is only the remembered end-user decision to authorize
   * an OAuth2 client for a set of scopes (the issued tokens are part of the [AuthSession]).
   */
- type _sfCdkGu = Record
- interface OAuth2Consent extends _sfCdkGu {
+ type _sWjhsPk = Record
+ interface OAuth2Consent extends _sWjhsPk {
  }
  interface newOAuth2Consent {
   /**
@@ -17644,8 +17804,8 @@ namespace core {
  /**
   * OTP defines a Record proxy for working with the otps collection.
   */
- type _sqgIGOe = Record
- interface OTP extends _sqgIGOe {
+ type _sSkgIOz = Record
+ interface OTP extends _sSkgIOz {
  }
  interface newOTP {
   /**
@@ -18105,8 +18265,8 @@ namespace core {
  }
  interface runner {
  }
- type _sCOSVdJ = BaseModel
- interface Record extends _sCOSVdJ {
+ type _sVMYDCv = BaseModel
+ interface Record extends _sVMYDCv {
  }
  interface newRecord {
   /**
@@ -18587,8 +18747,8 @@ namespace core {
   * BaseRecordProxy implements the [RecordProxy] interface and it is intended
   * to be used as embed to custom user provided Record proxy structs.
   */
- type _srUFtet = Record
- interface BaseRecordProxy extends _srUFtet {
+ type _sQuGZPh = Record
+ interface BaseRecordProxy extends _sQuGZPh {
  }
  interface BaseRecordProxy {
   /**
@@ -18901,8 +19061,8 @@ namespace core {
  /**
   * Role defines a Record proxy for working with the RBAC roles collection.
   */
- type _sbiXpwt = Record
- interface Role extends _sbiXpwt {
+ type _sApthXA = Record
+ interface Role extends _sApthXA {
  }
  interface newRole {
   /**
@@ -19007,8 +19167,8 @@ namespace core {
  /**
   * RoleAssignment defines a Record proxy for working with the RBAC role assignments collection.
   */
- type _sxWPSYR = Record
- interface RoleAssignment extends _sxWPSYR {
+ type _scUzsxw = Record
+ interface RoleAssignment extends _scUzsxw {
  }
  interface newRoleAssignment {
   /**
@@ -19197,8 +19357,8 @@ namespace core {
  /**
   * Settings defines the PocketBase app settings.
   */
- type _slxcYYM = settings
- interface Settings extends _slxcYYM {
+ type _shMRUyG = settings
+ interface Settings extends _shMRUyG {
  }
  interface Settings {
   /**
@@ -20015,8 +20175,8 @@ namespace core {
    */
   clientOptions(): webhooks.ClientOptions
  }
- type _shRZBad = BaseModel
- interface Param extends _shRZBad {
+ type _sqVnJqT = BaseModel
+ interface Param extends _sqVnJqT {
   created: types.DateTime
   updated: types.DateTime
   value: types.JSONRaw
@@ -20142,8 +20302,8 @@ namespace core {
   * The model is stored in the auxiliary db and it serves both as delivery queue
   * and as log of the last delivery attempt.
   */
- type _sZIqrEQ = BaseModel
- interface WebhookDelivery extends _sZIqrEQ {
+ type _sLKRXFF = BaseModel
+ interface WebhookDelivery extends _sLKRXFF {
   /**
    * Webhook is the related webhook subscription id.
    */
@@ -20271,8 +20431,8 @@ namespace core {
   * calculating the HMAC signatures. It is never returned by the records API
   * (only the "hasSecret" flag is exposed to the superusers).
   */
- type _sFGmEBC = Record
- interface Webhook extends _sFGmEBC {
+ type _sqmuXui = Record
+ interface Webhook extends _sqmuXui {
  }
  interface newWebhook {
   /**
@@ -20751,6 +20911,275 @@ namespace core {
    */
   webhooks(): (Webhooks)
  }
+ /**
+  * WebsiteFile is a single file of a theme.
+  */
+ interface WebsiteFile {
+  path: string
+  hash: string
+  content: string
+  size: number
+  /**
+   * IsBinary indicates that it is an image or a font.
+   */
+  isBinary: boolean
+  /**
+   * IsDefault indicates that it is the unchanged file of the embedded default theme.
+   */
+  isDefault: boolean
+  /**
+   * HasDefault indicates that deleting the file restores the one of the embedded default theme.
+   */
+  hasDefault: boolean
+  /**
+   * IsContent indicates that the file can't add code to the pages.
+   */
+  isContent: boolean
+ }
+ /**
+  * WebsitePage is the index entry of a single compiled page or asset.
+  */
+ interface WebsitePage {
+  path: string
+  hash: string
+  template: string
+  recordId: string
+ }
+ interface WebsitePage {
+  /**
+   * IsAsset reports whether the entry is an "/assets/*" file.
+   */
+  isAsset(): boolean
+ }
+ /**
+  * WebsiteBuild is the result of a website compilation.
+  */
+ interface WebsiteBuild {
+  pages: number
+  warnings: Array<string>
+ }
+ /**
+  * Website is the app website service.
+  */
+ interface Website {
+ }
+ interface websitePreview {
+ }
+ interface BaseApp {
+  /**
+   * Website returns the app website service (theme files and the compiled pages).
+   */
+  website(): (Website)
+ }
+ interface Website {
+  /**
+   * Files returns all files of a theme (an empty id for the published one).
+   * 
+   * The themes based on the embedded default one have also its files that weren't changed.
+   */
+  files(themeId: string): Array<(WebsiteFile | undefined)>
+ }
+ interface Website {
+  /**
+   * Theme parses a theme (an empty id for the published one) with the provided unsaved
+   * changes (a nil content deletes the file, aka. restores the default one if any).
+   */
+  theme(themeId: string, changes: _TygojaDict): (theme.Theme)
+ }
+ interface Website {
+  /**
+   * Save validates and stores the changed files of a theme (an empty id for the published one).
+   * 
+   * The published theme is also compiled and, only if everything is valid, its new pages are published.
+   * 
+   * The optional expected argument maps the changed paths to the hash of the content on which the change is based
+   * (empty for the new files). [ErrWebsiteConflict] is returned if any of them isn't the current one.
+   */
+  save(ctx: context.Context, themeId: string, changes: _TygojaDict, expected: _TygojaDict): (WebsiteBuild)
+ }
+ interface Website {
+  /**
+   * Rebuild compiles again all pages of the published theme.
+   */
+  rebuild(ctx: context.Context): (WebsiteBuild)
+ }
+ interface Website {
+  /**
+   * Preview compiles a single page with the provided unsaved changes and
+   * returns the id of its short-lived preview (see [Website.FindPreview]).
+   * 
+   * If template is empty, the home page is used, or the 404 one if there is no home page.
+   * If recordId is empty, the first record of the template source is used.
+   */
+  preview(ctx: context.Context, themeId: string, changes: _TygojaDict, template: string, recordId: string): string
+ }
+ interface Website {
+  /**
+   * FindPreview returns the content of a not expired preview or, if the path isn't empty, of one of its "/assets/*" files.
+   */
+  findPreview(id: string, path: string): [string, boolean]
+ }
+ interface Website {
+  /**
+   * Pages returns the index entries of the compiled pages of a template.
+   */
+  pages(template: string, limit: number): Array<(WebsitePage | undefined)>
+ }
+ interface Website {
+  /**
+   * Find returns the compiled page or asset of the provided path with its content.
+   */
+  find(path: string): [(WebsitePage), string|Array<number>]
+ }
+ interface Website {
+  /**
+   * Start compiles the website and keeps it in sync with the records changes.
+   * 
+   * It is called when the web server starts, aka. the console commands don't compile anything.
+   */
+  start(): void
+ }
+ /**
+  * websiteBuild is a single run of the compiler.
+  */
+ type _sZaFexF = WebsiteBuild
+ interface websiteBuild extends _sZaFexF {
+ }
+ interface websiteQueryResult {
+ }
+ /**
+  * WebsiteMedia is an image or video of the website library. The files are always public.
+  */
+ interface WebsiteMedia {
+  id: string
+  name: string // stored file name
+  title: string // original file name
+  type: string
+  size: number
+  created: types.DateTime
+ }
+ interface WebsiteMedia {
+  /**
+   * Key returns the storage key of the file or of one of its [WebsiteMediaThumbs].
+   */
+  key(thumb: string): string
+ }
+ interface WebsiteMedia {
+  /**
+   * HasThumb reports whether the thumb size is available for the file.
+   */
+  hasThumb(size: string): boolean
+ }
+ interface Website {
+  /**
+   * Media returns the library files, the latest first.
+   */
+  media(search: string, limit: number, offset: number): Array<(WebsiteMedia | undefined)>
+ }
+ interface Website {
+  /**
+   * FindMedia returns a single library file.
+   */
+  findMedia(id: string): (WebsiteMedia)
+ }
+ interface Website {
+  /**
+   * AddMedia stores a new library file.
+   */
+  addMedia(file: filesystem.File): (WebsiteMedia)
+ }
+ interface Website {
+  /**
+   * DeleteMedia deletes a library file (the pages that use it aren't changed).
+   */
+  deleteMedia(id: string): void
+ }
+ /**
+  * WebsiteTheme is a single theme of the website library.
+  */
+ interface WebsiteTheme {
+  id: string
+  name: string
+  /**
+   * Base is [WebsiteDefaultBase] or empty if the theme has all its files (e.g. the imported ones).
+   */
+  base: string
+  published: boolean
+  created: types.DateTime
+  updated: types.DateTime
+ }
+ interface Website {
+  /**
+   * Themes returns all themes, the published one first.
+   */
+  themes(): Array<(WebsiteTheme | undefined)>
+ }
+ interface Website {
+  /**
+   * FindTheme returns a single theme (an empty id for the published one).
+   */
+  findTheme(id: string): (WebsiteTheme)
+ }
+ interface Website {
+  /**
+   * CreateTheme adds a draft theme with the unchanged files of the default one.
+   */
+  createTheme(name: string): (WebsiteTheme)
+ }
+ interface Website {
+  /**
+   * DuplicateTheme adds a draft theme with the files of another one.
+   */
+  duplicateTheme(id: string, name: string): (WebsiteTheme)
+ }
+ interface Website {
+  /**
+   * ImportTheme validates the files and adds them as a new draft theme.
+   */
+  importTheme(name: string, files: theme.Files): (WebsiteTheme)
+ }
+ interface Website {
+  /**
+   * RenameTheme changes the name of a theme.
+   */
+  renameTheme(id: string, name: string): void
+ }
+ interface Website {
+  /**
+   * DeleteTheme deletes a draft theme with its versions.
+   */
+  deleteTheme(id: string): void
+ }
+ interface Website {
+  /**
+   * PublishTheme compiles a draft theme and, only if everything is valid, replaces
+   * all public pages at once. The previously published theme becomes a draft.
+   */
+  publishTheme(ctx: context.Context, id: string): (WebsiteBuild)
+ }
+ /**
+  * WebsiteVersion is a saved version of the files of a theme.
+  */
+ interface WebsiteVersion {
+  id: string
+  /**
+   * Changed are the paths of the files changed by the version.
+   */
+  changed: types.JSONArray<string>
+  created: types.DateTime
+ }
+ interface Website {
+  /**
+   * Versions returns the saved versions of a theme, the latest (aka. the current one) first.
+   */
+  versions(themeId: string): Array<(WebsiteVersion | undefined)>
+ }
+ interface Website {
+  /**
+   * VersionChanges returns the changes that restore the files of a saved version (see [Website.Save]).
+   */
+  versionChanges(themeId: string, id: string): _TygojaDict
+ }
 }
 
 /**
@@ -20980,6 +21409,21 @@ namespace forms {
 }
 
 namespace apis {
+ // @ts-ignore
+ import validation = ozzo_validation
+ type _somuNVm = core.AgentToken
+ interface agentTokenItem extends _somuNVm {
+  staff: string
+  expired: boolean
+ }
+ interface agentTokenForm {
+  name: string
+  scopes: Array<string>
+  /**
+   * ExpiresIn is the duration in days (0 for a token that doesn't expire).
+   */
+  expiresIn: number
+ }
  interface toApiError {
   /**
    * ToApiError wraps err into ApiError instance (if not already).
@@ -21028,8 +21472,6 @@ namespace apis {
    */
   (message: string, errData: any): (router.ApiError)
  }
- // @ts-ignore
- import validation = ozzo_validation
  interface applicationVersionResponse {
   id: string
   version: string
@@ -21061,7 +21503,6 @@ namespace apis {
   installedBy: string
   secretRotatedAt: string
   webhooks: Array<(applicationWebhookResponse | undefined)>
-  proxyPrefix: string
   proxySubpath: string
   created: string
   updated: string
@@ -21139,7 +21580,6 @@ namespace apis {
  interface applicationInstallationUpdateForm {
   permissions?: core.Permissions
   versionRef?: string
-  proxyPrefix?: string
   proxySubpath?: string
  }
  interface applicationCatalogEntryResponse {
@@ -21522,8 +21962,8 @@ namespace apis {
  /**
   * llmLogsTopUsersItem extends the core top users item with the related auth record (if any).
   */
- type _szgjYXS = core.LLMLogsTopUsersItem
- interface llmLogsTopUsersItem extends _szgjYXS {
+ type _snDuHQu = core.LLMLogsTopUsersItem
+ interface llmLogsTopUsersItem extends _snDuHQu {
   /**
    * Record is the related auth record (nil for guests or deleted records).
    */
@@ -21553,6 +21993,138 @@ namespace apis {
    * Prompt is an optional test prompt.
    */
   prompt: string
+ }
+ /**
+  * mcpStaffContextKey is the request context key with the staff member of the requests made by the MCP tools
+  * (see [loadAuthToken]). It is a private type, aka. it can't be set from the outside.
+  */
+ interface mcpStaffContextKey {
+ }
+ interface mcpAgentContextKey {
+ }
+ /**
+  * mcpAgent is the agent of a single MCP request.
+  */
+ interface mcpAgent {
+ }
+ interface mcpToolKind extends Number{}
+ interface mcpCollectionInput {
+  collection: string
+ }
+ interface mcpListRecordsInput {
+  collection: string
+  filter: string
+  sort: string
+  page: number
+  perPage: number
+  fields: string
+  expand: string
+ }
+ interface mcpRecordInput {
+  collection: string
+  id: string
+ }
+ interface mcpCreateRecordInput {
+  collection: string
+  data: _TygojaDict
+ }
+ interface mcpUpdateRecordInput {
+  collection: string
+  id: string
+  data: _TygojaDict
+ }
+ interface mcpRules {
+  listRule?: string
+  viewRule?: string
+  createRule?: string
+  updateRule?: string
+  deleteRule?: string
+ }
+ interface mcpCreateCollectionInput {
+  name: string
+  type: string
+  fields: Array<_TygojaDict>
+  indexes: Array<string>
+  rules: mcpRules
+ }
+ interface mcpUpdateCollectionInput {
+  collection: string
+  name: string
+  setFields: Array<_TygojaDict>
+  removeFields: Array<string>
+  indexes: Array<string>
+  rules: mcpRules
+  staffOnly: Array<string>
+ }
+ interface mcpLogsInput {
+  filter: string
+  page: number
+  perPage: number
+ }
+ /**
+  * mcpCollection has only the schema because the options have secrets.
+  */
+ type _sfNjdcn = mcpCollectionRules
+ interface mcpCollection extends _sfNjdcn {
+  id: string
+  name: string
+  type: string
+  fields: json.RawMessage
+  indexes: Array<string>
+ }
+ interface mcpCollectionRules {
+  listRule?: string
+  viewRule?: string
+  createRule?: string
+  updateRule?: string
+  deleteRule?: string
+ }
+ interface mcpThemeInput {
+  theme: string
+ }
+ interface mcpCreateThemeInput {
+  name: string
+  source: string
+ }
+ interface mcpReadFilesInput {
+  theme: string
+  paths: Array<string>
+ }
+ interface mcpSearchFilesInput {
+  theme: string
+  query: string
+ }
+ interface mcpWriteFilesInput {
+  theme: string
+  files: _TygojaDict
+  delete: Array<string>
+ }
+ interface mcpEdit {
+  oldText: string
+  newText: string
+ }
+ interface mcpEditFileInput {
+  theme: string
+  path: string
+  edits: Array<mcpEdit>
+ }
+ interface mcpPreviewInput {
+  theme: string
+  template: string
+  recordId: string
+ }
+ interface mcpMediaInput {
+  search: string
+  page: number
+ }
+ /**
+  * themeInfo is the subset of the theme endpoint response used by the tools.
+  */
+ interface mcpThemeInfo {
+  theme?: core.WebsiteTheme
+  error: string
+  files: Array<(core.WebsiteFile | undefined)>
+  templates: Array<(websiteTemplateInfo | undefined)>
  }
  interface requireGuestOnly {
   /**
@@ -21647,8 +22219,8 @@ namespace apis {
   * rereads and doesn't try to prematurely close the related response
   * to allow consequent middlewares to operate correctly.
   */
- type _sttJTnn = io.ReadCloser
- interface maxBytesReader extends _sttJTnn {
+ type _sHgenrF = io.ReadCloser
+ interface maxBytesReader extends _sHgenrF {
  }
  interface maxBytesReader {
   read(b: string|Array<number>): number
@@ -21802,8 +22374,8 @@ namespace apis {
    */
   (config: GzipConfig): (hook.Handler<core.RequestEvent | undefined>)
  }
- type _sLAUZqT = http.ResponseWriter&io.Writer
- interface gzipResponseWriter extends _sLAUZqT {
+ type _sknqcbB = http.ResponseWriter&io.Writer
+ interface gzipResponseWriter extends _sknqcbB {
  }
  interface gzipResponseWriter {
   writeHeader(code: number): void
@@ -21823,16 +22395,16 @@ namespace apis {
  interface gzipResponseWriter {
   unwrap(): http.ResponseWriter
  }
- type _sSEzslk = sync.RWMutex
- interface rateLimiter extends _sSEzslk {
+ type _sADXosT = sync.RWMutex
+ interface rateLimiter extends _sADXosT {
  }
  /**
   * @todo evaluate swiching to sliding window with approximation counter similar to Cloudflare.
   * 
   * rateClient implements fixed window rate limit strategy.
   */
- type _spTonbA = sync.Mutex
- interface rateClient extends _spTonbA {
+ type _sXHWsZE = sync.Mutex
+ interface rateClient extends _sXHWsZE {
  }
  /**
   * oauth2Error defines an OAuth2 protocol error.
@@ -22035,13 +22607,13 @@ namespace apis {
   clientId: string
   csrf: string
  }
- type _sutwIkP = oauth2ClientCredentials
- interface oauth2TokenRevokeForm extends _sutwIkP {
+ type _sbSoxob = oauth2ClientCredentials
+ interface oauth2TokenRevokeForm extends _sbSoxob {
   token: string
   tokenTypeHint: string
  }
- type _sDEhwff = oauth2ClientCredentials
- interface oauth2TokenForm extends _sDEhwff {
+ type _sIrclim = oauth2ClientCredentials
+ interface oauth2TokenForm extends _sIrclim {
   grantType: string
   code: string
   redirectURI: string
@@ -22112,8 +22684,8 @@ namespace apis {
    */
   systemCollections: _TygojaDict
  }
- type _sZmSqYi = core.ActorPermissions
- interface permissionsMeResponse extends _sZmSqYi {
+ type _sAuWmBB = core.ActorPermissions
+ interface permissionsMeResponse extends _sAuWmBB {
   /**
    * Collections is the list of the collection ids (incl. system collections)
    * that the actor could see in the dashboard.
@@ -22332,12 +22904,79 @@ namespace apis {
  /**
   * webhookDeliveryResponse extends the delivery with the human friendly topic name.
   */
- type _sCNaoVd = core.WebhookDelivery
- interface webhookDeliveryResponse extends _sCNaoVd {
+ type _sHyAQRn = core.WebhookDelivery
+ interface webhookDeliveryResponse extends _sHyAQRn {
   /**
    * TopicName is the human friendly topic (e.g. "posts.create").
    */
   topicName: string
+ }
+ interface websiteTemplateInfo {
+  name: string
+  /**
+   * Path is the path of the first compiled page (if any).
+   */
+  path: string
+ }
+ interface websiteFilesForm {
+  /**
+   * Files maps the changed file paths to their new content (null to delete or restore the default one)
+   * (as base64 for the images and fonts).
+   */
+  files: _TygojaDict
+  /**
+   * Expected optionally maps the changed paths to the hash of the content
+   * on which the change is based (empty for the new files).
+   */
+  expected: _TygojaDict
+  template: string
+  recordId: string
+ }
+ interface website {
+  /**
+   * Website is the handler of the compiled website pages (see [core.Website]).
+   * 
+   * The files of the optional publicFS have precedence over the pages. If indexFallback is
+   * true and publicFS has an index.html, it handles all paths by itself (aka. it is a SPA; see [Static]).
+   * 
+   * It is registered by default as the fallback of the missing routes. The
+   * API paths and the non GET requests are always regular JSON 404 errors.
+   * 
+   * Example:
+   * 
+   * ```
+   * 	router.GET("/{path...}", apis.Website(os.DirFS("./pb_public"), true))
+   * ```
+   */
+  (publicFS: fs.FS, indexFallback: boolean): (_arg0: core.RequestEvent) => void
+ }
+ interface websiteAIForm {
+  prompt: string
+  template: string
+  files: _TygojaDict
+  /**
+   * Selected is the id of the selected section (if any).
+   */
+  selected: string
+  /**
+   * History has the previous prompts of the conversation.
+   */
+  history: Array<string>
+ }
+ interface websiteAIResult {
+  message: string
+  files: _TygojaDict
+ }
+ type _sCMInFP = core.WebsiteMedia
+ interface websiteMediaItem extends _sCMInFP {
+  url: string
+ }
+ interface websiteThemeForm {
+  name: string
+  /**
+   * Source is the id of the theme to duplicate (empty for a new copy of the default one).
+   */
+  source: string
  }
 }
 
@@ -22348,8 +22987,8 @@ namespace pocketbomb {
   * It implements [CoreApp] via embedding and all of the app interface methods
   * could be accessed directly through the instance (eg. PocketBomb.DataDir()).
   */
- type _sSjMPqR = CoreApp
- interface PocketBomb extends _sSjMPqR {
+ type _sJAsUIY = CoreApp
+ interface PocketBomb extends _sJAsUIY {
   /**
    * RootCmd is the main console command
    */
@@ -22425,111 +23064,6 @@ namespace pocketbomb {
  }
  interface nopWrite {
   write(p: string|Array<number>): number
- }
-}
-
-/**
- * Package template is a thin wrapper around the standard html/template
- * and text/template packages that implements a convenient registry to
- * load and cache templates on the fly concurrently.
- * 
- * It was created to assist the JSVM plugin HTML rendering, but could be used in other Go code.
- * 
- * Example:
- * 
- * ```
- * 	registry := template.NewRegistry()
- * 
- * 	html1, err := registry.LoadFiles(
- * 		// the files set wil be parsed only once and then cached
- * 		"layout.html",
- * 		"content.html",
- * 	).Render(map[string]any{"name": "John"})
- * 
- * 	html2, err := registry.LoadFiles(
- * 		// reuse the already parsed and cached files set
- * 		"layout.html",
- * 		"content.html",
- * 	).Render(map[string]any{"name": "Jane"})
- * ```
- */
-namespace template {
- interface newRegistry {
-  /**
-   * NewRegistry creates and initializes a new templates registry with
-   * some defaults (eg. global "raw" template function for unescaped HTML).
-   * 
-   * Use the Registry.Load* methods to load templates into the registry.
-   */
-  (): (Registry)
- }
- /**
-  * Registry defines a templates registry that is safe to be used by multiple goroutines.
-  * 
-  * Use the Registry.Load* methods to load templates into the registry.
-  */
- interface Registry {
- }
- interface Registry {
-  /**
-   * AddFuncs registers new global template functions.
-   * 
-   * The key of each map entry is the function name that will be used in the templates.
-   * If a function with the map entry name already exists it will be replaced with the new one.
-   * 
-   * The value of each map entry is a function that must have either a
-   * single return value, or two return values of which the second has type error.
-   * 
-   * Example:
-   * 
-   * ```
-   * 	r.AddFuncs(map[string]any{
-   * 	  "toUpper": func(str string) string {
-   * 	      return strings.ToUppser(str)
-   * 	  },
-   * 	  ...
-   * 	})
-   * ```
-   */
-  addFuncs(funcs: _TygojaDict): (Registry)
- }
- interface Registry {
-  /**
-   * LoadFiles caches (if not already) the specified filenames set as a
-   * single template and returns a ready to use Renderer instance.
-   * 
-   * There must be at least 1 filename specified.
-   */
-  loadFiles(...filenames: string[]): (Renderer)
- }
- interface Registry {
-  /**
-   * LoadString caches (if not already) the specified inline string as a
-   * single template and returns a ready to use Renderer instance.
-   */
-  loadString(text: string): (Renderer)
- }
- interface Registry {
-  /**
-   * LoadFS caches (if not already) the specified fs and globPatterns
-   * pair as single template and returns a ready to use Renderer instance.
-   * 
-   * There must be at least 1 file matching the provided globPattern(s)
-   * (note that most file names serves as glob patterns matching themselves).
-   */
-  loadFS(fsys: fs.FS, ...globPatterns: string[]): (Renderer)
- }
- /**
-  * Renderer defines a single parsed template.
-  */
- interface Renderer {
- }
- interface Renderer {
-  /**
-   * Render executes the template with the specified data as the dot object
-   * and returns the result as plain string.
-   */
-  render(data: any): string
  }
 }
 
@@ -22683,6 +23217,169 @@ namespace sync {
    * the [Locker.Lock] and [Locker.Unlock] methods by calling rw.RLock and rw.RUnlock.
    */
   rLocker(): Locker
+ }
+}
+
+/**
+ * Package io provides basic interfaces to I/O primitives.
+ * Its primary job is to wrap existing implementations of such primitives,
+ * such as those in package os, into shared public interfaces that
+ * abstract the functionality, plus some other related primitives.
+ * 
+ * Because these interfaces and primitives wrap lower-level operations with
+ * various implementations, unless otherwise informed clients should not
+ * assume they are safe for parallel execution.
+ */
+namespace io {
+ /**
+  * Reader is the interface that wraps the basic Read method.
+  * 
+  * Read reads up to len(p) bytes into p. It returns the number of bytes
+  * read (0 <= n <= len(p)) and any error encountered. Even if Read
+  * returns n < len(p), it may use all of p as scratch space during the call.
+  * If some data is available but not len(p) bytes, Read conventionally
+  * returns what is available instead of waiting for more.
+  * 
+  * When Read encounters an error or end-of-file condition after
+  * successfully reading n > 0 bytes, it returns the number of
+  * bytes read. It may return the (non-nil) error from the same call
+  * or return the error (and n == 0) from a subsequent call.
+  * An instance of this general case is that a Reader returning
+  * a non-zero number of bytes at the end of the input stream may
+  * return either err == EOF or err == nil. The next Read should
+  * return 0, EOF.
+  * 
+  * Callers should always process the n > 0 bytes returned before
+  * considering the error err. Doing so correctly handles I/O errors
+  * that happen after reading some bytes and also both of the
+  * allowed EOF behaviors.
+  * 
+  * If len(p) == 0, Read should always return n == 0. It may return a
+  * non-nil error if some error condition is known, such as EOF.
+  * 
+  * Implementations of Read are discouraged from returning a
+  * zero byte count with a nil error, except when len(p) == 0.
+  * Callers should treat a return of 0 and nil as indicating that
+  * nothing happened; in particular it does not indicate EOF.
+  * 
+  * Implementations must not retain p.
+  */
+ interface Reader {
+  [key:string]: any;
+  read(p: string|Array<number>): number
+ }
+ /**
+  * Writer is the interface that wraps the basic Write method.
+  * 
+  * Write writes len(p) bytes from p to the underlying data stream.
+  * It returns the number of bytes written from p (0 <= n <= len(p))
+  * and any error encountered that caused the write to stop early.
+  * Write must return a non-nil error if it returns n < len(p).
+  * Write must not modify the slice data, even temporarily.
+  * 
+  * Implementations must not retain p.
+  */
+ interface Writer {
+  [key:string]: any;
+  write(p: string|Array<number>): number
+ }
+ /**
+  * ReadCloser is the interface that groups the basic Read and Close methods.
+  */
+ interface ReadCloser {
+  [key:string]: any;
+ }
+ /**
+  * ReadSeekCloser is the interface that groups the basic Read, Seek and Close
+  * methods.
+  */
+ interface ReadSeekCloser {
+  [key:string]: any;
+ }
+}
+
+/**
+ * Package bytes implements functions for the manipulation of byte slices.
+ * It is analogous to the facilities of the [strings] package.
+ */
+namespace bytes {
+ /**
+  * A Reader implements the [io.Reader], [io.ReaderAt], [io.WriterTo], [io.Seeker],
+  * [io.ByteScanner], and [io.RuneScanner] interfaces by reading from
+  * a byte slice.
+  * Unlike a [Buffer], a Reader is read-only and supports seeking.
+  * The zero value for Reader operates like a Reader of an empty slice.
+  */
+ interface Reader {
+ }
+ interface Reader {
+  /**
+   * Len returns the number of bytes of the unread portion of the
+   * slice.
+   */
+  len(): number
+ }
+ interface Reader {
+  /**
+   * Size returns the original length of the underlying byte slice.
+   * Size is the number of bytes available for reading via [Reader.ReadAt].
+   * The result is unaffected by any method calls except [Reader.Reset].
+   */
+  size(): number
+ }
+ interface Reader {
+  /**
+   * Read implements the [io.Reader] interface.
+   */
+  read(b: string|Array<number>): number
+ }
+ interface Reader {
+  /**
+   * ReadAt implements the [io.ReaderAt] interface.
+   */
+  readAt(b: string|Array<number>, off: number): number
+ }
+ interface Reader {
+  /**
+   * ReadByte implements the [io.ByteReader] interface.
+   */
+  readByte(): number
+ }
+ interface Reader {
+  /**
+   * UnreadByte complements [Reader.ReadByte] in implementing the [io.ByteScanner] interface.
+   */
+  unreadByte(): void
+ }
+ interface Reader {
+  /**
+   * ReadRune implements the [io.RuneReader] interface.
+   */
+  readRune(): [number, number]
+ }
+ interface Reader {
+  /**
+   * UnreadRune complements [Reader.ReadRune] in implementing the [io.RuneScanner] interface.
+   */
+  unreadRune(): void
+ }
+ interface Reader {
+  /**
+   * Seek implements the [io.Seeker] interface.
+   */
+  seek(offset: number, whence: number): number
+ }
+ interface Reader {
+  /**
+   * WriteTo implements the [io.WriterTo] interface.
+   */
+  writeTo(w: io.Writer): number
+ }
+ interface Reader {
+  /**
+   * Reset resets the [Reader] to be reading from b.
+   */
+  reset(b: string|Array<number>): void
  }
 }
 
@@ -23402,251 +24099,6 @@ namespace time {
 }
 
 /**
- * Package context defines the Context type, which carries deadlines,
- * cancellation signals, and other request-scoped values across API boundaries
- * and between processes.
- * 
- * Incoming requests to a server should create a [Context], and outgoing
- * calls to servers should accept a Context. The chain of function
- * calls between them must propagate the Context, optionally replacing
- * it with a derived Context created using [WithCancel], [WithDeadline],
- * [WithTimeout], or [WithValue].
- * 
- * A Context may be canceled to indicate that work done on its behalf should stop.
- * A Context with a deadline is canceled after the deadline passes.
- * When a Context is canceled, all Contexts derived from it are also canceled.
- * 
- * The [WithCancel], [WithDeadline], and [WithTimeout] functions take a
- * Context (the parent) and return a derived Context (the child) and a
- * [CancelFunc]. Calling the CancelFunc directly cancels the child and its
- * children, removes the parent's reference to the child, and stops
- * any associated timers. Failing to call the CancelFunc leaks the
- * child and its children until the parent is canceled. The go vet tool
- * checks that CancelFuncs are used on all control-flow paths.
- * 
- * The [WithCancelCause] function returns a [CancelCauseFunc], which takes
- * an error and records it as the cancellation cause. [WithDeadlineCause]
- * and [WithTimeoutCause] take a cause to use when the deadline expires.
- * Calling [Cause] on the canceled context or any of its children retrieves
- * the cause. If no cause is specified, Cause(ctx) returns the same value
- * as ctx.Err().
- * 
- * Programs that use Contexts should follow these rules to keep interfaces
- * consistent across packages and enable static analysis tools to check context
- * propagation:
- * 
- * Do not store Contexts inside a struct type; instead, pass a Context
- * explicitly to each function that needs it. This is discussed further in
- * https://go.dev/blog/context-and-structs. The Context should be the first
- * parameter, typically named ctx:
- * 
- * ```
- * 	func DoSomething(ctx context.Context, arg Arg) error {
- * 		// ... use ctx ...
- * 	}
- * ```
- * 
- * Do not pass a nil [Context], even if a function permits it. Pass [context.TODO]
- * if you are unsure about which Context to use.
- * 
- * Use context Values only for request-scoped data that transits processes and
- * APIs, not for passing optional parameters to functions.
- * 
- * The same Context may be passed to functions running in different goroutines;
- * Contexts are safe for simultaneous use by multiple goroutines.
- * 
- * See https://go.dev/blog/context for example code for a server that uses
- * Contexts.
- */
-namespace context {
- /**
-  * A Context carries a deadline, a cancellation signal, and other values across
-  * API boundaries.
-  * 
-  * Context's methods may be called by multiple goroutines simultaneously.
-  */
- interface Context {
-  [key:string]: any;
-  /**
-   * Deadline returns the time when work done on behalf of this context
-   * should be canceled. Deadline returns ok==false when no deadline is
-   * set. Successive calls to Deadline return the same results.
-   */
-  deadline(): [time.Time, boolean]
-  /**
-   * Done returns a channel that's closed when work done on behalf of this
-   * context should be canceled. Done may return nil if this context can
-   * never be canceled. Successive calls to Done return the same value.
-   * The close of the Done channel may happen asynchronously,
-   * after the cancel function returns.
-   * 
-   * WithCancel arranges for Done to be closed when cancel is called;
-   * WithDeadline arranges for Done to be closed when the deadline
-   * expires; WithTimeout arranges for Done to be closed when the timeout
-   * elapses.
-   * 
-   * Done is provided for use in select statements:
-   * 
-   *  // Stream generates values with DoSomething and sends them to out
-   *  // until DoSomething returns an error or ctx.Done is closed.
-   *  func Stream(ctx context.Context, out chan<- Value) error {
-   *  	for {
-   *  		v, err := DoSomething(ctx)
-   *  		if err != nil {
-   *  			return err
-   *  		}
-   *  		select {
-   *  		case <-ctx.Done():
-   *  			return ctx.Err()
-   *  		case out <- v:
-   *  		}
-   *  	}
-   *  }
-   * 
-   * See https://go.dev/blog/pipelines for more examples of how to use
-   * a Done channel for cancellation.
-   */
-  done(): undefined
-  /**
-   * If Done is not yet closed, Err returns nil.
-   * If Done is closed, Err returns a non-nil error explaining why:
-   * DeadlineExceeded if the context's deadline passed,
-   * or Canceled if the context was canceled for some other reason.
-   * After Err returns a non-nil error, successive calls to Err return the same error.
-   */
-  err(): void
-  /**
-   * Value returns the value associated with this context for key, or nil
-   * if no value is associated with key. Successive calls to Value with
-   * the same key returns the same result.
-   * 
-   * Use context values only for request-scoped data that transits
-   * processes and API boundaries, not for passing optional parameters to
-   * functions.
-   * 
-   * A key identifies a specific value in a Context. Functions that wish
-   * to store values in Context typically allocate a key in a global
-   * variable then use that key as the argument to context.WithValue and
-   * Context.Value. A key can be any type that supports equality;
-   * packages should define keys as an unexported type to avoid
-   * collisions.
-   * 
-   * Packages that define a Context key should provide type-safe accessors
-   * for the values stored using that key:
-   * 
-   * ```
-   * 	// Package user defines a User type that's stored in Contexts.
-   * 	package user
-   * 
-   * 	import "context"
-   * 
-   * 	// User is the type of value stored in the Contexts.
-   * 	type User struct {...}
-   * 
-   * 	// key is an unexported type for keys defined in this package.
-   * 	// This prevents collisions with keys defined in other packages.
-   * 	type key int
-   * 
-   * 	// userKey is the key for user.User values in Contexts. It is
-   * 	// unexported; clients use user.NewContext and user.FromContext
-   * 	// instead of using this key directly.
-   * 	var userKey key
-   * 
-   * 	// NewContext returns a new Context that carries value u.
-   * 	func NewContext(ctx context.Context, u *User) context.Context {
-   * 		return context.WithValue(ctx, userKey, u)
-   * 	}
-   * 
-   * 	// FromContext returns the User value stored in ctx, if any.
-   * 	func FromContext(ctx context.Context) (*User, bool) {
-   * 		u, ok := ctx.Value(userKey).(*User)
-   * 		return u, ok
-   * 	}
-   * ```
-   */
-  value(key: any): any
- }
-}
-
-/**
- * Package io provides basic interfaces to I/O primitives.
- * Its primary job is to wrap existing implementations of such primitives,
- * such as those in package os, into shared public interfaces that
- * abstract the functionality, plus some other related primitives.
- * 
- * Because these interfaces and primitives wrap lower-level operations with
- * various implementations, unless otherwise informed clients should not
- * assume they are safe for parallel execution.
- */
-namespace io {
- /**
-  * Reader is the interface that wraps the basic Read method.
-  * 
-  * Read reads up to len(p) bytes into p. It returns the number of bytes
-  * read (0 <= n <= len(p)) and any error encountered. Even if Read
-  * returns n < len(p), it may use all of p as scratch space during the call.
-  * If some data is available but not len(p) bytes, Read conventionally
-  * returns what is available instead of waiting for more.
-  * 
-  * When Read encounters an error or end-of-file condition after
-  * successfully reading n > 0 bytes, it returns the number of
-  * bytes read. It may return the (non-nil) error from the same call
-  * or return the error (and n == 0) from a subsequent call.
-  * An instance of this general case is that a Reader returning
-  * a non-zero number of bytes at the end of the input stream may
-  * return either err == EOF or err == nil. The next Read should
-  * return 0, EOF.
-  * 
-  * Callers should always process the n > 0 bytes returned before
-  * considering the error err. Doing so correctly handles I/O errors
-  * that happen after reading some bytes and also both of the
-  * allowed EOF behaviors.
-  * 
-  * If len(p) == 0, Read should always return n == 0. It may return a
-  * non-nil error if some error condition is known, such as EOF.
-  * 
-  * Implementations of Read are discouraged from returning a
-  * zero byte count with a nil error, except when len(p) == 0.
-  * Callers should treat a return of 0 and nil as indicating that
-  * nothing happened; in particular it does not indicate EOF.
-  * 
-  * Implementations must not retain p.
-  */
- interface Reader {
-  [key:string]: any;
-  read(p: string|Array<number>): number
- }
- /**
-  * Writer is the interface that wraps the basic Write method.
-  * 
-  * Write writes len(p) bytes from p to the underlying data stream.
-  * It returns the number of bytes written from p (0 <= n <= len(p))
-  * and any error encountered that caused the write to stop early.
-  * Write must return a non-nil error if it returns n < len(p).
-  * Write must not modify the slice data, even temporarily.
-  * 
-  * Implementations must not retain p.
-  */
- interface Writer {
-  [key:string]: any;
-  write(p: string|Array<number>): number
- }
- /**
-  * ReadCloser is the interface that groups the basic Read and Close methods.
-  */
- interface ReadCloser {
-  [key:string]: any;
- }
- /**
-  * ReadSeekCloser is the interface that groups the basic Read, Seek and Close
-  * methods.
-  */
- interface ReadSeekCloser {
-  [key:string]: any;
- }
-}
-
-/**
  * Package fs defines basic interfaces to a file system.
  * A file system can be provided by the host operating system
  * but also by other packages.
@@ -23861,87 +24313,267 @@ namespace fs {
 }
 
 /**
- * Package bytes implements functions for the manipulation of byte slices.
- * It is analogous to the facilities of the [strings] package.
+ * Package json implements semantic processing of JSON as specified in RFC 8259.
+ * JSON is a simple data interchange format that can represent
+ * primitive data types such as booleans, strings, and numbers,
+ * in addition to structured data types such as objects and arrays.
+ * 
+ * See the [Working with JSON] tutorial for an introduction to this package.
+ * 
+ * [Marshal] and [Unmarshal] encode and decode Go values
+ * to/from JSON text contained within a []byte.
+ * [MarshalWrite] and [UnmarshalRead] operate on JSON text
+ * by writing to or reading from an [io.Writer] or [io.Reader].
+ * [MarshalEncode] and [UnmarshalDecode] operate on JSON text
+ * by encoding to or decoding from a [jsontext.Encoder] or [jsontext.Decoder].
+ * [Options] may be passed to each of the marshal or unmarshal functions
+ * to configure the semantic behavior of marshaling and unmarshaling
+ * (i.e., alter how JSON data is understood as Go data and vice versa).
+ * [jsontext.Options] may also be passed to the marshal or unmarshal functions
+ * to configure the syntactic behavior of encoding or decoding.
+ * 
+ * The data types of JSON are mapped to/from the data types of Go based on
+ * the closest logical equivalent between the two type systems. For example,
+ * a JSON boolean corresponds with a Go bool,
+ * a JSON string corresponds with a Go string,
+ * a JSON number corresponds with a Go int, uint or float,
+ * a JSON array corresponds with a Go slice or array, and
+ * a JSON object corresponds with a Go struct or map.
+ * See the documentation on [Marshal] and [Unmarshal] for a comprehensive list
+ * of how the JSON and Go type systems correspond.
+ * 
+ * Arbitrary Go types can customize their JSON representation by implementing
+ * [Marshaler], [MarshalerTo], [Unmarshaler], or [UnmarshalerFrom].
+ * This provides authors of Go types with control over how their types are
+ * serialized as JSON. Alternatively, users can implement functions that match
+ * [MarshalFunc], [MarshalToFunc], [UnmarshalFunc], or [UnmarshalFromFunc]
+ * to specify the JSON representation for arbitrary types.
+ * This provides callers of JSON functionality with control over
+ * how any arbitrary type is serialized as JSON.
+ * 
+ * # JSON Representation of Go structs
+ * 
+ * A Go struct is naturally represented as a JSON object,
+ * where each Go struct field corresponds with a JSON object member.
+ * When marshaling, all Go struct fields are recursively encoded in depth-first
+ * order as JSON object members except those that are ignored or omitted.
+ * When unmarshaling, JSON object members are recursively decoded
+ * into the corresponding Go struct fields.
+ * Object members that do not match any struct fields,
+ * also known as “unknown members”, are ignored by default or rejected
+ * if [RejectUnknownMembers] is specified.
+ * 
+ * The representation of each struct field can be customized in the
+ * "json" struct field tag, where the tag is a comma-separated list of options.
+ * As a special case, if the entire tag is `json:"-"`,
+ * then the field is ignored with regard to its JSON representation.
+ * Some options also have equivalent behavior controlled by a caller-specified [Options].
+ * Field-specified options take precedence over caller-specified options.
+ * 
+ * The first option is the JSON object name override for the Go struct field.
+ * If the name is not specified, then the Go struct field name
+ * is used as the JSON object name.
+ * By default, unmarshaling uses case-sensitive matching to identify
+ * the Go struct field associated with a JSON object name.
+ * 
+ * After the name, the following tag options are supported:
+ * 
+ * ```
+ *   - omitzero: When marshaling, the "omitzero" option specifies that
+ *     the struct field should be omitted if the field value is zero
+ *     as determined by the "IsZero() bool" method if present,
+ *     otherwise based on whether the field is the zero Go value.
+ *     This option has no effect when unmarshaling.
+ * 
+ *   - omitempty: When marshaling, the "omitempty" option specifies that
+ *     the struct field should be omitted if the field value would have been
+ *     encoded as a JSON null, empty string, empty object, or empty array.
+ *     This option has no effect when unmarshaling.
+ * 
+ *   - string: The "string" option specifies that [StringifyNumbers] be set
+ *     when marshaling or unmarshaling a struct field value.
+ *     This causes types that would normally be encoded as a JSON number
+ *     to instead be encoded as a JSON number quoted within a JSON string,
+ *     and to be decoded from a JSON string containing the JSON number
+ *     without any surrounding whitespace.
+ *     The "string" option only applies to the top-level of the Go struct field
+ *     value. It is an error to apply this option to any type that does not
+ *     encode as a JSON number.
+ *     Note that composite types such as arrays, slices, structs, and maps do
+ *     not encode as a JSON number, so applying this option will cause an error
+ *     rather than affecting JSON numbers within such types.
+ *     This extra level of encoding is often necessary since many JSON parsers
+ *     cannot precisely represent 64-bit integers.
+ * 
+ *   - case: When unmarshaling, the "case" option specifies how
+ *     JSON object names are matched with the JSON name for Go struct fields.
+ *     The option is a key-value pair specified as "case:value" where
+ *     the value must either be 'ignore' or 'strict'.
+ *     The 'ignore' value specifies that matching is case-insensitive,
+ *     and also ignores dashes and underscores. If multiple fields match,
+ *     then the field with an exact name match is selected, otherwise an error
+ *     is reported because the choice of field to unmarshal into is ambiguous.
+ *     The 'strict' value specifies that matching is case-sensitive.
+ *     This takes precedence over the [MatchCaseInsensitiveNames] option.
+ * 
+ *   - embed: The "embed" option specifies that
+ *     the JSON representable content of this field type is to be promoted
+ *     as if it were specified in the parent struct.
+ *     It is the JSON equivalent of Go struct embedding.
+ *     A Go embedded field is implicitly JSON embedded unless
+ *     an explicit JSON name is specified. The embedded field must be a Go struct
+ *     (that does not implement any JSON methods), [jsontext.Value],
+ *     map[~string]T, or an unnamed pointer to such types. When marshaling,
+ *     embedded fields from a pointer type are omitted if it is nil.
+ *     Embedded fields of type [jsontext.Value] and map[~string]T are called
+ *     “embedded fallbacks” as they can represent all possible
+ *     JSON object members not directly handled by the parent struct.
+ *     Only one embedded fallback field may be specified in a struct,
+ *     while many non-fallback fields may be specified. This option
+ *     must not be specified with any other option (including the JSON name).
+ * ```
+ * 
+ * The "omitzero" and "omitempty" options behave similarly.
+ * The former is defined in terms of the Go type system,
+ * while the latter in terms of the JSON type system.
+ * Consequently they behave differently in some circumstances.
+ * For example, only a nil slice or map is omitted under "omitzero", while
+ * an empty slice or map is omitted under "omitempty" regardless of nilness.
+ * The "omitzero" option is useful for types with a well-defined zero value
+ * (e.g., [net/netip.Addr]) or have an IsZero method (e.g., [time.Time.IsZero]).
+ * 
+ * Every Go struct corresponds to a list of JSON-representable fields
+ * which is constructed by performing a breadth-first search over
+ * all struct fields (excluding unexported or ignored fields),
+ * where the search recursively descends into embedded structs.
+ * The set of non-embedded fields in a struct must have unique JSON names.
+ * If multiple fields all have the same JSON name, then the one
+ * at shallowest depth takes precedence and the other fields at deeper depths
+ * are excluded from the list of JSON-representable fields.
+ * If multiple fields at the shallowest depth have the same JSON name,
+ * but exactly one is explicitly tagged with a JSON name,
+ * then that field takes precedence and all others are excluded from the list.
+ * This is analogous to Go visibility rules for struct field selection
+ * with embedded struct types.
+ * 
+ * Marshaling or unmarshaling a non-empty struct
+ * without any JSON-representable fields results in a [SemanticError],
+ * unless the Go struct has a field with an explicit `json` tag,
+ * which signals that the type has a valid JSON representation (even if empty).
+ * Unexported fields must not have any `json` tags except for `json:"-"`.
+ * 
+ * # Security Considerations
+ * 
+ * JSON is frequently used as a data interchange format to communicate
+ * between different systems, possibly implemented in different languages.
+ * For interoperability and security reasons, it is important that
+ * all implementations agree upon the semantic meaning of the data.
+ * 
+ * [For example, suppose we have two micro-services.]
+ * The first service is responsible for authenticating a JSON request,
+ * while the second service is responsible for executing the request,
+ * assuming that it was authenticated.
+ * If an attacker were able to maliciously craft a JSON request such that
+ * both services believe that the same request is from different users,
+ * it could bypass the authenticator with valid credentials for one user,
+ * but maliciously perform an action on behalf of a different user.
+ * 
+ * According to RFC 8259, there unfortunately exist many JSON texts
+ * that are syntactically valid but semantically ambiguous.
+ * For example, the standard does not define how to interpret duplicate
+ * names within an object.
+ * 
+ * The v1 [encoding/json] and [encoding/json/v2] packages
+ * interpret some inputs in different ways. In particular:
+ * 
+ * ```
+ *   - The standard specifies that JSON must be encoded using UTF-8.
+ *     By default, v1 replaces invalid bytes of UTF-8 in JSON strings
+ *     with the Unicode replacement character,
+ *     while v2 rejects inputs with invalid UTF-8.
+ *     To change the default, specify the [jsontext.AllowInvalidUTF8] option.
+ *     The replacement of invalid UTF-8 is a form of data corruption
+ *     that alters the precise meaning of strings.
+ * 
+ *   - The standard does not specify a particular behavior when
+ *     duplicate names are encountered within a JSON object,
+ *     which means that different implementations may behave differently.
+ *     By default, v1 allows for the presence of duplicate names,
+ *     while v2 rejects duplicate names.
+ *     To change the default, specify the [jsontext.AllowDuplicateNames] option.
+ *     If allowed, object members are processed in the order they are observed,
+ *     meaning that later values will replace or be merged into prior values,
+ *     depending on the Go value type.
+ * 
+ *   - The standard defines a JSON object as an unordered collection of name/value pairs.
+ *     While ordering can be observed through the underlying [jsontext] API,
+ *     both v1 and v2 generally avoid exposing the ordering.
+ *     No application should semantically depend on the order of object members.
+ *     Allowing duplicate names is a vector through which ordering of members
+ *     can accidentally be observed and depended upon.
+ * 
+ *   - The standard suggests that JSON object names are typically compared
+ *     based on equality of the sequence of Unicode code points,
+ *     which implies that comparing names is often case-sensitive.
+ *     When unmarshaling a JSON object into a Go struct,
+ *     by default, v1 uses a (loose) case-insensitive match on the name,
+ *     while v2 uses a (strict) case-sensitive match on the name.
+ *     To change the default, specify the [MatchCaseInsensitiveNames] option.
+ *     The use of case-insensitive matching provides another vector through
+ *     which duplicate names can occur. Allowing case-insensitive matching
+ *     means that v1 or v2 might interpret JSON objects differently from most
+ *     other JSON implementations (which typically use a case-sensitive match).
+ * 
+ *   - The standard does not specify a particular behavior when
+ *     an unknown name in a JSON object is encountered.
+ *     When unmarshaling a JSON object into a Go struct, by default
+ *     both v1 and v2 ignore unknown names and their corresponding values.
+ *     To change the default, specify the [RejectUnknownMembers] option.
+ * 
+ *   - The standard suggests that implementations may use a float64
+ *     to represent a JSON number. Consequently, large JSON integers
+ *     may lose precision when stored as a floating-point type.
+ *     Both v1 and v2 correctly preserve precision when marshaling and
+ *     unmarshaling a concrete integer type. However, even if v1 and v2
+ *     preserve precision for concrete types, other JSON implementations
+ *     may not be able to preserve precision for outputs produced by v1 or v2.
+ *     The `string` tag option can be used to specify that an integer type
+ *     is to be quoted within a JSON string to avoid loss of precision.
+ *     Furthermore, v1 and v2 may still lose precision when unmarshaling
+ *     into an any interface value, where unmarshal uses a float64
+ *     by default to represent a JSON number.
+ *     To change the default, specify the [WithUnmarshalers] option
+ *     with a custom unmarshaler that pre-populates the interface value
+ *     with a concrete Go type that can preserve precision.
+ * ```
+ * 
+ * RFC 8785 specifies a canonical form for any JSON text,
+ * which explicitly defines specific behaviors that RFC 8259 leaves undefined.
+ * In theory, if a text can successfully [jsontext.Value.Canonicalize]
+ * without changing the semantic meaning of the data, then it provides a
+ * greater degree of confidence that the data is more secure and interoperable.
+ * 
+ * The v2 API generally chooses more secure defaults than v1,
+ * but care should still be taken with large integers or unknown members.
+ * 
+ * [Working with JSON]: https://go.dev/doc/tutorial/json
+ * [For example, suppose we have two micro-services.]: https://www.youtube.com/watch?v=avilmOcHKHE&t=1057s
  */
-namespace bytes {
+namespace json {
+}
+
+/**
+ * Package bufio implements buffered I/O. It wraps an io.Reader or io.Writer
+ * object, creating another object (Reader or Writer) that also implements
+ * the interface but provides buffering and some help for textual I/O.
+ */
+namespace bufio {
  /**
-  * A Reader implements the [io.Reader], [io.ReaderAt], [io.WriterTo], [io.Seeker],
-  * [io.ByteScanner], and [io.RuneScanner] interfaces by reading from
-  * a byte slice.
-  * Unlike a [Buffer], a Reader is read-only and supports seeking.
-  * The zero value for Reader operates like a Reader of an empty slice.
+  * ReadWriter stores pointers to a [Reader] and a [Writer].
+  * It implements [io.ReadWriter].
   */
- interface Reader {
- }
- interface Reader {
-  /**
-   * Len returns the number of bytes of the unread portion of the
-   * slice.
-   */
-  len(): number
- }
- interface Reader {
-  /**
-   * Size returns the original length of the underlying byte slice.
-   * Size is the number of bytes available for reading via [Reader.ReadAt].
-   * The result is unaffected by any method calls except [Reader.Reset].
-   */
-  size(): number
- }
- interface Reader {
-  /**
-   * Read implements the [io.Reader] interface.
-   */
-  read(b: string|Array<number>): number
- }
- interface Reader {
-  /**
-   * ReadAt implements the [io.ReaderAt] interface.
-   */
-  readAt(b: string|Array<number>, off: number): number
- }
- interface Reader {
-  /**
-   * ReadByte implements the [io.ByteReader] interface.
-   */
-  readByte(): number
- }
- interface Reader {
-  /**
-   * UnreadByte complements [Reader.ReadByte] in implementing the [io.ByteScanner] interface.
-   */
-  unreadByte(): void
- }
- interface Reader {
-  /**
-   * ReadRune implements the [io.RuneReader] interface.
-   */
-  readRune(): [number, number]
- }
- interface Reader {
-  /**
-   * UnreadRune complements [Reader.ReadRune] in implementing the [io.RuneScanner] interface.
-   */
-  unreadRune(): void
- }
- interface Reader {
-  /**
-   * Seek implements the [io.Seeker] interface.
-   */
-  seek(offset: number, whence: number): number
- }
- interface Reader {
-  /**
-   * WriteTo implements the [io.WriterTo] interface.
-   */
-  writeTo(w: io.Writer): number
- }
- interface Reader {
-  /**
-   * Reset resets the [Reader] to be reading from b.
-   */
-  reset(b: string|Array<number>): void
+ type _soapVad = Reader&Writer
+ interface ReadWriter extends _soapVad {
  }
 }
 
@@ -24108,6 +24740,332 @@ namespace syntax {
  interface Flags extends Number{}
 }
 
+namespace store {
+ /**
+  * Store defines a concurrent safe in memory key-value data store.
+  */
+ interface Store<K,T> {
+ }
+ interface Store<K, T> {
+  /**
+   * Reset clears the store and replaces the store data with a
+   * shallow copy of the provided newData.
+   */
+  reset(newData: _TygojaDict): void
+ }
+ interface Store<K, T> {
+  /**
+   * Length returns the current number of elements in the store.
+   */
+  length(): number
+ }
+ interface Store<K, T> {
+  /**
+   * RemoveAll removes all the existing store entries.
+   */
+  removeAll(): void
+ }
+ interface Store<K, T> {
+  /**
+   * Remove removes a single entry from the store.
+   * 
+   * Remove does nothing if key doesn't exist in the store.
+   */
+  remove(key: K): void
+ }
+ interface Store<K, T> {
+  /**
+   * Has checks if element with the specified key exist or not.
+   */
+  has(key: K): boolean
+ }
+ interface Store<K, T> {
+  /**
+   * Get returns a single element value from the store.
+   * 
+   * If key is not set, the zero T value is returned.
+   */
+  get(key: K): T
+ }
+ interface Store<K, T> {
+  /**
+   * GetOk is similar to Get but returns also a boolean indicating whether the key exists or not.
+   */
+  getOk(key: K): [T, boolean]
+ }
+ interface Store<K, T> {
+  /**
+   * GetAll returns a shallow copy of the current store data.
+   */
+  getAll(): _TygojaDict
+ }
+ interface Store<K, T> {
+  /**
+   * Keys returns a slice with all of the store keys.
+   */
+  keys(): Array<K>
+ }
+ interface Store<K, T> {
+  /**
+   * Values returns a slice with all of the store values.
+   */
+  values(): Array<T>
+ }
+ interface Store<K, T> {
+  /**
+   * Set sets (or overwrite if already exists) a new value for key.
+   */
+  set(key: K, value: T): void
+ }
+ interface Store<K, T> {
+  /**
+   * SetFunc sets (or overwrite if already exists) a new value resolved
+   * from the function callback for the provided key.
+   * 
+   * The function callback receives as argument the old store element value (if exists).
+   * If there is no old store element, the argument will be the T zero value.
+   * 
+   * Example:
+   * 
+   * ```
+   * 	s := store.New[string, int](nil)
+   * 	s.SetFunc("count", func(old int) int {
+   * 	    return old + 1
+   * 	})
+   * ```
+   */
+  setFunc(key: K, fn: (old: T) => T): void
+ }
+ interface Store<K, T> {
+  /**
+   * GetOrSet retrieves a single existing value for the provided key
+   * or stores a new one if it doesn't exist.
+   */
+  getOrSet(key: K, setFunc: () => T): T
+ }
+ interface Store<K, T> {
+  /**
+   * SetIfLessThanLimit sets (or overwrite if already exist) a new value for key.
+   * 
+   * This method is similar to Set() but **it will skip adding new elements**
+   * to the store if the store length has reached the specified limit.
+   * false is returned if maxAllowedElements limit is reached.
+   */
+  setIfLessThanLimit(key: K, value: T, maxAllowedElements: number): boolean
+ }
+ interface Store<K, T> {
+  /**
+   * UnmarshalJSON implements [json.Unmarshaler] and imports the
+   * provided JSON data into the store.
+   * 
+   * The store entries that match with the ones from the data will be overwritten with the new value.
+   */
+  unmarshalJSON(data: string|Array<number>): void
+ }
+ interface Store<K, T> {
+  /**
+   * MarshalJSON implements [json.Marshaler] and export the current
+   * store data into valid JSON.
+   */
+  marshalJSON(): string|Array<number>
+ }
+}
+
+/**
+ * Package json implements encoding and decoding of JSON as defined in
+ * RFC 7159. The mapping between JSON and Go values is described
+ * in the documentation for the Marshal and Unmarshal functions.
+ * 
+ * See [JSON and Go] for an introduction to this package.
+ * 
+ * # Security Considerations
+ * 
+ * See the "Security Considerations" section in [encoding/json/v2].
+ * 
+ * For historical reasons, the default behavior of v1 [encoding/json]
+ * unfortunately operates with less secure defaults.
+ * New usages of JSON in Go are encouraged to use [encoding/json/v2] instead.
+ * 
+ * [JSON and Go]: https://go.dev/blog/json
+ */
+/**
+ * Migrating to v2
+ * 
+ * This package (i.e., [encoding/json]) is now formally known as the v1 package
+ * since a v2 package now exists at [encoding/json/v2].
+ * All the behavior of the v1 package is implemented in terms of
+ * the v2 package with the appropriate set of options specified that
+ * preserve the historical behavior of v1.
+ * 
+ * The [jsonv2.Marshal] function is the newer equivalent of v1 [Marshal].
+ * The [jsonv2.Unmarshal] function is the newer equivalent of v1 [Unmarshal].
+ * The v2 functions have the same calling signature as the v1 equivalent
+ * except that they take in variadic [Options] arguments that can be specified
+ * to alter the behavior of marshal or unmarshal. Both v1 and v2 generally
+ * behave in similar ways, but there are some notable differences.
+ * 
+ * The following is a list of differences between v1 and v2:
+ * 
+ * ```
+ *   - In v1, JSON object members are unmarshaled into a Go struct using a
+ *     case-insensitive name match with the JSON name of the fields.
+ *     In contrast, v2 matches fields using an exact, case-sensitive match.
+ *     The [jsonv2.MatchCaseInsensitiveNames] and [MatchCaseSensitiveDelimiter]
+ *     options control this behavior difference. To explicitly specify a Go struct
+ *     field to use a particular name matching scheme, either the `case:ignore`
+ *     or the `case:strict` field option can be specified.
+ *     Field-specified options take precedence over caller-specified options.
+ * 
+ *   - In v1, when marshaling a Go struct, a field marked as `omitempty`
+ *     is omitted if the field value is an "empty" Go value, which is defined as
+ *     false, 0, a nil pointer, a nil interface value, and
+ *     any empty array, slice, map, or string. In contrast, v2 redefines
+ *     `omitempty` to omit a field if it encodes as an "empty" JSON value,
+ *     which is defined as a JSON null, or an empty JSON string, object, or array.
+ *     The [OmitEmptyWithLegacySemantics] option controls this behavior difference.
+ *     Note that `omitempty` behaves identically in both v1 and v2 for a
+ *     Go array, slice, map, or string (assuming no user-defined MarshalJSON method
+ *     overrides the default representation). Existing usages of `omitempty` on a
+ *     Go bool, number, pointer, or interface value should migrate to specifying
+ *     `omitzero` instead (which is identically supported in both v1 and v2).
+ * 
+ *   - In v1, a Go struct field marked as `string` can be used to quote a
+ *     Go string, bool, number, or pointer to such as a JSON string.
+ *     In contrast, v2 restricts the `string` option to only quote a value
+ *     that would normally be represented as a JSON number,
+ *     but also expands support for it to operate with any Go type
+ *     that would normally be represented as a JSON number.
+ *     The [StringifyWithLegacySemantics] option controls this behavior difference.
+ * 
+ *   - In v1, a nil Go slice or Go map is marshaled as a JSON null.
+ *     In contrast, v2 marshals a nil Go slice or Go map as
+ *     an empty JSON array or JSON object, respectively.
+ *     The [jsonv2.FormatNilSliceAsNull] and [jsonv2.FormatNilMapAsNull] options
+ *     control this behavior difference.
+ * 
+ *   - In v1, a Go array may be unmarshaled from a JSON array of any length.
+ *     In contrast, in v2 a Go array must be unmarshaled from a JSON array
+ *     of the same length, otherwise it results in an error.
+ *     The [UnmarshalArrayFromAnyLength] option controls this behavior difference.
+ * 
+ *   - In v1, a Go byte array is represented as a JSON array of JSON numbers.
+ *     In contrast, in v2 a Go byte array is represented as a Base64-encoded JSON string.
+ *     The [FormatByteArrayAsArray] option controls this behavior difference.
+ * 
+ *   - In v1, MarshalJSON methods declared on a pointer receiver are only called
+ *     if the Go value is addressable. In contrast, in v2 a MarshalJSON method
+ *     is always callable regardless of addressability.
+ *     The [CallMethodsWithLegacySemantics] option controls this behavior difference.
+ * 
+ *   - In v1, MarshalJSON and UnmarshalJSON methods are never called for Go map keys.
+ *     In contrast, in v2 a MarshalJSON or UnmarshalJSON method is eligible for
+ *     being called for Go map keys.
+ *     The [CallMethodsWithLegacySemantics] option controls this behavior difference.
+ * 
+ *   - In v1, a Go map is marshaled in a deterministic order.
+ *     In contrast, in v2 a Go map is marshaled in a non-deterministic order.
+ *     The [jsonv2.Deterministic] option controls this behavior difference.
+ * 
+ *   - In v1, JSON strings are encoded with HTML-specific or JavaScript-specific
+ *     characters being escaped. In contrast, in v2 JSON strings use the minimal
+ *     encoding and only escape if required by the JSON grammar.
+ *     The [jsontext.EscapeForHTML] and [jsontext.EscapeForJS] options
+ *     control this behavior difference.
+ * 
+ *   - In v1, bytes of invalid UTF-8 within a string are silently replaced with
+ *     the Unicode replacement character. In contrast, in v2 the presence of
+ *     invalid UTF-8 results in an error. The [jsontext.AllowInvalidUTF8] option
+ *     controls this behavior difference.
+ * 
+ *   - In v1, a JSON object with duplicate names is permitted.
+ *     In contrast, in v2 a JSON object with duplicate names results in an error.
+ *     The [jsontext.AllowDuplicateNames] option controls this behavior difference.
+ * 
+ *   - In v1, when unmarshaling a JSON null into a non-empty Go value it will
+ *     inconsistently either zero out the value or do nothing.
+ *     In contrast, in v2 unmarshaling a JSON null will consistently and always
+ *     zero out the underlying Go value. The [MergeWithLegacySemantics] option
+ *     controls this behavior difference.
+ * 
+ *   - In v1, when unmarshaling a JSON value into a non-zero Go value,
+ *     it merges into the original Go value for array elements, slice elements,
+ *     struct fields (but not map values),
+ *     pointer values, and interface values (only if a non-nil pointer).
+ *     In contrast, in v2 unmarshal merges into the Go value
+ *     for struct fields, map values, pointer values, and interface values.
+ *     In general, the v2 semantic merges when unmarshaling a JSON object,
+ *     otherwise it replaces the value. The [MergeWithLegacySemantics] option
+ *     controls this behavior difference.
+ * 
+ *   - In v1, a [time.Duration] is represented as a JSON number containing
+ *     the decimal number of nanoseconds. In contrast, in v2 a [time.Duration]
+ *     has no default representation and results in a runtime error.
+ *     The [FormatDurationAsNano] option controls this behavior difference.
+ * 
+ *   - In v1, errors are never reported at runtime for Go struct types
+ *     that have some form of structural error (e.g., a malformed tag option).
+ *     In contrast, v2 reports a runtime error for Go types that are invalid
+ *     as they relate to JSON serialization. For example, a Go struct
+ *     with only unexported fields cannot be serialized.
+ *     The [ReportErrorsWithLegacySemantics] option controls this behavior difference.
+ * ```
+ * 
+ * As mentioned, the entirety of v1 is implemented in terms of v2,
+ * where options are implicitly specified to opt into legacy behavior.
+ * For example, [Marshal] directly calls [jsonv2.Marshal] with [DefaultOptionsV1].
+ * Similarly, [Unmarshal] directly calls [jsonv2.Unmarshal] with [DefaultOptionsV1].
+ * The [DefaultOptionsV1] option represents the set of all options that specify
+ * default v1 behavior.
+ * 
+ * For many of the behavior differences, there are Go struct field options
+ * that the author of a Go type can specify to control the behavior such that
+ * the type is represented identically in JSON under either v1 or v2 semantics.
+ * 
+ * The availability of [DefaultOptionsV1] and [jsonv2.DefaultOptionsV2],
+ * where later options take precedence over former options allows for
+ * a gradual migration from v1 to v2. For example:
+ * 
+ * ```
+ *   - jsonv1.Marshal(v)
+ *     uses default v1 semantics.
+ * 
+ *   - jsonv2.Marshal(v, jsonv1.DefaultOptionsV1())
+ *     is semantically equivalent to jsonv1.Marshal
+ *     and thus uses default v1 semantics.
+ * 
+ *   - jsonv2.Marshal(v, jsonv1.DefaultOptionsV1(), jsontext.AllowDuplicateNames(false))
+ *     uses mostly v1 semantics, but opts into one particular v2-specific behavior.
+ * 
+ *   - jsonv2.Marshal(v, jsonv1.CallMethodsWithLegacySemantics(true))
+ *     uses mostly v2 semantics, but opts into one particular v1-specific behavior.
+ * 
+ *   - jsonv2.Marshal(v, ..., jsonv2.DefaultOptionsV2())
+ *     is semantically equivalent to jsonv2.Marshal since
+ *     jsonv2.DefaultOptionsV2 overrides any options specified earlier
+ *     and thus uses default v2 semantics.
+ * 
+ *   - jsonv2.Marshal(v)
+ *     uses default v2 semantics.
+ * ```
+ * 
+ * All new usages of "json" in Go should use the v2 package,
+ * but the v1 package will forever remain supported.
+ * 
+ * See the [encoding/json/v2 Migration Guide] for additional detail on migration approaches.
+ * 
+ * [encoding/json/v2 Migration Guide]: https://go.dev/doc/jsonv2-migration
+ */
+namespace json {
+ // @ts-ignore
+ import jsonv2 = json
+ /**
+  * RawMessage is a raw encoded JSON value.
+  * It implements [Marshaler] and [Unmarshaler] and can
+  * be used to delay JSON decoding or precompute a JSON encoding.
+  */
+ interface RawMessage extends jsontext.Value{}
+}
+
 /**
  * Package url parses URLs and implements query escaping.
  * 
@@ -24171,6 +25129,488 @@ namespace url {
    */
   encode(): string
  }
+}
+
+/**
+ * Package ed25519 implements the Ed25519 signature algorithm. See
+ * https://ed25519.cr.yp.to/.
+ * 
+ * These functions are also compatible with the “Ed25519” function defined in
+ * RFC 8032. However, unlike RFC 8032's formulation, this package's private key
+ * representation includes a public key suffix to make multiple signing
+ * operations with the same key more efficient. This package refers to the RFC
+ * 8032 private key as the “seed”.
+ * 
+ * Operations involving private keys are implemented using constant-time
+ * algorithms.
+ */
+namespace ed25519 {
+ // @ts-ignore
+ import cryptorand = rand
+ /**
+  * PublicKey is the type of Ed25519 public keys.
+  */
+ interface PublicKey extends Array<number>{}
+ interface PublicKey {
+  /**
+   * Equal reports whether pub and x have the same value.
+   */
+  equal(x: any): boolean
+ }
+ /**
+  * PrivateKey is the type of Ed25519 private keys. It implements [crypto.Signer].
+  */
+ interface PrivateKey extends Array<number>{}
+ interface PrivateKey {
+  /**
+   * Public returns the [PublicKey] corresponding to priv.
+   */
+  public(): any
+ }
+ interface PrivateKey {
+  /**
+   * Equal reports whether priv and x have the same value.
+   */
+  equal(x: any): boolean
+ }
+ interface PrivateKey {
+  /**
+   * Seed returns the private key seed corresponding to priv. It is provided for
+   * interoperability with RFC 8032. RFC 8032's private keys correspond to seeds
+   * in this package.
+   */
+  seed(): string|Array<number>
+ }
+ interface PrivateKey {
+  /**
+   * Sign signs the given message with priv. rand is ignored and can be nil.
+   * 
+   * If opts.HashFunc() is [crypto.SHA512], the pre-hashed variant Ed25519ph is used
+   * and message is expected to be a SHA-512 hash, otherwise opts.HashFunc() must
+   * be [crypto.Hash](0) and the message must not be hashed, as Ed25519 performs two
+   * passes over messages to be signed.
+   * 
+   * A value of type [Options] can be used as opts, or crypto.Hash(0) or
+   * crypto.SHA512 directly to select plain Ed25519 or Ed25519ph, respectively.
+   */
+  sign(rand: io.Reader, message: string|Array<number>, opts: any): string|Array<number>
+ }
+}
+
+/**
+ * Package context defines the Context type, which carries deadlines,
+ * cancellation signals, and other request-scoped values across API boundaries
+ * and between processes.
+ * 
+ * Incoming requests to a server should create a [Context], and outgoing
+ * calls to servers should accept a Context. The chain of function
+ * calls between them must propagate the Context, optionally replacing
+ * it with a derived Context created using [WithCancel], [WithDeadline],
+ * [WithTimeout], or [WithValue].
+ * 
+ * A Context may be canceled to indicate that work done on its behalf should stop.
+ * A Context with a deadline is canceled after the deadline passes.
+ * When a Context is canceled, all Contexts derived from it are also canceled.
+ * 
+ * The [WithCancel], [WithDeadline], and [WithTimeout] functions take a
+ * Context (the parent) and return a derived Context (the child) and a
+ * [CancelFunc]. Calling the CancelFunc directly cancels the child and its
+ * children, removes the parent's reference to the child, and stops
+ * any associated timers. Failing to call the CancelFunc leaks the
+ * child and its children until the parent is canceled. The go vet tool
+ * checks that CancelFuncs are used on all control-flow paths.
+ * 
+ * The [WithCancelCause] function returns a [CancelCauseFunc], which takes
+ * an error and records it as the cancellation cause. [WithDeadlineCause]
+ * and [WithTimeoutCause] take a cause to use when the deadline expires.
+ * Calling [Cause] on the canceled context or any of its children retrieves
+ * the cause. If no cause is specified, Cause(ctx) returns the same value
+ * as ctx.Err().
+ * 
+ * Programs that use Contexts should follow these rules to keep interfaces
+ * consistent across packages and enable static analysis tools to check context
+ * propagation:
+ * 
+ * Do not store Contexts inside a struct type; instead, pass a Context
+ * explicitly to each function that needs it. This is discussed further in
+ * https://go.dev/blog/context-and-structs. The Context should be the first
+ * parameter, typically named ctx:
+ * 
+ * ```
+ * 	func DoSomething(ctx context.Context, arg Arg) error {
+ * 		// ... use ctx ...
+ * 	}
+ * ```
+ * 
+ * Do not pass a nil [Context], even if a function permits it. Pass [context.TODO]
+ * if you are unsure about which Context to use.
+ * 
+ * Use context Values only for request-scoped data that transits processes and
+ * APIs, not for passing optional parameters to functions.
+ * 
+ * The same Context may be passed to functions running in different goroutines;
+ * Contexts are safe for simultaneous use by multiple goroutines.
+ * 
+ * See https://go.dev/blog/context for example code for a server that uses
+ * Contexts.
+ */
+namespace context {
+ /**
+  * A Context carries a deadline, a cancellation signal, and other values across
+  * API boundaries.
+  * 
+  * Context's methods may be called by multiple goroutines simultaneously.
+  */
+ interface Context {
+  [key:string]: any;
+  /**
+   * Deadline returns the time when work done on behalf of this context
+   * should be canceled. Deadline returns ok==false when no deadline is
+   * set. Successive calls to Deadline return the same results.
+   */
+  deadline(): [time.Time, boolean]
+  /**
+   * Done returns a channel that's closed when work done on behalf of this
+   * context should be canceled. Done may return nil if this context can
+   * never be canceled. Successive calls to Done return the same value.
+   * The close of the Done channel may happen asynchronously,
+   * after the cancel function returns.
+   * 
+   * WithCancel arranges for Done to be closed when cancel is called;
+   * WithDeadline arranges for Done to be closed when the deadline
+   * expires; WithTimeout arranges for Done to be closed when the timeout
+   * elapses.
+   * 
+   * Done is provided for use in select statements:
+   * 
+   *  // Stream generates values with DoSomething and sends them to out
+   *  // until DoSomething returns an error or ctx.Done is closed.
+   *  func Stream(ctx context.Context, out chan<- Value) error {
+   *  	for {
+   *  		v, err := DoSomething(ctx)
+   *  		if err != nil {
+   *  			return err
+   *  		}
+   *  		select {
+   *  		case <-ctx.Done():
+   *  			return ctx.Err()
+   *  		case out <- v:
+   *  		}
+   *  	}
+   *  }
+   * 
+   * See https://go.dev/blog/pipelines for more examples of how to use
+   * a Done channel for cancellation.
+   */
+  done(): undefined
+  /**
+   * If Done is not yet closed, Err returns nil.
+   * If Done is closed, Err returns a non-nil error explaining why:
+   * DeadlineExceeded if the context's deadline passed,
+   * or Canceled if the context was canceled for some other reason.
+   * After Err returns a non-nil error, successive calls to Err return the same error.
+   */
+  err(): void
+  /**
+   * Value returns the value associated with this context for key, or nil
+   * if no value is associated with key. Successive calls to Value with
+   * the same key returns the same result.
+   * 
+   * Use context values only for request-scoped data that transits
+   * processes and API boundaries, not for passing optional parameters to
+   * functions.
+   * 
+   * A key identifies a specific value in a Context. Functions that wish
+   * to store values in Context typically allocate a key in a global
+   * variable then use that key as the argument to context.WithValue and
+   * Context.Value. A key can be any type that supports equality;
+   * packages should define keys as an unexported type to avoid
+   * collisions.
+   * 
+   * Packages that define a Context key should provide type-safe accessors
+   * for the values stored using that key:
+   * 
+   * ```
+   * 	// Package user defines a User type that's stored in Contexts.
+   * 	package user
+   * 
+   * 	import "context"
+   * 
+   * 	// User is the type of value stored in the Contexts.
+   * 	type User struct {...}
+   * 
+   * 	// key is an unexported type for keys defined in this package.
+   * 	// This prevents collisions with keys defined in other packages.
+   * 	type key int
+   * 
+   * 	// userKey is the key for user.User values in Contexts. It is
+   * 	// unexported; clients use user.NewContext and user.FromContext
+   * 	// instead of using this key directly.
+   * 	var userKey key
+   * 
+   * 	// NewContext returns a new Context that carries value u.
+   * 	func NewContext(ctx context.Context, u *User) context.Context {
+   * 		return context.WithValue(ctx, userKey, u)
+   * 	}
+   * 
+   * 	// FromContext returns the User value stored in ctx, if any.
+   * 	func FromContext(ctx context.Context) (*User, bool) {
+   * 		u, ok := ctx.Value(userKey).(*User)
+   * 		return u, ok
+   * 	}
+   * ```
+   */
+  value(key: any): any
+ }
+}
+
+/**
+ * Package net provides a portable interface for network I/O, including
+ * TCP/IP, UDP, domain name resolution, and Unix domain sockets.
+ * 
+ * Although the package provides access to low-level networking
+ * primitives, most clients will need only the basic interface provided
+ * by the [Dial], [Listen], and Accept functions and the associated
+ * [Conn] and [Listener] interfaces. The crypto/tls package uses
+ * the same interfaces and similar Dial and Listen functions.
+ * 
+ * The Dial function connects to a server:
+ * 
+ * ```
+ * 	conn, err := net.Dial("tcp", "golang.org:80")
+ * 	if err != nil {
+ * 		// handle error
+ * 	}
+ * 	fmt.Fprintf(conn, "GET / HTTP/1.0\r\n\r\n")
+ * 	status, err := bufio.NewReader(conn).ReadString('\n')
+ * 	// ...
+ * ```
+ * 
+ * The Listen function creates servers:
+ * 
+ * ```
+ * 	ln, err := net.Listen("tcp", ":8080")
+ * 	if err != nil {
+ * 		// handle error
+ * 	}
+ * 	for {
+ * 		conn, err := ln.Accept()
+ * 		if err != nil {
+ * 			// handle error
+ * 		}
+ * 		go handleConnection(conn)
+ * 	}
+ * ```
+ * 
+ * # Name Resolution
+ * 
+ * The method for resolving domain names, whether indirectly with functions like Dial
+ * or directly with functions like [LookupHost] and [LookupAddr], varies by operating system.
+ * 
+ * On Unix systems, the resolver has two options for resolving names.
+ * It can use a pure Go resolver that sends DNS requests directly to the servers
+ * listed in /etc/resolv.conf, or it can use a cgo-based resolver that calls C
+ * library routines such as getaddrinfo and getnameinfo.
+ * 
+ * On Unix the pure Go resolver is preferred over the cgo resolver, because a blocked DNS
+ * request consumes only a goroutine, while a blocked C call consumes an operating system thread.
+ * When cgo is available, the cgo-based resolver is used instead under a variety of
+ * conditions: on systems that do not let programs make direct DNS requests (OS X),
+ * when the LOCALDOMAIN environment variable is present (even if empty),
+ * when the RES_OPTIONS or HOSTALIASES environment variable is non-empty,
+ * when the ASR_CONFIG environment variable is non-empty (OpenBSD only),
+ * when /etc/resolv.conf or /etc/nsswitch.conf specify the use of features that the
+ * Go resolver does not implement.
+ * 
+ * On all systems (except Plan 9), when the cgo resolver is being used
+ * this package applies a concurrent cgo lookup limit to prevent the system
+ * from running out of system threads. Currently, it is limited to 500 concurrent lookups.
+ * 
+ * The resolver decision can be overridden by setting the netdns value of the
+ * GODEBUG environment variable (see package runtime) to go or cgo, as in:
+ * 
+ * ```
+ * 	export GODEBUG=netdns=go    # force pure Go resolver
+ * 	export GODEBUG=netdns=cgo   # force native resolver (cgo, win32)
+ * ```
+ * 
+ * The decision can also be forced while building the Go source tree
+ * by setting the netgo or netcgo build tag.
+ * The netgo build tag disables entirely the use of the native (CGO) resolver,
+ * meaning the Go resolver is the only one that can be used.
+ * With the netcgo build tag the native and the pure Go resolver are compiled into the binary,
+ * but the native (CGO) resolver is preferred over the Go resolver.
+ * With netcgo, the Go resolver can still be forced at runtime with GODEBUG=netdns=go.
+ * 
+ * A numeric netdns setting, as in GODEBUG=netdns=1, causes the resolver
+ * to print debugging information about its decisions.
+ * To force a particular resolver while also printing debugging information,
+ * join the two settings by a plus sign, as in GODEBUG=netdns=go+1.
+ * 
+ * The Go resolver will send an EDNS0 additional header with a DNS request,
+ * to signal a willingness to accept a larger DNS packet size.
+ * This can reportedly cause sporadic failures with the DNS server run
+ * by some modems and routers. Setting GODEBUG=netedns0=0 will disable
+ * sending the additional header.
+ * 
+ * On macOS, if Go code that uses the net package is built with
+ * -buildmode=c-archive, linking the resulting archive into a C program
+ * requires passing -lresolv when linking the C code.
+ * 
+ * On Plan 9, the resolver always accesses /net/cs and /net/dns.
+ * 
+ * On Windows, in Go 1.18.x and earlier, the resolver always used C
+ * library functions, such as GetAddrInfo and DnsQuery.
+ */
+namespace net {
+ /**
+  * Conn is a generic stream-oriented network connection.
+  * 
+  * Multiple goroutines may invoke methods on a Conn simultaneously.
+  */
+ interface Conn {
+  [key:string]: any;
+  /**
+   * Read reads data from the connection.
+   * Read can be made to time out and return an error after a fixed
+   * time limit; see SetDeadline and SetReadDeadline.
+   */
+  read(b: string|Array<number>): number
+  /**
+   * Write writes data to the connection.
+   * Write can be made to time out and return an error after a fixed
+   * time limit; see SetDeadline and SetWriteDeadline.
+   */
+  write(b: string|Array<number>): number
+  /**
+   * Close closes the connection.
+   * Any blocked Read or Write operations will be unblocked and return errors.
+   * Close may or may not block until any buffered data is sent;
+   * for TCP connections see [*TCPConn.SetLinger].
+   */
+  close(): void
+  /**
+   * LocalAddr returns the local network address, if known.
+   */
+  localAddr(): Addr
+  /**
+   * RemoteAddr returns the remote network address, if known.
+   */
+  remoteAddr(): Addr
+  /**
+   * SetDeadline sets the read and write deadlines associated
+   * with the connection. It is equivalent to calling both
+   * SetReadDeadline and SetWriteDeadline.
+   * 
+   * A deadline is an absolute time after which I/O operations
+   * fail instead of blocking. The deadline applies to all future
+   * and pending I/O, not just the immediately following call to
+   * Read or Write. After a deadline has been exceeded, the
+   * connection can be refreshed by setting a deadline in the future.
+   * 
+   * If the deadline is exceeded a call to Read or Write or to other
+   * I/O methods will return an error that wraps os.ErrDeadlineExceeded.
+   * This can be tested using errors.Is(err, os.ErrDeadlineExceeded).
+   * The error's Timeout method will return true, but note that there
+   * are other possible errors for which the Timeout method will
+   * return true even if the deadline has not been exceeded.
+   * 
+   * An idle timeout can be implemented by repeatedly extending
+   * the deadline after successful Read or Write calls.
+   * 
+   * A zero value for t means I/O operations will not time out.
+   */
+  setDeadline(t: time.Time): void
+  /**
+   * SetReadDeadline sets the deadline for future Read calls
+   * and any currently-blocked Read call.
+   * A zero value for t means Read will not time out.
+   */
+  setReadDeadline(t: time.Time): void
+  /**
+   * SetWriteDeadline sets the deadline for future Write calls
+   * and any currently-blocked Write call.
+   * Even if write times out, it may return n > 0, indicating that
+   * some of the data was successfully written.
+   * A zero value for t means Write will not time out.
+   */
+  setWriteDeadline(t: time.Time): void
+ }
+ /**
+  * A Listener is a generic network listener for stream-oriented protocols.
+  * 
+  * Multiple goroutines may invoke methods on a Listener simultaneously.
+  */
+ interface Listener {
+  [key:string]: any;
+  /**
+   * Accept waits for and returns the next connection to the listener.
+   */
+  accept(): Conn
+  /**
+   * Close closes the listener.
+   * Any blocked Accept operations will be unblocked and return errors.
+   */
+  close(): void
+  /**
+   * Addr returns the listener's network address.
+   */
+  addr(): Addr
+ }
+}
+
+/**
+ * Package jwt is a Go implementation of JSON Web Tokens: http://self-issued.info/docs/draft-jones-json-web-token.html
+ * 
+ * See README.md for more info.
+ */
+namespace jwt {
+ /**
+  * MapClaims is a claims type that uses the map[string]any for JSON
+  * decoding. This is the default claims type if you don't supply one
+  */
+ interface MapClaims extends _TygojaDict{}
+ interface MapClaims {
+  /**
+   * GetExpirationTime implements the Claims interface.
+   */
+  getExpirationTime(): (NumericDate)
+ }
+ interface MapClaims {
+  /**
+   * GetNotBefore implements the Claims interface.
+   */
+  getNotBefore(): (NumericDate)
+ }
+ interface MapClaims {
+  /**
+   * GetIssuedAt implements the Claims interface.
+   */
+  getIssuedAt(): (NumericDate)
+ }
+ interface MapClaims {
+  /**
+   * GetAudience implements the Claims interface.
+   */
+  getAudience(): ClaimStrings
+ }
+ interface MapClaims {
+  /**
+   * GetIssuer implements the Claims interface.
+   */
+  getIssuer(): string
+ }
+ interface MapClaims {
+  /**
+   * GetSubject implements the Claims interface.
+   */
+  getSubject(): string
+ }
+ /**
+  * ParserOption is used to implement functional-style options that modify the
+  * behavior of the parser.
+  */
+ interface ParserOption {(_arg0: Parser): void }
 }
 
 /**
@@ -24440,467 +25880,6 @@ namespace types {
    */
   scan(value: any): void
  }
-}
-
-/**
- * Package bufio implements buffered I/O. It wraps an io.Reader or io.Writer
- * object, creating another object (Reader or Writer) that also implements
- * the interface but provides buffering and some help for textual I/O.
- */
-namespace bufio {
- /**
-  * ReadWriter stores pointers to a [Reader] and a [Writer].
-  * It implements [io.ReadWriter].
-  */
- type _sHSEnJi = Reader&Writer
- interface ReadWriter extends _sHSEnJi {
- }
-}
-
-/**
- * Package ed25519 implements the Ed25519 signature algorithm. See
- * https://ed25519.cr.yp.to/.
- * 
- * These functions are also compatible with the “Ed25519” function defined in
- * RFC 8032. However, unlike RFC 8032's formulation, this package's private key
- * representation includes a public key suffix to make multiple signing
- * operations with the same key more efficient. This package refers to the RFC
- * 8032 private key as the “seed”.
- * 
- * Operations involving private keys are implemented using constant-time
- * algorithms.
- */
-namespace ed25519 {
- // @ts-ignore
- import cryptorand = rand
- /**
-  * PublicKey is the type of Ed25519 public keys.
-  */
- interface PublicKey extends Array<number>{}
- interface PublicKey {
-  /**
-   * Equal reports whether pub and x have the same value.
-   */
-  equal(x: any): boolean
- }
- /**
-  * PrivateKey is the type of Ed25519 private keys. It implements [crypto.Signer].
-  */
- interface PrivateKey extends Array<number>{}
- interface PrivateKey {
-  /**
-   * Public returns the [PublicKey] corresponding to priv.
-   */
-  public(): any
- }
- interface PrivateKey {
-  /**
-   * Equal reports whether priv and x have the same value.
-   */
-  equal(x: any): boolean
- }
- interface PrivateKey {
-  /**
-   * Seed returns the private key seed corresponding to priv. It is provided for
-   * interoperability with RFC 8032. RFC 8032's private keys correspond to seeds
-   * in this package.
-   */
-  seed(): string|Array<number>
- }
- interface PrivateKey {
-  /**
-   * Sign signs the given message with priv. rand is ignored and can be nil.
-   * 
-   * If opts.HashFunc() is [crypto.SHA512], the pre-hashed variant Ed25519ph is used
-   * and message is expected to be a SHA-512 hash, otherwise opts.HashFunc() must
-   * be [crypto.Hash](0) and the message must not be hashed, as Ed25519 performs two
-   * passes over messages to be signed.
-   * 
-   * A value of type [Options] can be used as opts, or crypto.Hash(0) or
-   * crypto.SHA512 directly to select plain Ed25519 or Ed25519ph, respectively.
-   */
-  sign(rand: io.Reader, message: string|Array<number>, opts: any): string|Array<number>
- }
-}
-
-/**
- * Package net provides a portable interface for network I/O, including
- * TCP/IP, UDP, domain name resolution, and Unix domain sockets.
- * 
- * Although the package provides access to low-level networking
- * primitives, most clients will need only the basic interface provided
- * by the [Dial], [Listen], and Accept functions and the associated
- * [Conn] and [Listener] interfaces. The crypto/tls package uses
- * the same interfaces and similar Dial and Listen functions.
- * 
- * The Dial function connects to a server:
- * 
- * ```
- * 	conn, err := net.Dial("tcp", "golang.org:80")
- * 	if err != nil {
- * 		// handle error
- * 	}
- * 	fmt.Fprintf(conn, "GET / HTTP/1.0\r\n\r\n")
- * 	status, err := bufio.NewReader(conn).ReadString('\n')
- * 	// ...
- * ```
- * 
- * The Listen function creates servers:
- * 
- * ```
- * 	ln, err := net.Listen("tcp", ":8080")
- * 	if err != nil {
- * 		// handle error
- * 	}
- * 	for {
- * 		conn, err := ln.Accept()
- * 		if err != nil {
- * 			// handle error
- * 		}
- * 		go handleConnection(conn)
- * 	}
- * ```
- * 
- * # Name Resolution
- * 
- * The method for resolving domain names, whether indirectly with functions like Dial
- * or directly with functions like [LookupHost] and [LookupAddr], varies by operating system.
- * 
- * On Unix systems, the resolver has two options for resolving names.
- * It can use a pure Go resolver that sends DNS requests directly to the servers
- * listed in /etc/resolv.conf, or it can use a cgo-based resolver that calls C
- * library routines such as getaddrinfo and getnameinfo.
- * 
- * On Unix the pure Go resolver is preferred over the cgo resolver, because a blocked DNS
- * request consumes only a goroutine, while a blocked C call consumes an operating system thread.
- * When cgo is available, the cgo-based resolver is used instead under a variety of
- * conditions: on systems that do not let programs make direct DNS requests (OS X),
- * when the LOCALDOMAIN environment variable is present (even if empty),
- * when the RES_OPTIONS or HOSTALIASES environment variable is non-empty,
- * when the ASR_CONFIG environment variable is non-empty (OpenBSD only),
- * when /etc/resolv.conf or /etc/nsswitch.conf specify the use of features that the
- * Go resolver does not implement.
- * 
- * On all systems (except Plan 9), when the cgo resolver is being used
- * this package applies a concurrent cgo lookup limit to prevent the system
- * from running out of system threads. Currently, it is limited to 500 concurrent lookups.
- * 
- * The resolver decision can be overridden by setting the netdns value of the
- * GODEBUG environment variable (see package runtime) to go or cgo, as in:
- * 
- * ```
- * 	export GODEBUG=netdns=go    # force pure Go resolver
- * 	export GODEBUG=netdns=cgo   # force native resolver (cgo, win32)
- * ```
- * 
- * The decision can also be forced while building the Go source tree
- * by setting the netgo or netcgo build tag.
- * The netgo build tag disables entirely the use of the native (CGO) resolver,
- * meaning the Go resolver is the only one that can be used.
- * With the netcgo build tag the native and the pure Go resolver are compiled into the binary,
- * but the native (CGO) resolver is preferred over the Go resolver.
- * With netcgo, the Go resolver can still be forced at runtime with GODEBUG=netdns=go.
- * 
- * A numeric netdns setting, as in GODEBUG=netdns=1, causes the resolver
- * to print debugging information about its decisions.
- * To force a particular resolver while also printing debugging information,
- * join the two settings by a plus sign, as in GODEBUG=netdns=go+1.
- * 
- * The Go resolver will send an EDNS0 additional header with a DNS request,
- * to signal a willingness to accept a larger DNS packet size.
- * This can reportedly cause sporadic failures with the DNS server run
- * by some modems and routers. Setting GODEBUG=netedns0=0 will disable
- * sending the additional header.
- * 
- * On macOS, if Go code that uses the net package is built with
- * -buildmode=c-archive, linking the resulting archive into a C program
- * requires passing -lresolv when linking the C code.
- * 
- * On Plan 9, the resolver always accesses /net/cs and /net/dns.
- * 
- * On Windows, in Go 1.18.x and earlier, the resolver always used C
- * library functions, such as GetAddrInfo and DnsQuery.
- */
-namespace net {
- /**
-  * Conn is a generic stream-oriented network connection.
-  * 
-  * Multiple goroutines may invoke methods on a Conn simultaneously.
-  */
- interface Conn {
-  [key:string]: any;
-  /**
-   * Read reads data from the connection.
-   * Read can be made to time out and return an error after a fixed
-   * time limit; see SetDeadline and SetReadDeadline.
-   */
-  read(b: string|Array<number>): number
-  /**
-   * Write writes data to the connection.
-   * Write can be made to time out and return an error after a fixed
-   * time limit; see SetDeadline and SetWriteDeadline.
-   */
-  write(b: string|Array<number>): number
-  /**
-   * Close closes the connection.
-   * Any blocked Read or Write operations will be unblocked and return errors.
-   * Close may or may not block until any buffered data is sent;
-   * for TCP connections see [*TCPConn.SetLinger].
-   */
-  close(): void
-  /**
-   * LocalAddr returns the local network address, if known.
-   */
-  localAddr(): Addr
-  /**
-   * RemoteAddr returns the remote network address, if known.
-   */
-  remoteAddr(): Addr
-  /**
-   * SetDeadline sets the read and write deadlines associated
-   * with the connection. It is equivalent to calling both
-   * SetReadDeadline and SetWriteDeadline.
-   * 
-   * A deadline is an absolute time after which I/O operations
-   * fail instead of blocking. The deadline applies to all future
-   * and pending I/O, not just the immediately following call to
-   * Read or Write. After a deadline has been exceeded, the
-   * connection can be refreshed by setting a deadline in the future.
-   * 
-   * If the deadline is exceeded a call to Read or Write or to other
-   * I/O methods will return an error that wraps os.ErrDeadlineExceeded.
-   * This can be tested using errors.Is(err, os.ErrDeadlineExceeded).
-   * The error's Timeout method will return true, but note that there
-   * are other possible errors for which the Timeout method will
-   * return true even if the deadline has not been exceeded.
-   * 
-   * An idle timeout can be implemented by repeatedly extending
-   * the deadline after successful Read or Write calls.
-   * 
-   * A zero value for t means I/O operations will not time out.
-   */
-  setDeadline(t: time.Time): void
-  /**
-   * SetReadDeadline sets the deadline for future Read calls
-   * and any currently-blocked Read call.
-   * A zero value for t means Read will not time out.
-   */
-  setReadDeadline(t: time.Time): void
-  /**
-   * SetWriteDeadline sets the deadline for future Write calls
-   * and any currently-blocked Write call.
-   * Even if write times out, it may return n > 0, indicating that
-   * some of the data was successfully written.
-   * A zero value for t means Write will not time out.
-   */
-  setWriteDeadline(t: time.Time): void
- }
- /**
-  * A Listener is a generic network listener for stream-oriented protocols.
-  * 
-  * Multiple goroutines may invoke methods on a Listener simultaneously.
-  */
- interface Listener {
-  [key:string]: any;
-  /**
-   * Accept waits for and returns the next connection to the listener.
-   */
-  accept(): Conn
-  /**
-   * Close closes the listener.
-   * Any blocked Accept operations will be unblocked and return errors.
-   */
-  close(): void
-  /**
-   * Addr returns the listener's network address.
-   */
-  addr(): Addr
- }
-}
-
-namespace store {
- /**
-  * Store defines a concurrent safe in memory key-value data store.
-  */
- interface Store<K,T> {
- }
- interface Store<K, T> {
-  /**
-   * Reset clears the store and replaces the store data with a
-   * shallow copy of the provided newData.
-   */
-  reset(newData: _TygojaDict): void
- }
- interface Store<K, T> {
-  /**
-   * Length returns the current number of elements in the store.
-   */
-  length(): number
- }
- interface Store<K, T> {
-  /**
-   * RemoveAll removes all the existing store entries.
-   */
-  removeAll(): void
- }
- interface Store<K, T> {
-  /**
-   * Remove removes a single entry from the store.
-   * 
-   * Remove does nothing if key doesn't exist in the store.
-   */
-  remove(key: K): void
- }
- interface Store<K, T> {
-  /**
-   * Has checks if element with the specified key exist or not.
-   */
-  has(key: K): boolean
- }
- interface Store<K, T> {
-  /**
-   * Get returns a single element value from the store.
-   * 
-   * If key is not set, the zero T value is returned.
-   */
-  get(key: K): T
- }
- interface Store<K, T> {
-  /**
-   * GetOk is similar to Get but returns also a boolean indicating whether the key exists or not.
-   */
-  getOk(key: K): [T, boolean]
- }
- interface Store<K, T> {
-  /**
-   * GetAll returns a shallow copy of the current store data.
-   */
-  getAll(): _TygojaDict
- }
- interface Store<K, T> {
-  /**
-   * Keys returns a slice with all of the store keys.
-   */
-  keys(): Array<K>
- }
- interface Store<K, T> {
-  /**
-   * Values returns a slice with all of the store values.
-   */
-  values(): Array<T>
- }
- interface Store<K, T> {
-  /**
-   * Set sets (or overwrite if already exists) a new value for key.
-   */
-  set(key: K, value: T): void
- }
- interface Store<K, T> {
-  /**
-   * SetFunc sets (or overwrite if already exists) a new value resolved
-   * from the function callback for the provided key.
-   * 
-   * The function callback receives as argument the old store element value (if exists).
-   * If there is no old store element, the argument will be the T zero value.
-   * 
-   * Example:
-   * 
-   * ```
-   * 	s := store.New[string, int](nil)
-   * 	s.SetFunc("count", func(old int) int {
-   * 	    return old + 1
-   * 	})
-   * ```
-   */
-  setFunc(key: K, fn: (old: T) => T): void
- }
- interface Store<K, T> {
-  /**
-   * GetOrSet retrieves a single existing value for the provided key
-   * or stores a new one if it doesn't exist.
-   */
-  getOrSet(key: K, setFunc: () => T): T
- }
- interface Store<K, T> {
-  /**
-   * SetIfLessThanLimit sets (or overwrite if already exist) a new value for key.
-   * 
-   * This method is similar to Set() but **it will skip adding new elements**
-   * to the store if the store length has reached the specified limit.
-   * false is returned if maxAllowedElements limit is reached.
-   */
-  setIfLessThanLimit(key: K, value: T, maxAllowedElements: number): boolean
- }
- interface Store<K, T> {
-  /**
-   * UnmarshalJSON implements [json.Unmarshaler] and imports the
-   * provided JSON data into the store.
-   * 
-   * The store entries that match with the ones from the data will be overwritten with the new value.
-   */
-  unmarshalJSON(data: string|Array<number>): void
- }
- interface Store<K, T> {
-  /**
-   * MarshalJSON implements [json.Marshaler] and export the current
-   * store data into valid JSON.
-   */
-  marshalJSON(): string|Array<number>
- }
-}
-
-/**
- * Package jwt is a Go implementation of JSON Web Tokens: http://self-issued.info/docs/draft-jones-json-web-token.html
- * 
- * See README.md for more info.
- */
-namespace jwt {
- /**
-  * MapClaims is a claims type that uses the map[string]any for JSON
-  * decoding. This is the default claims type if you don't supply one
-  */
- interface MapClaims extends _TygojaDict{}
- interface MapClaims {
-  /**
-   * GetExpirationTime implements the Claims interface.
-   */
-  getExpirationTime(): (NumericDate)
- }
- interface MapClaims {
-  /**
-   * GetNotBefore implements the Claims interface.
-   */
-  getNotBefore(): (NumericDate)
- }
- interface MapClaims {
-  /**
-   * GetIssuedAt implements the Claims interface.
-   */
-  getIssuedAt(): (NumericDate)
- }
- interface MapClaims {
-  /**
-   * GetAudience implements the Claims interface.
-   */
-  getAudience(): ClaimStrings
- }
- interface MapClaims {
-  /**
-   * GetIssuer implements the Claims interface.
-   */
-  getIssuer(): string
- }
- interface MapClaims {
-  /**
-   * GetSubject implements the Claims interface.
-   */
-  getSubject(): string
- }
- /**
-  * ParserOption is used to implement functional-style options that modify the
-  * behavior of the parser.
-  */
- interface ParserOption {(_arg0: Parser): void }
 }
 
 /**
@@ -26782,907 +27761,6 @@ namespace http {
 }
 
 /**
- * Package safehttp implements a SSRF protected HTTP client for requests
- * to user configured urls (webhooks, applications catalogs, avatars, etc.).
- * 
- * The connections to private, loopback, link-local and otherwise reserved
- * IP addresses are rejected after the DNS resolution (aka. also on DNS rebinding)
- * unless [Options.AllowPrivateTargets] is set.
- */
-namespace safehttp {
- /**
-  * Response defines a [Client.Send] response.
-  */
- interface Response {
-  statusCode: number
-  header: http.Header
-  /**
-   * Body is the response body limited to [Options.MaxResponseBodySize] bytes.
-   */
-  body: string|Array<number>
- }
-}
-
-namespace hook {
- /**
-  * Event implements [Resolver] and it is intended to be used as a base
-  * Hook event that you can embed in your custom typed event structs.
-  * 
-  * Example:
-  * 
-  * ```
-  * 	type CustomEvent struct {
-  * 		hook.Event
-  * 
-  * 		SomeField int
-  * 	}
-  * ```
-  */
- interface Event {
- }
- interface Event {
-  /**
-   * Next calls the next hook handler.
-   */
-  next(): void
- }
- /**
-  * Handler defines a single Hook handler.
-  * Multiple handlers can share the same id.
-  * If Id is not explicitly set it will be autogenerated by Hook.Add and Hook.AddHandler.
-  */
- interface Handler<T> {
-  /**
-   * Func defines the handler function to execute.
-   * 
-   * Note that users need to call e.Next() in order to proceed with
-   * the execution of the hook chain.
-   */
-  func: (_arg0: T) => void
-  /**
-   * Id is the unique identifier of the handler.
-   * 
-   * It could be used later to remove the handler from a hook via [Hook.Remove].
-   * 
-   * If missing, an autogenerated value will be assigned when adding
-   * the handler to a hook.
-   */
-  id: string
-  /**
-   * Priority allows changing the default exec priority of the handler within a hook.
-   * 
-   * If 0, the handler will be executed in the same order it was registered.
-   */
-  priority: number
- }
- /**
-  * Hook defines a generic concurrent safe structure for managing event hooks.
-  * 
-  * When using custom event it must embed the base [hook.Event].
-  * 
-  * Example:
-  * 
-  * ```
-  * 	type CustomEvent struct {
-  * 		hook.Event
-  * 		SomeField int
-  * 	}
-  * 
-  * 	h := Hook[*CustomEvent]{}
-  * 
-  * 	h.BindFunc(func(e *CustomEvent) error {
-  * 		println(e.SomeField)
-  * 
-  * 		return e.Next()
-  * 	})
-  * 
-  * 	h.Trigger(&CustomEvent{ SomeField: 123 })
-  * ```
-  */
- interface Hook<T> {
- }
- interface Hook<T> {
-  /**
-   * Bind registers the provided handler to the current hooks queue.
-   * 
-   * If handler.Id is empty it is updated with autogenerated value.
-   * 
-   * If a handler from the current hook list has Id matching handler.Id
-   * then the old handler is replaced with the new one.
-   */
-  bind(handler: Handler<T>): string
- }
- interface Hook<T> {
-  /**
-   * BindFunc is similar to Bind but registers a new handler from just the provided function.
-   * 
-   * The registered handler is added with a default 0 priority and the id will be autogenerated.
-   * 
-   * If you want to register a handler with custom priority or id use the [Hook.Bind] method.
-   */
-  bindFunc(fn: (e: T) => void): string
- }
- interface Hook<T> {
-  /**
-   * Unbind removes one or many hook handler by their id.
-   */
-  unbind(...idsToRemove: string[]): void
- }
- interface Hook<T> {
-  /**
-   * UnbindAll removes all registered handlers.
-   */
-  unbindAll(): void
- }
- interface Hook<T> {
-  /**
-   * Length returns to total number of registered hook handlers.
-   */
-  length(): number
- }
- interface Hook<T> {
-  /**
-   * Trigger executes all registered hook handlers one by one
-   * with the specified event as an argument.
-   * 
-   * Optionally, this method allows also to register additional one off
-   * handler funcs that will be temporary appended to the handlers queue.
-   * 
-   * NB! Each hook handler must call event.Next() in order the hook chain to proceed.
-   */
-  trigger(event: T, ...oneOffHandlerFuncs: ((_arg0: T) => void)[]): void
- }
- /**
-  * TaggedHook defines a proxy hook which register handlers that are triggered only
-  * if the TaggedHook.tags are empty or includes at least one of the event data tag(s).
-  */
- type _sTGpdYj<T> = mainHook<T>
- interface TaggedHook<T> extends _sTGpdYj<T> {
- }
- interface TaggedHook<T> {
-  /**
-   * CanTriggerOn checks if the current TaggedHook can be triggered with
-   * the provided event data tags.
-   * 
-   * It returns always true if the hook doesn't have any tags.
-   */
-  canTriggerOn(tagsToCheck: Array<string>): boolean
- }
- interface TaggedHook<T> {
-  /**
-   * Bind registers the provided handler to the current hooks queue.
-   * 
-   * It is similar to [Hook.Bind] with the difference that the handler
-   * function is invoked only if the event data tags satisfy h.CanTriggerOn.
-   */
-  bind(handler: Handler<T>): string
- }
- interface TaggedHook<T> {
-  /**
-   * BindFunc registers a new handler with the specified function.
-   * 
-   * It is similar to [Hook.Bind] with the difference that the handler
-   * function is invoked only if the event data tags satisfy h.CanTriggerOn.
-   */
-  bindFunc(fn: (e: T) => void): string
- }
-}
-
-namespace exec {
- /**
-  * Cmd represents an external command being prepared or run.
-  * 
-  * A Cmd cannot be reused after calling its [Cmd.Start], [Cmd.Run],
-  * [Cmd.Output], or [Cmd.CombinedOutput] methods.
-  */
- interface Cmd {
-  /**
-   * Path is the path of the command to run.
-   * 
-   * This is the only field that must be set to a non-zero
-   * value. If Path is relative, it is evaluated relative
-   * to Dir.
-   */
-  path: string
-  /**
-   * Args holds command line arguments, including the command as Args[0].
-   * If the Args field is empty or nil, Run uses {Path}.
-   * 
-   * In typical use, both Path and Args are set by calling Command.
-   */
-  args: Array<string>
-  /**
-   * Env specifies the environment of the process.
-   * Each entry is of the form "key=value".
-   * If Env is nil, the new process uses the current process's
-   * environment.
-   * If Env contains duplicate environment keys, only the last
-   * value in the slice for each duplicate key is used.
-   * As a special case on Windows, SYSTEMROOT is always added if
-   * missing and not explicitly set to the empty string.
-   * 
-   * See also the Dir field, which may set PWD in the environment.
-   */
-  env: Array<string>
-  /**
-   * Dir specifies the working directory of the command.
-   * If Dir is the empty string, Run runs the command in the
-   * calling process's current directory.
-   * 
-   * On Unix systems, the value of Dir also determines the
-   * child process's PWD environment variable if not otherwise
-   * specified. A Unix process represents its working directory
-   * not by name but as an implicit reference to a node in the
-   * file tree. So, if the child process obtains its working
-   * directory by calling a function such as C's getcwd, which
-   * computes the canonical name by walking up the file tree, it
-   * will not recover the original value of Dir if that value
-   * was an alias involving symbolic links. However, if the
-   * child process calls Go's [os.Getwd] or GNU C's
-   * get_current_dir_name, and the value of PWD is an alias for
-   * the current directory, those functions will return the
-   * value of PWD, which matches the value of Dir.
-   */
-  dir: string
-  /**
-   * Stdin specifies the process's standard input.
-   * 
-   * If Stdin is nil, the process reads from the null device (os.DevNull).
-   * 
-   * If Stdin is an *os.File, the process's standard input is connected
-   * directly to that file.
-   * 
-   * Otherwise, during the execution of the command a separate
-   * goroutine reads from Stdin and delivers that data to the command
-   * over a pipe. In this case, Wait does not complete until the goroutine
-   * stops copying, either because it has reached the end of Stdin
-   * (EOF or a read error), or because writing to the pipe returned an error,
-   * or because a nonzero WaitDelay was set and expired.
-   * 
-   * Regardless of WaitDelay, Wait can block until a Read from
-   * Stdin completes. If you need to use a blocking io.Reader,
-   * use the StdinPipe method to get a pipe, copy from the Reader
-   * to the pipe, and arrange to close the Reader after Wait returns.
-   */
-  stdin: io.Reader
-  /**
-   * Stdout and Stderr specify the process's standard output and error.
-   * 
-   * If either is nil, Run connects the corresponding file descriptor
-   * to the null device (os.DevNull).
-   * 
-   * If either is an *os.File, the corresponding output from the process
-   * is connected directly to that file.
-   * 
-   * Otherwise, during the execution of the command a separate goroutine
-   * reads from the process over a pipe and delivers that data to the
-   * corresponding Writer. In this case, Wait does not complete until the
-   * goroutine reaches EOF or encounters an error or a nonzero WaitDelay
-   * expires.
-   * 
-   * Regardless of WaitDelay, Wait can block until a Write to
-   * Stdout or Stderr completes. If you need to use a blocking io.Writer,
-   * use the StdoutPipe or StderrPipe method to get a pipe,
-   * copy from the pipe to the Writer, and arrange to close the
-   * Writer after Wait returns.
-   * 
-   * If Stdout and Stderr are the same writer, and have a type that can
-   * be compared with ==, at most one goroutine at a time will call Write.
-   */
-  stdout: io.Writer
-  stderr: io.Writer
-  /**
-   * ExtraFiles specifies additional open files to be inherited by the
-   * new process. It does not include standard input, standard output, or
-   * standard error. If non-nil, entry i becomes file descriptor 3+i.
-   * 
-   * ExtraFiles is not supported on Windows.
-   */
-  extraFiles: Array<(os.File | undefined)>
-  /**
-   * SysProcAttr holds optional, operating system-specific attributes.
-   * Run passes it to os.StartProcess as the os.ProcAttr's Sys field.
-   */
-  sysProcAttr?: syscall.SysProcAttr
-  /**
-   * Process is the underlying process, once started.
-   */
-  process?: os.Process
-  /**
-   * ProcessState contains information about an exited process.
-   * If the process was started successfully, Wait or Run will
-   * populate its ProcessState when the command completes.
-   */
-  processState?: os.ProcessState
-  err: Error // LookPath error, if any.
-  /**
-   * If Cancel is non-nil, the command must have been created with
-   * CommandContext and Cancel will be called when the command's
-   * Context is done. By default, CommandContext sets Cancel to
-   * call the Kill method on the command's Process.
-   * 
-   * Typically a custom Cancel will send a signal to the command's
-   * Process, but it may instead take other actions to initiate cancellation,
-   * such as closing a stdin or stdout pipe or sending a shutdown request on a
-   * network socket.
-   * 
-   * If the command exits with a success status after Cancel is
-   * called, and Cancel does not return an error equivalent to
-   * os.ErrProcessDone, then Wait and similar methods will return a non-nil
-   * error: either an error wrapping the one returned by Cancel,
-   * or the error from the Context.
-   * (If the command exits with a non-success status, or Cancel
-   * returns an error that wraps os.ErrProcessDone, Wait and similar methods
-   * continue to return the command's usual exit status.)
-   * 
-   * If Cancel is set to nil, nothing will happen immediately when the command's
-   * Context is done, but a nonzero WaitDelay will still take effect. That may
-   * be useful, for example, to work around deadlocks in commands that do not
-   * support shutdown signals but are expected to always finish quickly.
-   * 
-   * Cancel will not be called if Start returns a non-nil error.
-   */
-  cancel: () => void
-  /**
-   * If WaitDelay is non-zero, it bounds the time spent waiting on two sources
-   * of unexpected delay in Wait: a child process that fails to exit after the
-   * associated Context is canceled, and a child process that exits but leaves
-   * its I/O pipes unclosed.
-   * 
-   * The WaitDelay timer starts when either the associated Context is done or a
-   * call to Wait observes that the child process has exited, whichever occurs
-   * first. When the delay has elapsed, the command shuts down the child process
-   * and/or its I/O pipes.
-   * 
-   * If the child process has failed to exit — perhaps because it ignored or
-   * failed to receive a shutdown signal from a Cancel function, or because no
-   * Cancel function was set — then it will be terminated using os.Process.Kill.
-   * 
-   * Then, if the I/O pipes communicating with the child process are still open,
-   * those pipes are closed in order to unblock any goroutines currently blocked
-   * on Read or Write calls.
-   * 
-   * If pipes are closed due to WaitDelay, no Cancel call has occurred,
-   * and the command has otherwise exited with a successful status, Wait and
-   * similar methods will return ErrWaitDelay instead of nil.
-   * 
-   * If WaitDelay is zero (the default), I/O pipes will be read until EOF,
-   * which might not occur until orphaned subprocesses of the command have
-   * also closed their descriptors for the pipes.
-   */
-  waitDelay: time.Duration
- }
- interface Cmd {
-  /**
-   * String returns a human-readable description of c.
-   * It is intended only for debugging.
-   * In particular, it is not suitable for use as input to a shell.
-   * The output of String may vary across Go releases.
-   */
-  string(): string
- }
- interface Cmd {
-  /**
-   * Run starts the specified command and waits for it to complete.
-   * 
-   * The returned error is nil if the command runs, has no problems
-   * copying stdin, stdout, and stderr, and exits with a zero exit
-   * status.
-   * 
-   * If the command starts but does not complete successfully, the error is of
-   * type [*ExitError]. Other error types may be returned for other situations.
-   * 
-   * If the calling goroutine has locked the operating system thread
-   * with [runtime.LockOSThread] and modified any inheritable OS-level
-   * thread state (for example, Linux or Plan 9 name spaces), the new
-   * process will inherit the caller's thread state.
-   */
-  run(): void
- }
- interface Cmd {
-  /**
-   * Start starts the specified command but does not wait for it to complete.
-   * 
-   * If Start returns successfully, the c.Process field will be set.
-   * 
-   * After a successful call to Start the [Cmd.Wait] method must be called in
-   * order to release associated system resources.
-   */
-  start(): void
- }
- interface Cmd {
-  /**
-   * Wait waits for the command to exit and waits for any copying to
-   * stdin or copying from stdout or stderr to complete.
-   * 
-   * The command must have been started by [Cmd.Start].
-   * 
-   * The returned error is nil if the command runs, has no problems
-   * copying stdin, stdout, and stderr, and exits with a zero exit
-   * status.
-   * 
-   * If the command fails to run or doesn't complete successfully, the
-   * error is of type [*ExitError]. Other error types may be
-   * returned for I/O problems.
-   * 
-   * If any of c.Stdin, c.Stdout or c.Stderr are not an [*os.File], Wait also waits
-   * for the respective I/O loop copying to or from the process to complete.
-   * 
-   * Wait must not be called concurrently from multiple goroutines.
-   * A custom Cmd.Cancel function should not call Wait.
-   * 
-   * Wait releases any resources associated with the [Cmd].
-   */
-  wait(): void
- }
- interface Cmd {
-  /**
-   * Output runs the command and returns its standard output.
-   * Any returned error will usually be of type [*ExitError].
-   * If c.Stderr was nil and the returned error is of type
-   * [*ExitError], Output populates the Stderr field of the
-   * returned error.
-   */
-  output(): string|Array<number>
- }
- interface Cmd {
-  /**
-   * CombinedOutput runs the command and returns its combined standard
-   * output and standard error.
-   */
-  combinedOutput(): string|Array<number>
- }
- interface Cmd {
-  /**
-   * StdinPipe returns a pipe that will be connected to the command's
-   * standard input when the command starts.
-   * The pipe will be closed automatically after [Cmd.Wait] sees the command exit.
-   * A caller need only call Close to force the pipe to close sooner.
-   * For example, if the command being run will not exit until standard input
-   * is closed, the caller must close the pipe.
-   */
-  stdinPipe(): io.WriteCloser
- }
- interface Cmd {
-  /**
-   * StdoutPipe returns a pipe that will be connected to the command's
-   * standard output when the command starts.
-   * 
-   * [Cmd.Wait] will close the pipe after seeing the command exit, so most callers
-   * need not close the pipe themselves. It is thus incorrect to call Wait
-   * before all reads from the pipe have completed.
-   * For the same reason, it is incorrect to call [Cmd.Run] when using StdoutPipe.
-   * See the example for idiomatic usage.
-   */
-  stdoutPipe(): io.ReadCloser
- }
- interface Cmd {
-  /**
-   * StderrPipe returns a pipe that will be connected to the command's
-   * standard error when the command starts.
-   * 
-   * [Cmd.Wait] will close the pipe after seeing the command exit, so most callers
-   * need not close the pipe themselves. It is thus incorrect to call Wait
-   * before all reads from the pipe have completed.
-   * For the same reason, it is incorrect to use [Cmd.Run] when using StderrPipe.
-   * See the StdoutPipe example for idiomatic usage.
-   */
-  stderrPipe(): io.ReadCloser
- }
- interface Cmd {
-  /**
-   * Environ returns a copy of the environment in which the command would be run
-   * as it is currently configured.
-   */
-  environ(): Array<string>
- }
-}
-
-namespace mailer {
- /**
-  * Message defines a generic email message struct.
-  */
- interface Message {
-  from: { address: string; name?: string; }
-  to: Array<{ address: string; name?: string; }>
-  bcc: Array<{ address: string; name?: string; }>
-  cc: Array<{ address: string; name?: string; }>
-  subject: string
-  html: string
-  text: string
-  headers: _TygojaDict
-  attachments: _TygojaDict
-  inlineAttachments: _TygojaDict
- }
- /**
-  * Mailer defines a base mail client interface.
-  */
- interface Mailer {
-  [key:string]: any;
-  /**
-   * Send sends an email with the provided Message.
-   */
-  send(message: Message): void
- }
-}
-
-/**
- * Package posthog decodes the capture requests of the PostHog SDKs
- * (posthog-js, posthog-node, posthog-python, etc.) into analytics events.
- */
-namespace posthog {
- /**
-  * Event is a decoded capture event.
-  */
- type _sFcbGxn = store.Event
- interface Event extends _sFcbGxn {
-  /**
-   * Set and SetOnce are the person properties to update.
-   */
-  set: _TygojaDict
-  setOnce: _TygojaDict
-  /**
-   * MergeID is an optional other distinct id of the same person.
-   */
-  mergeID: string
-  /**
-   * Personless indicates that the event must not create or change a person.
-   */
-  personless: boolean
- }
- interface Event {
-  /**
-   * ChangesPerson reports whether the event has person related changes.
-   */
-  changesPerson(): boolean
- }
- interface Event {
-  /**
-   * SetIP sets or removes the "$ip" property of the event.
-   */
-  setIP(ip: string, capture: boolean): void
- }
-}
-
-/**
- * Package webhooks implements a standalone, Shopify-style outgoing
- * webhooks delivery toolkit:
- * ```
- *   - HMAC-SHA256 request signing and receiver verification ([Sign], [Verify])
- *   - HTTP sender with timeout, no redirects, capped response capture
- *     and optional SSRF protection ([Client])
- *   - exponential backoff retry policy ([RetryPolicy])
- *   - persistent queue abstraction with leases ([Store])
- *   - bounded worker pool dispatcher ([Dispatcher])
- * ```
- * 
- * The package doesn't depend on the PocketBase core and could be used standalone.
- * 
- * Each HTTP request body is the raw event payload and the event metadata is sent as headers:
- * 
- * ```
- * 	X-PB-Topic:        the event topic (e.g. "posts.create")
- * 	X-PB-Hmac-Sha256:  base64(HMAC-SHA256(secret, rawBody))
- * 	X-PB-Webhook-Id:   the delivery id (same across the retries of a single delivery)
- * 	X-PB-Event-Id:     the event id (same across retries and redeliveries; use it for deduplication)
- * 	X-PB-Triggered-At: the event time (RFC3339 with milliseconds, UTC)
- * 	X-PB-Api-Version:  the payload api version
- * 	X-PB-Application-Installation, X-PB-Issuer: the application installation id and the issuer
- * 	                   of the managed (application installation) webhooks only (not signed)
- * 	User-Agent:        PocketBase-Webhooks
- * ```
- * 
- * Receiver example (Go):
- * 
- * ```
- * 	http.HandleFunc("/webhooks", func(w http.ResponseWriter, r *http.Request) {
- * 		body, err := webhooks.Verify(r, os.Getenv("WEBHOOK_SECRET"))
- * 		if err != nil {
- * 			w.WriteHeader(http.StatusUnauthorized)
- * 			return
- * 		}
- * 		eventId := r.Header.Get(webhooks.HeaderEventId)
- * 		// ... skip if eventId was already processed, otherwise handle body ...
- * 		w.WriteHeader(http.StatusOK)
- * 	})
- * ```
- * 
- * Receiver example (Node.js, raw body is required):
- * 
- * ```
- * 	const digest = crypto.createHmac("sha256", secret).update(rawBody).digest("base64");
- * 	const valid = crypto.timingSafeEqual(Buffer.from(digest), Buffer.from(req.headers["x-pb-hmac-sha256"] || ""));
- * ```
- */
-namespace webhooks {
- /**
-  * ClientOptions defines the [Client] options.
-  */
- interface ClientOptions {
-  /**
-   * Timeout is the per-request timeout (default to [DefaultTimeout]).
-   */
-  timeout: time.Duration
-  /**
-   * MaxResponseBodySize is the max number of captured response body bytes
-   * (default to [DefaultMaxResponseBodySize]).
-   */
-  maxResponseBodySize: number
-  /**
-   * AllowPrivateTargets disables the SSRF protection and allows sending
-   * requests to private, loopback, link-local and other reserved IP addresses.
-   * 
-   * It is false by default (aka. the protection is enabled) and it is
-   * expected to be enabled only in development or tests.
-   */
-  allowPrivateTargets: boolean
-  /**
-   * UserAgent is the request User-Agent header value (default to [DefaultUserAgent]).
-   */
-  userAgent: string
- }
- /**
-  * RetryPolicy defines an exponential backoff retry policy.
-  */
- interface RetryPolicy {
-  /**
-   * MaxAttempts is the max number of attempts of a single delivery (including the first one).
-   * 
-   * Zero or negative value fallbacks to [DefaultMaxAttempts].
-   */
-  maxAttempts: number
-  /**
-   * BaseInterval is the delay after the first failed attempt.
-   * 
-   * Zero or negative value fallbacks to [DefaultBaseInterval].
-   */
-  baseInterval: time.Duration
-  /**
-   * MaxInterval caps the delay between two attempts.
-   * 
-   * Zero or negative value fallbacks to [DefaultMaxInterval].
-   */
-  maxInterval: time.Duration
-  /**
-   * Multiplier is the exponential growth factor (values < 1 fallback to [DefaultMultiplier]).
-   */
-  multiplier: number
-  /**
-   * Jitter is the random delay deviation ratio in the range [0, 1)
-   * (e.g. 0.1 means ±10%) to avoid thundering herd.
-   */
-  jitter: number
- }
- interface RetryPolicy {
-  /**
-   * Backoff returns the delay before the next attempt after the specified
-   * number of already made (and failed) attempts.
-   * 
-   * The second returned value reports whether another attempt is allowed.
-   */
-  backoff(attempts: number): [time.Duration, boolean]
- }
- interface RetryPolicy {
-  /**
-   * Schedule returns the list of the delays between all attempts (without jitter).
-   */
-  schedule(): Array<time.Duration>
- }
- /**
-  * Delivery defines a single event delivery to a single subscription (aka. endpoint).
-  */
- interface Delivery {
-  /**
-   * Id is the delivery unique identifier (sent as [HeaderWebhookId]).
-   */
-  id: string
-  /**
-   * SubscriptionId is the id of the related subscription.
-   */
-  subscriptionId: string
-  event: Event
-  status: string
-  attempts: number
-  /**
-   * NextAttemptAt is the time of the next scheduled attempt
-   * (zero for the completed deliveries).
-   */
-  nextAttemptAt: time.Time
-  /**
-   * LeaseUntil and LeaseToken are set by [Store.ClaimDue] and
-   * prevent the delivery from being claimed by another worker.
-   */
-  leaseUntil: time.Time
-  leaseToken: string
-  created: time.Time
-  updated: time.Time
- }
- interface Delivery {
-  /**
-   * IsDone reports whether the delivery is in a final state (success, failed or disabled).
-   */
-  isDone(): boolean
- }
- /**
-  * Request defines a single webhook HTTP request.
-  * 
-  * Header and Body could be modified before sending (the signature
-  * is calculated by [Client.Send] from the final Body).
-  */
- interface Request {
-  url: string
-  /**
-   * Secret is the HMAC signing secret (if empty, the request is sent without the
-   * signature header, e.g. a request with an already self-signed body like a JWT).
-   */
-  secret: string
-  /**
-   * Header contains the request headers (the standard webhook headers are
-   * set by [NewRequest] and the signature header is always (re)set by [Client.Send]).
-   */
-  header: http.Header
-  body: string|Array<number>
- }
- /**
-  * Attempt defines the result of a single delivery HTTP request.
-  */
- interface Attempt {
-  url: string
-  requestHeaders: http.Header
-  requestBody: string|Array<number>
-  /**
-   * StatusCode is the response status code (0 if no response was received).
-   */
-  statusCode: number
-  responseHeaders: http.Header
-  /**
-   * ResponseBody is the response body (capped to [ClientOptions.MaxResponseBodySize]).
-   */
-  responseBody: string|Array<number>
-  /**
-   * Error is the transport (or other) error message (if any).
-   */
-  error: string
-  startedAt: time.Time
-  duration: time.Duration
- }
- interface Attempt {
-  /**
-   * Succeeded reports whether the attempt is successful (aka. no error and 2xx response status).
-   */
-  succeeded(): boolean
- }
-}
-
-/**
- * Package llm implements a lightweight provider-agnostic LLM client
- * (OpenAI, OpenAI-compatible, Anthropic, Gemini, etc.).
- * 
- * Example:
- * 
- * ```
- * 	client, err := llm.NewAnthropic(apiKey, "claude-opus-5-5")
- * 	if err != nil {
- * 		return err
- * 	}
- * 	defer client.Close()
- * 
- * 	resp, err := client.Generate(ctx, &llm.Request{
- * 		Messages: []llm.Message{llm.UserText("Hello!")},
- * 	})
- * 	if err != nil {
- * 		return err
- * 	}
- * 
- * 	fmt.Println(resp.Text())
- * ```
- */
-namespace llm {
- /**
-  * BeforeRequestEvent is triggered before every Generate and Stream driver call.
-  * 
-  * Handlers could modify the Request or return an error to abort it.
-  */
- type _ssHNBFr = hook.Event
- interface BeforeRequestEvent extends _ssHNBFr {
-  client?: Client
-  context: context.Context
-  request?: Request
-  isStream: boolean
- }
- /**
-  * AfterResponseEvent is triggered after every Generate and Stream driver call.
-  * 
-  * For streams it is triggered once the stream ends (or it is closed)
-  * with the accumulated (possibly partial) Response.
-  * 
-  * e.Next() returns e.Error, so handlers could modify the Response
-  * or replace/clear the Error by returning a different value.
-  */
- type _sKpWUdd = hook.Event
- interface AfterResponseEvent extends _sKpWUdd {
-  client?: Client
-  context: context.Context
-  request?: Request
-  isStream: boolean
-  response?: Response // could be nil on error
-  error: Error
-  /**
-   * Duration is the elapsed time since the start of the request
-   * (for streams - until the stream end or close).
-   */
-  duration: time.Duration
- }
- /**
-  * Client is a provider-agnostic LLM client that wraps a provider [Driver].
-  */
- interface Client {
- }
- interface Client {
-  /**
-   * Driver returns the underlying client driver.
-   */
-  driver(): Driver
- }
- interface Client {
-  /**
-   * Close releases any resources used by the client and its driver.
-   */
-  close(): void
- }
- interface Client {
-  /**
-   * OnBeforeRequest is a low level hook that is triggered before every
-   * [Client.Generate] and [Client.Stream] call.
-   * 
-   * It could be used for example to redact the request messages or to enforce budgets.
-   */
-  onBeforeRequest(): (hook.Hook<BeforeRequestEvent | undefined>)
- }
- interface Client {
-  /**
-   * OnAfterResponse is a low level hook that is triggered after every
-   * [Client.Generate] and [Client.Stream] call (including failed ones).
-   * 
-   * It could be used for example to log the tokens usage.
-   */
-  onAfterResponse(): (hook.Hook<AfterResponseEvent | undefined>)
- }
- interface Client {
-  /**
-   * Generate sends a single non-streaming request to the LLM provider.
-   * 
-   * Provider HTTP errors are returned as [*APIError].
-   */
-  generate(ctx: context.Context, req: Request): (Response)
- }
- interface Client {
-  /**
-   * Stream sends a streaming request to the LLM provider.
-   * 
-   * NB! Make sure to call `Close()` on the returned stream after you are done working with it.
-   * 
-   * Use [Accumulate] if you want to collect the stream events into a final [Response].
-   */
-  stream(ctx: context.Context, req: Request): Stream
- }
- interface Client {
-  /**
-   * Embed creates embedding vectors for the specified inputs.
-   * 
-   * Returns [ErrUnsupported] if the provider driver doesn't support embeddings.
-   */
-  embed(ctx: context.Context, req: EmbedRequest): (EmbedResponse)
- }
- interface Message extends _TygojaAny{}
- interface Part extends _TygojaAny{}
- interface Tool extends _TygojaAny{}
- interface ToolChoice extends _TygojaAny{}
- interface Usage extends _TygojaAny{}
- interface StopReason extends _TygojaAny{}
-}
-
-/**
  * Package blob defines a lightweight abstration for interacting with
  * various storage services (local filesystem, S3, etc.).
  * 
@@ -27958,282 +28036,454 @@ namespace blob {
  }
 }
 
-namespace auth {
+namespace hook {
  /**
-  * @todo refactor and consider replace with a plain struct
+  * Event implements [Resolver] and it is intended to be used as a base
+  * Hook event that you can embed in your custom typed event structs.
   * 
-  * Provider defines a common interface for an OAuth2 client.
+  * Example:
+  * 
+  * ```
+  * 	type CustomEvent struct {
+  * 		hook.Event
+  * 
+  * 		SomeField int
+  * 	}
+  * ```
   */
- interface Provider {
-  [key:string]: any;
+ interface Event {
+ }
+ interface Event {
   /**
-   * @todo temp backport
+   * Next calls the next hook handler.
+   */
+  next(): void
+ }
+ /**
+  * Handler defines a single Hook handler.
+  * Multiple handlers can share the same id.
+  * If Id is not explicitly set it will be autogenerated by Hook.Add and Hook.AddHandler.
+  */
+ interface Handler<T> {
+  /**
+   * Func defines the handler function to execute.
    * 
-   * Order returns the sorting order of the provider usually used in the auth methods list response.
+   * Note that users need to call e.Next() in order to proceed with
+   * the execution of the hook chain.
    */
-  logo(): string
+  func: (_arg0: T) => void
   /**
-   * @todo temp backport
+   * Id is the unique identifier of the handler.
    * 
-   * Order returns the sorting order of the provider usually used in the auth methods list response.
+   * It could be used later to remove the handler from a hook via [Hook.Remove].
+   * 
+   * If missing, an autogenerated value will be assigned when adding
+   * the handler to a hook.
    */
-  order(): number
+  id: string
   /**
-   * Context returns the context associated with the provider (if any).
+   * Priority allows changing the default exec priority of the handler within a hook.
+   * 
+   * If 0, the handler will be executed in the same order it was registered.
    */
-  context(): context.Context
+  priority: number
+ }
+ /**
+  * Hook defines a generic concurrent safe structure for managing event hooks.
+  * 
+  * When using custom event it must embed the base [hook.Event].
+  * 
+  * Example:
+  * 
+  * ```
+  * 	type CustomEvent struct {
+  * 		hook.Event
+  * 		SomeField int
+  * 	}
+  * 
+  * 	h := Hook[*CustomEvent]{}
+  * 
+  * 	h.BindFunc(func(e *CustomEvent) error {
+  * 		println(e.SomeField)
+  * 
+  * 		return e.Next()
+  * 	})
+  * 
+  * 	h.Trigger(&CustomEvent{ SomeField: 123 })
+  * ```
+  */
+ interface Hook<T> {
+ }
+ interface Hook<T> {
   /**
-   * SetContext assigns the specified context to the current provider.
+   * Bind registers the provided handler to the current hooks queue.
+   * 
+   * If handler.Id is empty it is updated with autogenerated value.
+   * 
+   * If a handler from the current hook list has Id matching handler.Id
+   * then the old handler is replaced with the new one.
    */
-  setContext(ctx: context.Context): void
+  bind(handler: Handler<T>): string
+ }
+ interface Hook<T> {
   /**
-   * PKCE indicates whether the provider can use the PKCE flow.
+   * BindFunc is similar to Bind but registers a new handler from just the provided function.
+   * 
+   * The registered handler is added with a default 0 priority and the id will be autogenerated.
+   * 
+   * If you want to register a handler with custom priority or id use the [Hook.Bind] method.
    */
-  pkce(): boolean
+  bindFunc(fn: (e: T) => void): string
+ }
+ interface Hook<T> {
   /**
-   * SetPKCE toggles the state whether the provider can use the PKCE flow or not.
+   * Unbind removes one or many hook handler by their id.
    */
-  setPKCE(enable: boolean): void
+  unbind(...idsToRemove: string[]): void
+ }
+ interface Hook<T> {
   /**
-   * DisplayName usually returns provider name as it is officially written
-   * and it could be used directly in the UI.
+   * UnbindAll removes all registered handlers.
    */
-  displayName(): string
+  unbindAll(): void
+ }
+ interface Hook<T> {
   /**
-   * SetDisplayName sets the provider's display name.
+   * Length returns to total number of registered hook handlers.
    */
-  setDisplayName(displayName: string): void
+  length(): number
+ }
+ interface Hook<T> {
   /**
-   * Scopes returns the provider access permissions that will be requested.
+   * Trigger executes all registered hook handlers one by one
+   * with the specified event as an argument.
+   * 
+   * Optionally, this method allows also to register additional one off
+   * handler funcs that will be temporary appended to the handlers queue.
+   * 
+   * NB! Each hook handler must call event.Next() in order the hook chain to proceed.
    */
-  scopes(): Array<string>
+  trigger(event: T, ...oneOffHandlerFuncs: ((_arg0: T) => void)[]): void
+ }
+ /**
+  * TaggedHook defines a proxy hook which register handlers that are triggered only
+  * if the TaggedHook.tags are empty or includes at least one of the event data tag(s).
+  */
+ type _sjlTGpH<T> = mainHook<T>
+ interface TaggedHook<T> extends _sjlTGpH<T> {
+ }
+ interface TaggedHook<T> {
   /**
-   * SetScopes sets the provider access permissions that will be requested later.
+   * CanTriggerOn checks if the current TaggedHook can be triggered with
+   * the provided event data tags.
+   * 
+   * It returns always true if the hook doesn't have any tags.
    */
-  setScopes(scopes: Array<string>): void
+  canTriggerOn(tagsToCheck: Array<string>): boolean
+ }
+ interface TaggedHook<T> {
   /**
-   * ClientId returns the provider client's app ID.
+   * Bind registers the provided handler to the current hooks queue.
+   * 
+   * It is similar to [Hook.Bind] with the difference that the handler
+   * function is invoked only if the event data tags satisfy h.CanTriggerOn.
    */
-  clientId(): string
+  bind(handler: Handler<T>): string
+ }
+ interface TaggedHook<T> {
   /**
-   * SetClientId sets the provider client's ID.
+   * BindFunc registers a new handler with the specified function.
+   * 
+   * It is similar to [Hook.Bind] with the difference that the handler
+   * function is invoked only if the event data tags satisfy h.CanTriggerOn.
    */
-  setClientId(clientId: string): void
-  /**
-   * ClientSecret returns the provider client's app secret.
-   */
-  clientSecret(): string
-  /**
-   * SetClientSecret sets the provider client's app secret.
-   */
-  setClientSecret(secret: string): void
-  /**
-   * RedirectURL returns the end address to redirect the user
-   * going through the OAuth flow.
-   */
-  redirectURL(): string
-  /**
-   * SetRedirectURL sets the provider's RedirectURL.
-   */
-  setRedirectURL(url: string): void
-  /**
-   * AuthURL returns the provider's authorization service url.
-   */
-  authURL(): string
-  /**
-   * SetAuthURL sets the provider's AuthURL.
-   */
-  setAuthURL(url: string): void
-  /**
-   * TokenURL returns the provider's token exchange service url.
-   */
-  tokenURL(): string
-  /**
-   * SetTokenURL sets the provider's TokenURL.
-   */
-  setTokenURL(url: string): void
-  /**
-   * UserInfoURL returns the provider's user info api url.
-   */
-  userInfoURL(): string
-  /**
-   * SetUserInfoURL sets the provider's UserInfoURL.
-   */
-  setUserInfoURL(url: string): void
-  /**
-   * Extra returns a shallow copy of any custom config data
-   * that the provider may need.
-   */
-  extra(): _TygojaDict
-  /**
-   * SetExtra updates the provider's custom config data.
-   */
-  setExtra(data: _TygojaDict): void
-  /**
-   * Client returns an http client using the provided token.
-   */
-  client(token: oauth2.Token): (any)
-  /**
-   * BuildAuthURL returns a URL to the provider's consent page
-   * that asks for permissions for the required scopes explicitly.
-   */
-  buildAuthURL(state: string, ...opts: oauth2.AuthCodeOption[]): string
-  /**
-   * FetchToken converts an authorization code to token.
-   */
-  fetchToken(code: string, ...opts: oauth2.AuthCodeOption[]): (oauth2.Token)
-  /**
-   * FetchRawUserInfo requests and marshalizes into `result` the
-   * the OAuth user api response.
-   */
-  fetchRawUserInfo(token: oauth2.Token): string|Array<number>
-  /**
-   * FetchAuthUser is similar to FetchRawUserInfo, but normalizes and
-   * marshalizes the user api response into a standardized AuthUser struct.
-   */
-  fetchAuthUser(token: oauth2.Token): (AuthUser)
+  bindFunc(fn: (e: T) => void): string
  }
 }
 
-namespace subscriptions {
+namespace router {
+ // @ts-ignore
+ import validation = ozzo_validation
  /**
-  * Broker defines a struct for managing subscriptions clients.
+  * ApiError defines the struct for a basic api error response.
   */
- interface Broker {
+ interface ApiError {
+  data: _TygojaDict
+  message: string
+  status: number
  }
- interface Broker {
+ interface ApiError {
   /**
-   * Clients returns a shallow copy of all registered clients indexed
-   * with their connection id.
+   * Error makes it compatible with the `error` interface.
    */
-  clients(): _TygojaDict
+  error(): string
  }
- interface Broker {
+ interface ApiError {
   /**
-   * ChunkedClients splits the current clients into a chunked slice.
+   * RawData returns the unformatted error data (could be an internal error, text, etc.)
    */
-  chunkedClients(chunkSize: number): Array<Array<Client>>
+  rawData(): any
  }
- interface Broker {
+ interface ApiError {
   /**
-   * TotalClients returns the total number of registered clients.
+   * Is reports whether the current ApiError wraps the target.
    */
-  totalClients(): number
- }
- interface Broker {
-  /**
-   * ClientById finds a registered client by its id.
-   * 
-   * Returns non-nil error when client with clientId is not registered.
-   */
-  clientById(clientId: string): Client
- }
- interface Broker {
-  /**
-   * Register adds a new client to the broker instance.
-   */
-  register(client: Client): void
- }
- interface Broker {
-  /**
-   * Unregister removes a single client by its id and marks it as discarded.
-   * 
-   * If client with clientId doesn't exist, this method does nothing.
-   */
-  unregister(clientId: string): void
+  is(target: Error): boolean
  }
  /**
-  * Client is an interface for a generic subscription client.
+  * Event specifies based Route handler event that is usually intended
+  * to be embedded as part of a custom event struct.
+  * 
+  * NB! It is expected that the Response and Request fields are always set.
   */
- interface Client {
-  [key:string]: any;
+ type _sdqSpBM = hook.Event
+ interface Event extends _sdqSpBM {
+  response: http.ResponseWriter
+  request?: http.Request
+ }
+ interface Event {
   /**
-   * Id Returns the unique id of the client.
-   */
-  id(): string
-  /**
-   * Channel returns the client's communication channel.
+   * Written reports whether the current response has already been written.
    * 
-   * NB! The channel shouldn't be used after calling Discard().
+   * This method always returns false if e.ResponseWritter doesn't implement the WriteTracker interface
+   * (all router package handlers receives a ResponseWritter that implements it unless explicitly replaced with a custom one).
    */
-  channel(): undefined
+  written(): boolean
+ }
+ interface Event {
   /**
-   * Subscriptions returns a shallow copy of the client subscriptions matching the prefixes.
-   * If no prefix is specified, returns all subscriptions.
-   */
-  subscriptions(...prefixes: string[]): _TygojaDict
-  /**
-   * Subscribe subscribes the client to the provided subscriptions list.
+   * Status reports the status code of the current response.
    * 
-   * Each subscription can also have "options" (json serialized SubscriptionOptions) as query parameter.
+   * This method always returns 0 if e.Response doesn't implement the StatusTracker interface
+   * (all router package handlers receives a ResponseWritter that implements it unless explicitly replaced with a custom one).
+   */
+  status(): number
+ }
+ interface Event {
+  /**
+   * Flush flushes buffered data to the current response.
    * 
-   * Example:
+   * Returns [http.ErrNotSupported] if e.Response doesn't implement the [http.Flusher] interface
+   * (all router package handlers receives a ResponseWritter that implements it unless explicitly replaced with a custom one).
+   */
+  flush(): void
+ }
+ interface Event {
+  /**
+   * IsTLS reports whether the connection on which the request was received is TLS.
+   */
+  isTLS(): boolean
+ }
+ interface Event {
+  /**
+   * SetCookie is an alias for [http.SetCookie].
    * 
-   * ```
-   * 	Subscribe(
-   * 	    "subscriptionA",
-   * 	    `subscriptionB?options={"query":{"a":1},"headers":{"x_token":"abc"}}`,
-   * 	)
-   * ```
+   * SetCookie adds a Set-Cookie header to the current response's headers.
+   * The provided cookie must have a valid Name.
+   * Invalid cookies may be silently dropped.
    */
-  subscribe(...subs: string[]): void
+  setCookie(cookie: http.Cookie): void
+ }
+ interface Event {
   /**
-   * Unsubscribe unsubscribes the client from the provided subscriptions list.
+   * RemoteIP returns the IP address of the client that sent the request.
+   * 
+   * IPv6 addresses are returned expanded.
+   * For example, "2001:db8::1" becomes "2001:0db8:0000:0000:0000:0000:0000:0001".
+   * 
+   * Note that if you are behind reverse proxy(ies), this method returns
+   * the IP of the last connecting proxy.
    */
-  unsubscribe(...subs: string[]): void
+  remoteIP(): string
+ }
+ interface Event {
   /**
-   * HasSubscription checks if the client is subscribed to `sub`.
+   * FindUploadedFiles extracts all form files of "key" from a http request
+   * and returns a slice with filesystem.File instances (if any).
    */
-  hasSubscription(sub: string): boolean
+  findUploadedFiles(key: string): Array<(filesystem.File | undefined)>
+ }
+ interface Event {
   /**
-   * Set stores any value to the client's context.
-   */
-  set(key: string, value: any): void
-  /**
-   * Unset removes a single value from the client's context.
-   */
-  unset(key: string): void
-  /**
-   * Get retrieves the key value from the client's context.
+   * Get retrieves single value from the current event data store.
    */
   get(key: string): any
+ }
+ interface Event {
   /**
-   * Discard marks the client as "discarded" (and closes its channel),
-   * meaning that it shouldn't be used anymore for sending new messages.
+   * GetAll returns a copy of the current event data store.
+   */
+  getAll(): _TygojaDict
+ }
+ interface Event {
+  /**
+   * Set saves single value into the current event data store.
+   */
+  set(key: string, value: any): void
+ }
+ interface Event {
+  /**
+   * SetAll saves all items from m into the current event data store.
+   */
+  setAll(m: _TygojaDict): void
+ }
+ interface Event {
+  /**
+   * String writes a plain string response.
+   */
+  string(status: number, data: string): void
+ }
+ interface Event {
+  /**
+   * HTML writes an HTML response.
+   */
+  html(status: number, data: string): void
+ }
+ interface Event {
+  /**
+   * JSON writes a JSON response.
    * 
-   * It is safe to call Discard() multiple times.
+   * It also provides a generic response data fields picker if the "fields" query parameter is set.
+   * For example, if you are requesting `?fields=a,b` for `e.JSON(200, map[string]int{ "a":1, "b":2, "c":3 })`,
+   * it should result in a JSON response like: `{"a":1, "b": 2}`.
+   * 
+   * Note that invalid UTF8 characters are mangled for compatibility
+   * with earlier versions and to prevent unnecessary causing a response error.
    */
-  discard(): void
+  json(status: number, data: any): void
+ }
+ interface Event {
   /**
-   * IsDiscarded indicates whether the client has been "discarded"
-   * and should no longer be used.
+   * XML writes an XML response.
+   * It automatically prepends the generic [xml.Header] string to the response.
    */
-  isDiscarded(): boolean
+  xml(status: number, data: any): void
+ }
+ interface Event {
   /**
-   * Send sends the specified message to the client's channel (if not discarded).
+   * Stream streams the specified reader into the response.
    */
-  send(m: Message): void
+  stream(status: number, contentType: string, reader: io.Reader): void
+ }
+ interface Event {
+  /**
+   * Blob writes a blob (bytes slice) response.
+   */
+  blob(status: number, contentType: string, b: string|Array<number>): void
+ }
+ interface Event {
+  /**
+   * FileFS serves the specified filename from fsys.
+   * 
+   * It is similar to [echo.FileFS] for consistency with earlier versions.
+   */
+  fileFS(fsys: fs.FS, filename: string): void
+ }
+ interface Event {
+  /**
+   * NoContent writes a response with no body (ex. 204).
+   */
+  noContent(status: number): void
+ }
+ interface Event {
+  /**
+   * Redirect writes a redirect response to the specified url.
+   * The status code must be in between 300 – 399 range.
+   */
+  redirect(status: number, url: string): void
+ }
+ interface Event {
+  error(status: number, message: string, errData: any): (ApiError)
+ }
+ interface Event {
+  badRequestError(message: string, errData: any): (ApiError)
+ }
+ interface Event {
+  notFoundError(message: string, errData: any): (ApiError)
+ }
+ interface Event {
+  forbiddenError(message: string, errData: any): (ApiError)
+ }
+ interface Event {
+  unauthorizedError(message: string, errData: any): (ApiError)
+ }
+ interface Event {
+  tooManyRequestsError(message: string, errData: any): (ApiError)
+ }
+ interface Event {
+  internalServerError(message: string, errData: any): (ApiError)
+ }
+ interface Event {
+  /**
+   * BindBody unmarshal the request body into the provided dst.
+   * 
+   * dst must be either a struct pointer or map[string]any.
+   * 
+   * The rules how the body will be scanned depends on the request Content-Type.
+   * 
+   * Currently the following Content-Types are supported:
+   * ```
+   *   - application/json
+   *   - text/xml, application/xml
+   *   - multipart/form-data, application/x-www-form-urlencoded
+   * ```
+   * 
+   * Respectively the following struct tags are supported (again, which one will be used depends on the Content-Type):
+   * ```
+   *   - "json" (json body)- uses the builtin Go json package for unmarshaling.
+   *   - "xml" (xml body) - uses the builtin Go xml package for unmarshaling.
+   *   - "form" (form data) - utilizes the custom [router.UnmarshalRequestData] method.
+   * ```
+   * 
+   * NB! When dst is a struct make sure that it doesn't have public fields
+   * that shouldn't be bindable and it is advisible such fields to be unexported
+   * or have a separate struct just for the binding. For example:
+   * 
+   * ```
+   * 	data := struct{
+   * 	   somethingPrivate string
+   * 
+   * 	   Title string `json:"title" form:"title"`
+   * 	   Total int    `json:"total" form:"total"`
+   * 	}{}
+   * 	err := e.BindBody(&data)
+   * ```
+   */
+  bindBody(dst: any): void
  }
  /**
-  * Message defines a client's channel data.
+  * Router defines a thin wrapper around the standard Go [http.ServeMux] by
+  * adding support for routing sub-groups, middlewares and other common utils.
+  * 
+  * Example:
+  * 
+  * ```
+  * 	r := NewRouter[*MyEvent](eventFactory)
+  * 
+  * 	// middlewares
+  * 	r.BindFunc(m1, m2)
+  * 
+  * 	// routes
+  * 	r.GET("/test", handler1)
+  * 
+  * 	// sub-routers/groups
+  * 	api := r.Group("/api")
+  * 	api.GET("/admins", handler2)
+  * 
+  * 	// generate a http.ServeMux instance based on the router configurations
+  * 	mux, _ := r.BuildMux()
+  * 
+  * 	http.ListenAndServe("localhost:8090", mux)
+  * ```
   */
- interface Message {
-  name: string
-  data: string|Array<number>
+ type _spyUtWx<T> = RouterGroup<T>
+ interface Router<T> extends _spyUtWx<T> {
  }
- interface Message {
+ interface Router<T> {
   /**
-   * WriteSSE writes the current message in a SSE format into the provided writer.
-   * 
-   * For example, writing to a router.Event:
-   * 
-   * ```
-   * 	m := Message{Name: "users/create", Data: []byte{...}}
-   * 	m.WriteSSE(e.Response, "yourEventId")
-   * 	e.Flush()
-   * ```
+   * BuildMux constructs a new mux [http.Handler] instance from the current router configurations.
    */
-  writeSSE(w: io.Writer, eventId: string): void
+  buildMux(): http.Handler
  }
 }
 
@@ -29320,380 +29570,6 @@ namespace cobra {
 }
 
 /**
- * Package analytics implements a small product analytics events store
- * with 2 interchangeable providers:
- * 
- * ```
- *   - Parquet - partitioned Parquet files in a local or S3 filesystem (pure Go)
- *   - DuckDB  - a single local DuckDB database file (requires CGO and the "duckdb" build tag)
- * ```
- */
-namespace analytics {
- /**
-  * Aliases of the store types for convenience.
-  */
- interface Event extends store.Event{}
- /**
-  * Aliases of the store types for convenience.
-  */
- interface Query extends store.Query{}
- /**
-  * Aliases of the store types for convenience.
-  */
- interface EventsQuery extends store.EventsQuery{}
- /**
-  * Aliases of the store types for convenience.
-  */
- interface TrendsQuery extends store.TrendsQuery{}
- /**
-  * Aliases of the store types for convenience.
-  */
- interface Trends extends store.Trends{}
- /**
-  * Aliases of the store types for convenience.
-  */
- interface TopQuery extends store.TopQuery{}
- /**
-  * Aliases of the store types for convenience.
-  */
- interface TopItem extends store.TopItem{}
- /**
-  * Aliases of the store types for convenience.
-  */
- interface Overview extends store.Overview{}
- /**
-  * Aliases of the store types for convenience.
-  */
- interface FunnelQuery extends store.FunnelQuery{}
- /**
-  * Aliases of the store types for convenience.
-  */
- interface FunnelStep extends store.FunnelStep{}
-}
-
-namespace router {
- // @ts-ignore
- import validation = ozzo_validation
- /**
-  * ApiError defines the struct for a basic api error response.
-  */
- interface ApiError {
-  data: _TygojaDict
-  message: string
-  status: number
- }
- interface ApiError {
-  /**
-   * Error makes it compatible with the `error` interface.
-   */
-  error(): string
- }
- interface ApiError {
-  /**
-   * RawData returns the unformatted error data (could be an internal error, text, etc.)
-   */
-  rawData(): any
- }
- interface ApiError {
-  /**
-   * Is reports whether the current ApiError wraps the target.
-   */
-  is(target: Error): boolean
- }
- /**
-  * Event specifies based Route handler event that is usually intended
-  * to be embedded as part of a custom event struct.
-  * 
-  * NB! It is expected that the Response and Request fields are always set.
-  */
- type _sSgUZTa = hook.Event
- interface Event extends _sSgUZTa {
-  response: http.ResponseWriter
-  request?: http.Request
- }
- interface Event {
-  /**
-   * Written reports whether the current response has already been written.
-   * 
-   * This method always returns false if e.ResponseWritter doesn't implement the WriteTracker interface
-   * (all router package handlers receives a ResponseWritter that implements it unless explicitly replaced with a custom one).
-   */
-  written(): boolean
- }
- interface Event {
-  /**
-   * Status reports the status code of the current response.
-   * 
-   * This method always returns 0 if e.Response doesn't implement the StatusTracker interface
-   * (all router package handlers receives a ResponseWritter that implements it unless explicitly replaced with a custom one).
-   */
-  status(): number
- }
- interface Event {
-  /**
-   * Flush flushes buffered data to the current response.
-   * 
-   * Returns [http.ErrNotSupported] if e.Response doesn't implement the [http.Flusher] interface
-   * (all router package handlers receives a ResponseWritter that implements it unless explicitly replaced with a custom one).
-   */
-  flush(): void
- }
- interface Event {
-  /**
-   * IsTLS reports whether the connection on which the request was received is TLS.
-   */
-  isTLS(): boolean
- }
- interface Event {
-  /**
-   * SetCookie is an alias for [http.SetCookie].
-   * 
-   * SetCookie adds a Set-Cookie header to the current response's headers.
-   * The provided cookie must have a valid Name.
-   * Invalid cookies may be silently dropped.
-   */
-  setCookie(cookie: http.Cookie): void
- }
- interface Event {
-  /**
-   * RemoteIP returns the IP address of the client that sent the request.
-   * 
-   * IPv6 addresses are returned expanded.
-   * For example, "2001:db8::1" becomes "2001:0db8:0000:0000:0000:0000:0000:0001".
-   * 
-   * Note that if you are behind reverse proxy(ies), this method returns
-   * the IP of the last connecting proxy.
-   */
-  remoteIP(): string
- }
- interface Event {
-  /**
-   * FindUploadedFiles extracts all form files of "key" from a http request
-   * and returns a slice with filesystem.File instances (if any).
-   */
-  findUploadedFiles(key: string): Array<(filesystem.File | undefined)>
- }
- interface Event {
-  /**
-   * Get retrieves single value from the current event data store.
-   */
-  get(key: string): any
- }
- interface Event {
-  /**
-   * GetAll returns a copy of the current event data store.
-   */
-  getAll(): _TygojaDict
- }
- interface Event {
-  /**
-   * Set saves single value into the current event data store.
-   */
-  set(key: string, value: any): void
- }
- interface Event {
-  /**
-   * SetAll saves all items from m into the current event data store.
-   */
-  setAll(m: _TygojaDict): void
- }
- interface Event {
-  /**
-   * String writes a plain string response.
-   */
-  string(status: number, data: string): void
- }
- interface Event {
-  /**
-   * HTML writes an HTML response.
-   */
-  html(status: number, data: string): void
- }
- interface Event {
-  /**
-   * JSON writes a JSON response.
-   * 
-   * It also provides a generic response data fields picker if the "fields" query parameter is set.
-   * For example, if you are requesting `?fields=a,b` for `e.JSON(200, map[string]int{ "a":1, "b":2, "c":3 })`,
-   * it should result in a JSON response like: `{"a":1, "b": 2}`.
-   * 
-   * Note that invalid UTF8 characters are mangled for compatibility
-   * with earlier versions and to prevent unnecessary causing a response error.
-   */
-  json(status: number, data: any): void
- }
- interface Event {
-  /**
-   * XML writes an XML response.
-   * It automatically prepends the generic [xml.Header] string to the response.
-   */
-  xml(status: number, data: any): void
- }
- interface Event {
-  /**
-   * Stream streams the specified reader into the response.
-   */
-  stream(status: number, contentType: string, reader: io.Reader): void
- }
- interface Event {
-  /**
-   * Blob writes a blob (bytes slice) response.
-   */
-  blob(status: number, contentType: string, b: string|Array<number>): void
- }
- interface Event {
-  /**
-   * FileFS serves the specified filename from fsys.
-   * 
-   * It is similar to [echo.FileFS] for consistency with earlier versions.
-   */
-  fileFS(fsys: fs.FS, filename: string): void
- }
- interface Event {
-  /**
-   * NoContent writes a response with no body (ex. 204).
-   */
-  noContent(status: number): void
- }
- interface Event {
-  /**
-   * Redirect writes a redirect response to the specified url.
-   * The status code must be in between 300 – 399 range.
-   */
-  redirect(status: number, url: string): void
- }
- interface Event {
-  error(status: number, message: string, errData: any): (ApiError)
- }
- interface Event {
-  badRequestError(message: string, errData: any): (ApiError)
- }
- interface Event {
-  notFoundError(message: string, errData: any): (ApiError)
- }
- interface Event {
-  forbiddenError(message: string, errData: any): (ApiError)
- }
- interface Event {
-  unauthorizedError(message: string, errData: any): (ApiError)
- }
- interface Event {
-  tooManyRequestsError(message: string, errData: any): (ApiError)
- }
- interface Event {
-  internalServerError(message: string, errData: any): (ApiError)
- }
- interface Event {
-  /**
-   * BindBody unmarshal the request body into the provided dst.
-   * 
-   * dst must be either a struct pointer or map[string]any.
-   * 
-   * The rules how the body will be scanned depends on the request Content-Type.
-   * 
-   * Currently the following Content-Types are supported:
-   * ```
-   *   - application/json
-   *   - text/xml, application/xml
-   *   - multipart/form-data, application/x-www-form-urlencoded
-   * ```
-   * 
-   * Respectively the following struct tags are supported (again, which one will be used depends on the Content-Type):
-   * ```
-   *   - "json" (json body)- uses the builtin Go json package for unmarshaling.
-   *   - "xml" (xml body) - uses the builtin Go xml package for unmarshaling.
-   *   - "form" (form data) - utilizes the custom [router.UnmarshalRequestData] method.
-   * ```
-   * 
-   * NB! When dst is a struct make sure that it doesn't have public fields
-   * that shouldn't be bindable and it is advisible such fields to be unexported
-   * or have a separate struct just for the binding. For example:
-   * 
-   * ```
-   * 	data := struct{
-   * 	   somethingPrivate string
-   * 
-   * 	   Title string `json:"title" form:"title"`
-   * 	   Total int    `json:"total" form:"total"`
-   * 	}{}
-   * 	err := e.BindBody(&data)
-   * ```
-   */
-  bindBody(dst: any): void
- }
- /**
-  * Router defines a thin wrapper around the standard Go [http.ServeMux] by
-  * adding support for routing sub-groups, middlewares and other common utils.
-  * 
-  * Example:
-  * 
-  * ```
-  * 	r := NewRouter[*MyEvent](eventFactory)
-  * 
-  * 	// middlewares
-  * 	r.BindFunc(m1, m2)
-  * 
-  * 	// routes
-  * 	r.GET("/test", handler1)
-  * 
-  * 	// sub-routers/groups
-  * 	api := r.Group("/api")
-  * 	api.GET("/admins", handler2)
-  * 
-  * 	// generate a http.ServeMux instance based on the router configurations
-  * 	mux, _ := r.BuildMux()
-  * 
-  * 	http.ListenAndServe("localhost:8090", mux)
-  * ```
-  */
- type _sGWxIeK<T> = RouterGroup<T>
- interface Router<T> extends _sGWxIeK<T> {
- }
- interface Router<T> {
-  /**
-   * BuildMux constructs a new mux [http.Handler] instance from the current router configurations.
-   */
-  buildMux(): http.Handler
- }
-}
-
-/**
- * Package issuer verifies the tokens issued by an external OpenID Connect compatible issuer
- * (e.g. a gateway in front of a hosted auth vendor).
- * 
- * Only the RS256 and ES256 signed JWTs are supported. The issuer public keys are resolved
- * from its discovery document (or from an explicit JWKS url) and cached in memory.
- */
-namespace issuer {
- /**
-  * Claims defines the supported claims of a verified token.
-  */
- interface Claims {
-  issuer: string
-  subject: string
-  sessionId: string
-  email: string
-  emailVerified: boolean
-  name: string
-  preferredUsername: string
-  picture: string
-  issuedAt: time.Time
-  expiresAt: time.Time
- }
- /**
-  * LogoutClaims defines the claims of a verified back-channel logout token.
-  * 
-  * At least one of SessionId and Subject is always set.
-  */
- interface LogoutClaims {
-  issuer: string
-  subject: string
-  sessionId: string
-  issuedAt: time.Time
- }
-}
-
-/**
  * Package slog provides structured logging,
  * in which log records include a message,
  * a severity level, and various other attributes
@@ -30192,6 +30068,238 @@ namespace slog {
 }
 
 /**
+ * Package safehttp implements a SSRF protected HTTP client for requests
+ * to user configured urls (webhooks, applications catalogs, avatars, etc.).
+ * 
+ * The connections to private, loopback, link-local and otherwise reserved
+ * IP addresses are rejected after the DNS resolution (aka. also on DNS rebinding)
+ * unless [Options.AllowPrivateTargets] is set.
+ */
+namespace safehttp {
+ /**
+  * Response defines a [Client.Send] response.
+  */
+ interface Response {
+  statusCode: number
+  header: http.Header
+  /**
+   * Body is the response body limited to [Options.MaxResponseBodySize] bytes.
+   */
+  body: string|Array<number>
+ }
+}
+
+/**
+ * Package webhooks implements a standalone, Shopify-style outgoing
+ * webhooks delivery toolkit:
+ * ```
+ *   - HMAC-SHA256 request signing and receiver verification ([Sign], [Verify])
+ *   - HTTP sender with timeout, no redirects, capped response capture
+ *     and optional SSRF protection ([Client])
+ *   - exponential backoff retry policy ([RetryPolicy])
+ *   - persistent queue abstraction with leases ([Store])
+ *   - bounded worker pool dispatcher ([Dispatcher])
+ * ```
+ * 
+ * The package doesn't depend on the PocketBase core and could be used standalone.
+ * 
+ * Each HTTP request body is the raw event payload and the event metadata is sent as headers:
+ * 
+ * ```
+ * 	X-PB-Topic:        the event topic (e.g. "posts.create")
+ * 	X-PB-Hmac-Sha256:  base64(HMAC-SHA256(secret, rawBody))
+ * 	X-PB-Webhook-Id:   the delivery id (same across the retries of a single delivery)
+ * 	X-PB-Event-Id:     the event id (same across retries and redeliveries; use it for deduplication)
+ * 	X-PB-Triggered-At: the event time (RFC3339 with milliseconds, UTC)
+ * 	X-PB-Api-Version:  the payload api version
+ * 	X-PB-Application-Installation, X-PB-Issuer: the application installation id and the issuer
+ * 	                   of the managed (application installation) webhooks only (not signed)
+ * 	User-Agent:        PocketBase-Webhooks
+ * ```
+ * 
+ * Receiver example (Go):
+ * 
+ * ```
+ * 	http.HandleFunc("/webhooks", func(w http.ResponseWriter, r *http.Request) {
+ * 		body, err := webhooks.Verify(r, os.Getenv("WEBHOOK_SECRET"))
+ * 		if err != nil {
+ * 			w.WriteHeader(http.StatusUnauthorized)
+ * 			return
+ * 		}
+ * 		eventId := r.Header.Get(webhooks.HeaderEventId)
+ * 		// ... skip if eventId was already processed, otherwise handle body ...
+ * 		w.WriteHeader(http.StatusOK)
+ * 	})
+ * ```
+ * 
+ * Receiver example (Node.js, raw body is required):
+ * 
+ * ```
+ * 	const digest = crypto.createHmac("sha256", secret).update(rawBody).digest("base64");
+ * 	const valid = crypto.timingSafeEqual(Buffer.from(digest), Buffer.from(req.headers["x-pb-hmac-sha256"] || ""));
+ * ```
+ */
+namespace webhooks {
+ /**
+  * ClientOptions defines the [Client] options.
+  */
+ interface ClientOptions {
+  /**
+   * Timeout is the per-request timeout (default to [DefaultTimeout]).
+   */
+  timeout: time.Duration
+  /**
+   * MaxResponseBodySize is the max number of captured response body bytes
+   * (default to [DefaultMaxResponseBodySize]).
+   */
+  maxResponseBodySize: number
+  /**
+   * AllowPrivateTargets disables the SSRF protection and allows sending
+   * requests to private, loopback, link-local and other reserved IP addresses.
+   * 
+   * It is false by default (aka. the protection is enabled) and it is
+   * expected to be enabled only in development or tests.
+   */
+  allowPrivateTargets: boolean
+  /**
+   * UserAgent is the request User-Agent header value (default to [DefaultUserAgent]).
+   */
+  userAgent: string
+ }
+ /**
+  * RetryPolicy defines an exponential backoff retry policy.
+  */
+ interface RetryPolicy {
+  /**
+   * MaxAttempts is the max number of attempts of a single delivery (including the first one).
+   * 
+   * Zero or negative value fallbacks to [DefaultMaxAttempts].
+   */
+  maxAttempts: number
+  /**
+   * BaseInterval is the delay after the first failed attempt.
+   * 
+   * Zero or negative value fallbacks to [DefaultBaseInterval].
+   */
+  baseInterval: time.Duration
+  /**
+   * MaxInterval caps the delay between two attempts.
+   * 
+   * Zero or negative value fallbacks to [DefaultMaxInterval].
+   */
+  maxInterval: time.Duration
+  /**
+   * Multiplier is the exponential growth factor (values < 1 fallback to [DefaultMultiplier]).
+   */
+  multiplier: number
+  /**
+   * Jitter is the random delay deviation ratio in the range [0, 1)
+   * (e.g. 0.1 means ±10%) to avoid thundering herd.
+   */
+  jitter: number
+ }
+ interface RetryPolicy {
+  /**
+   * Backoff returns the delay before the next attempt after the specified
+   * number of already made (and failed) attempts.
+   * 
+   * The second returned value reports whether another attempt is allowed.
+   */
+  backoff(attempts: number): [time.Duration, boolean]
+ }
+ interface RetryPolicy {
+  /**
+   * Schedule returns the list of the delays between all attempts (without jitter).
+   */
+  schedule(): Array<time.Duration>
+ }
+ /**
+  * Delivery defines a single event delivery to a single subscription (aka. endpoint).
+  */
+ interface Delivery {
+  /**
+   * Id is the delivery unique identifier (sent as [HeaderWebhookId]).
+   */
+  id: string
+  /**
+   * SubscriptionId is the id of the related subscription.
+   */
+  subscriptionId: string
+  event: Event
+  status: string
+  attempts: number
+  /**
+   * NextAttemptAt is the time of the next scheduled attempt
+   * (zero for the completed deliveries).
+   */
+  nextAttemptAt: time.Time
+  /**
+   * LeaseUntil and LeaseToken are set by [Store.ClaimDue] and
+   * prevent the delivery from being claimed by another worker.
+   */
+  leaseUntil: time.Time
+  leaseToken: string
+  created: time.Time
+  updated: time.Time
+ }
+ interface Delivery {
+  /**
+   * IsDone reports whether the delivery is in a final state (success, failed or disabled).
+   */
+  isDone(): boolean
+ }
+ /**
+  * Request defines a single webhook HTTP request.
+  * 
+  * Header and Body could be modified before sending (the signature
+  * is calculated by [Client.Send] from the final Body).
+  */
+ interface Request {
+  url: string
+  /**
+   * Secret is the HMAC signing secret (if empty, the request is sent without the
+   * signature header, e.g. a request with an already self-signed body like a JWT).
+   */
+  secret: string
+  /**
+   * Header contains the request headers (the standard webhook headers are
+   * set by [NewRequest] and the signature header is always (re)set by [Client.Send]).
+   */
+  header: http.Header
+  body: string|Array<number>
+ }
+ /**
+  * Attempt defines the result of a single delivery HTTP request.
+  */
+ interface Attempt {
+  url: string
+  requestHeaders: http.Header
+  requestBody: string|Array<number>
+  /**
+   * StatusCode is the response status code (0 if no response was received).
+   */
+  statusCode: number
+  responseHeaders: http.Header
+  /**
+   * ResponseBody is the response body (capped to [ClientOptions.MaxResponseBodySize]).
+   */
+  responseBody: string|Array<number>
+  /**
+   * Error is the transport (or other) error message (if any).
+   */
+  error: string
+  startedAt: time.Time
+  duration: time.Duration
+ }
+ interface Attempt {
+  /**
+   * Succeeded reports whether the attempt is successful (aka. no error and 2xx response status).
+   */
+  succeeded(): boolean
+ }
+}
+
+/**
  * Package cron implements a crontab-like service to execute and schedule
  * repeative tasks/jobs.
  * 
@@ -30288,6 +30396,944 @@ namespace cron {
  }
 }
 
+/**
+ * Package analytics implements a small product analytics events store
+ * with 2 interchangeable providers:
+ * 
+ * ```
+ *   - Parquet - partitioned Parquet files in a local or S3 filesystem (pure Go)
+ *   - DuckDB  - a single local DuckDB database file (requires CGO and the "duckdb" build tag)
+ * ```
+ */
+namespace analytics {
+ /**
+  * Aliases of the store types for convenience.
+  */
+ interface Event extends store.Event{}
+ /**
+  * Aliases of the store types for convenience.
+  */
+ interface Query extends store.Query{}
+ /**
+  * Aliases of the store types for convenience.
+  */
+ interface EventsQuery extends store.EventsQuery{}
+ /**
+  * Aliases of the store types for convenience.
+  */
+ interface TrendsQuery extends store.TrendsQuery{}
+ /**
+  * Aliases of the store types for convenience.
+  */
+ interface Trends extends store.Trends{}
+ /**
+  * Aliases of the store types for convenience.
+  */
+ interface TopQuery extends store.TopQuery{}
+ /**
+  * Aliases of the store types for convenience.
+  */
+ interface TopItem extends store.TopItem{}
+ /**
+  * Aliases of the store types for convenience.
+  */
+ interface Overview extends store.Overview{}
+ /**
+  * Aliases of the store types for convenience.
+  */
+ interface FunnelQuery extends store.FunnelQuery{}
+ /**
+  * Aliases of the store types for convenience.
+  */
+ interface FunnelStep extends store.FunnelStep{}
+}
+
+/**
+ * Package issuer verifies the tokens issued by an external OpenID Connect compatible issuer
+ * (e.g. a gateway in front of a hosted auth vendor).
+ * 
+ * Only the RS256 and ES256 signed JWTs are supported. The issuer public keys are resolved
+ * from its discovery document (or from an explicit JWKS url) and cached in memory.
+ */
+namespace issuer {
+ /**
+  * Claims defines the supported claims of a verified token.
+  */
+ interface Claims {
+  issuer: string
+  subject: string
+  sessionId: string
+  email: string
+  emailVerified: boolean
+  name: string
+  preferredUsername: string
+  picture: string
+  issuedAt: time.Time
+  expiresAt: time.Time
+ }
+ /**
+  * LogoutClaims defines the claims of a verified back-channel logout token.
+  * 
+  * At least one of SessionId and Subject is always set.
+  */
+ interface LogoutClaims {
+  issuer: string
+  subject: string
+  sessionId: string
+  issuedAt: time.Time
+ }
+}
+
+/**
+ * Package theme implements the website themes: Liquid sources and JSON pages
+ * (sections, blocks and settings) that are compiled to plain HTML, CSS and JS.
+ * 
+ * It doesn't know anything about the app (see core.Website for the storage and the records).
+ * 
+ * Theme files:
+ * 
+ * ```
+ * 	layout/theme.liquid          page skeleton ({{ content_for_header }}, {{ groups.header }}, {{ content_for_layout }})
+ * 	templates/*.json             pages (route, optional records source, sections)
+ * 	groups/*.json                sections shared by all pages (e.g. header and footer)
+ * 	sections/*.liquid            page sections with a {% schema %} of their settings
+ * 	blocks/*.liquid              blocks that could be placed in the sections (or in other blocks)
+ * 	snippets/*.liquid            {% render 'name' %} partials
+ * 	assets/*                     static files (text, images and fonts) served at /assets/*
+ * 	config/settings_schema.json  global settings definition
+ * 	config/settings.json         global settings values
+ * ```
+ */
+namespace theme {
+ // @ts-ignore
+ import liquid = go_liquid
+ interface Theme {
+  /**
+   * Render returns the final HTML of a single page.
+   */
+  render(ctx: context.Context, tpl: Template, page: Page): string
+ }
+ /**
+  * Files maps the theme file paths to their content.
+  */
+ interface Files extends _TygojaDict{}
+ /**
+  * Theme is a parsed and validated set of theme files. It is safe for concurrent use.
+  */
+ interface Theme {
+  settings: _TygojaDict
+  settingsSchema: Array<Setting>
+  assets: _TygojaDict // path (e.g. "/assets/app.css") -> content
+ }
+ interface Theme {
+  /**
+   * Templates returns all page templates sorted by precedence (the ones without a source first).
+   */
+  templates(): Array<(Template | undefined)>
+ }
+ interface Theme {
+  /**
+   * Template returns a single page template by its name.
+   */
+  template(name: string): (Template)
+ }
+ interface Theme {
+  /**
+   * Sections returns the schemas of the sections by their type.
+   */
+  sections(): _TygojaDict
+ }
+ interface Theme {
+  /**
+   * Blocks returns the schemas of the blocks by their type.
+   */
+  blocks(): _TygojaDict
+ }
+}
+
+/**
+ * Package llm implements a lightweight provider-agnostic LLM client
+ * (OpenAI, OpenAI-compatible, Anthropic, Gemini, etc.).
+ * 
+ * Example:
+ * 
+ * ```
+ * 	client, err := llm.NewAnthropic(apiKey, "claude-opus-5-5")
+ * 	if err != nil {
+ * 		return err
+ * 	}
+ * 	defer client.Close()
+ * 
+ * 	resp, err := client.Generate(ctx, &llm.Request{
+ * 		Messages: []llm.Message{llm.UserText("Hello!")},
+ * 	})
+ * 	if err != nil {
+ * 		return err
+ * 	}
+ * 
+ * 	fmt.Println(resp.Text())
+ * ```
+ */
+namespace llm {
+ /**
+  * BeforeRequestEvent is triggered before every Generate and Stream driver call.
+  * 
+  * Handlers could modify the Request or return an error to abort it.
+  */
+ type _ssStAGv = hook.Event
+ interface BeforeRequestEvent extends _ssStAGv {
+  client?: Client
+  context: context.Context
+  request?: Request
+  isStream: boolean
+ }
+ /**
+  * AfterResponseEvent is triggered after every Generate and Stream driver call.
+  * 
+  * For streams it is triggered once the stream ends (or it is closed)
+  * with the accumulated (possibly partial) Response.
+  * 
+  * e.Next() returns e.Error, so handlers could modify the Response
+  * or replace/clear the Error by returning a different value.
+  */
+ type _sMeVUfn = hook.Event
+ interface AfterResponseEvent extends _sMeVUfn {
+  client?: Client
+  context: context.Context
+  request?: Request
+  isStream: boolean
+  response?: Response // could be nil on error
+  error: Error
+  /**
+   * Duration is the elapsed time since the start of the request
+   * (for streams - until the stream end or close).
+   */
+  duration: time.Duration
+ }
+ /**
+  * Client is a provider-agnostic LLM client that wraps a provider [Driver].
+  */
+ interface Client {
+ }
+ interface Client {
+  /**
+   * Driver returns the underlying client driver.
+   */
+  driver(): Driver
+ }
+ interface Client {
+  /**
+   * Close releases any resources used by the client and its driver.
+   */
+  close(): void
+ }
+ interface Client {
+  /**
+   * OnBeforeRequest is a low level hook that is triggered before every
+   * [Client.Generate] and [Client.Stream] call.
+   * 
+   * It could be used for example to redact the request messages or to enforce budgets.
+   */
+  onBeforeRequest(): (hook.Hook<BeforeRequestEvent | undefined>)
+ }
+ interface Client {
+  /**
+   * OnAfterResponse is a low level hook that is triggered after every
+   * [Client.Generate] and [Client.Stream] call (including failed ones).
+   * 
+   * It could be used for example to log the tokens usage.
+   */
+  onAfterResponse(): (hook.Hook<AfterResponseEvent | undefined>)
+ }
+ interface Client {
+  /**
+   * Generate sends a single non-streaming request to the LLM provider.
+   * 
+   * Provider HTTP errors are returned as [*APIError].
+   */
+  generate(ctx: context.Context, req: Request): (Response)
+ }
+ interface Client {
+  /**
+   * Stream sends a streaming request to the LLM provider.
+   * 
+   * NB! Make sure to call `Close()` on the returned stream after you are done working with it.
+   * 
+   * Use [Accumulate] if you want to collect the stream events into a final [Response].
+   */
+  stream(ctx: context.Context, req: Request): Stream
+ }
+ interface Client {
+  /**
+   * Embed creates embedding vectors for the specified inputs.
+   * 
+   * Returns [ErrUnsupported] if the provider driver doesn't support embeddings.
+   */
+  embed(ctx: context.Context, req: EmbedRequest): (EmbedResponse)
+ }
+ interface Message extends _TygojaAny{}
+ interface Part extends _TygojaAny{}
+ interface Tool extends _TygojaAny{}
+ interface ToolChoice extends _TygojaAny{}
+ interface Usage extends _TygojaAny{}
+ interface StopReason extends _TygojaAny{}
+}
+
+namespace auth {
+ /**
+  * @todo refactor and consider replace with a plain struct
+  * 
+  * Provider defines a common interface for an OAuth2 client.
+  */
+ interface Provider {
+  [key:string]: any;
+  /**
+   * @todo temp backport
+   * 
+   * Order returns the sorting order of the provider usually used in the auth methods list response.
+   */
+  logo(): string
+  /**
+   * @todo temp backport
+   * 
+   * Order returns the sorting order of the provider usually used in the auth methods list response.
+   */
+  order(): number
+  /**
+   * Context returns the context associated with the provider (if any).
+   */
+  context(): context.Context
+  /**
+   * SetContext assigns the specified context to the current provider.
+   */
+  setContext(ctx: context.Context): void
+  /**
+   * PKCE indicates whether the provider can use the PKCE flow.
+   */
+  pkce(): boolean
+  /**
+   * SetPKCE toggles the state whether the provider can use the PKCE flow or not.
+   */
+  setPKCE(enable: boolean): void
+  /**
+   * DisplayName usually returns provider name as it is officially written
+   * and it could be used directly in the UI.
+   */
+  displayName(): string
+  /**
+   * SetDisplayName sets the provider's display name.
+   */
+  setDisplayName(displayName: string): void
+  /**
+   * Scopes returns the provider access permissions that will be requested.
+   */
+  scopes(): Array<string>
+  /**
+   * SetScopes sets the provider access permissions that will be requested later.
+   */
+  setScopes(scopes: Array<string>): void
+  /**
+   * ClientId returns the provider client's app ID.
+   */
+  clientId(): string
+  /**
+   * SetClientId sets the provider client's ID.
+   */
+  setClientId(clientId: string): void
+  /**
+   * ClientSecret returns the provider client's app secret.
+   */
+  clientSecret(): string
+  /**
+   * SetClientSecret sets the provider client's app secret.
+   */
+  setClientSecret(secret: string): void
+  /**
+   * RedirectURL returns the end address to redirect the user
+   * going through the OAuth flow.
+   */
+  redirectURL(): string
+  /**
+   * SetRedirectURL sets the provider's RedirectURL.
+   */
+  setRedirectURL(url: string): void
+  /**
+   * AuthURL returns the provider's authorization service url.
+   */
+  authURL(): string
+  /**
+   * SetAuthURL sets the provider's AuthURL.
+   */
+  setAuthURL(url: string): void
+  /**
+   * TokenURL returns the provider's token exchange service url.
+   */
+  tokenURL(): string
+  /**
+   * SetTokenURL sets the provider's TokenURL.
+   */
+  setTokenURL(url: string): void
+  /**
+   * UserInfoURL returns the provider's user info api url.
+   */
+  userInfoURL(): string
+  /**
+   * SetUserInfoURL sets the provider's UserInfoURL.
+   */
+  setUserInfoURL(url: string): void
+  /**
+   * Extra returns a shallow copy of any custom config data
+   * that the provider may need.
+   */
+  extra(): _TygojaDict
+  /**
+   * SetExtra updates the provider's custom config data.
+   */
+  setExtra(data: _TygojaDict): void
+  /**
+   * Client returns an http client using the provided token.
+   */
+  client(token: oauth2.Token): (any)
+  /**
+   * BuildAuthURL returns a URL to the provider's consent page
+   * that asks for permissions for the required scopes explicitly.
+   */
+  buildAuthURL(state: string, ...opts: oauth2.AuthCodeOption[]): string
+  /**
+   * FetchToken converts an authorization code to token.
+   */
+  fetchToken(code: string, ...opts: oauth2.AuthCodeOption[]): (oauth2.Token)
+  /**
+   * FetchRawUserInfo requests and marshalizes into `result` the
+   * the OAuth user api response.
+   */
+  fetchRawUserInfo(token: oauth2.Token): string|Array<number>
+  /**
+   * FetchAuthUser is similar to FetchRawUserInfo, but normalizes and
+   * marshalizes the user api response into a standardized AuthUser struct.
+   */
+  fetchAuthUser(token: oauth2.Token): (AuthUser)
+ }
+}
+
+namespace exec {
+ /**
+  * Cmd represents an external command being prepared or run.
+  * 
+  * A Cmd cannot be reused after calling its [Cmd.Start], [Cmd.Run],
+  * [Cmd.Output], or [Cmd.CombinedOutput] methods.
+  */
+ interface Cmd {
+  /**
+   * Path is the path of the command to run.
+   * 
+   * This is the only field that must be set to a non-zero
+   * value. If Path is relative, it is evaluated relative
+   * to Dir.
+   */
+  path: string
+  /**
+   * Args holds command line arguments, including the command as Args[0].
+   * If the Args field is empty or nil, Run uses {Path}.
+   * 
+   * In typical use, both Path and Args are set by calling Command.
+   */
+  args: Array<string>
+  /**
+   * Env specifies the environment of the process.
+   * Each entry is of the form "key=value".
+   * If Env is nil, the new process uses the current process's
+   * environment.
+   * If Env contains duplicate environment keys, only the last
+   * value in the slice for each duplicate key is used.
+   * As a special case on Windows, SYSTEMROOT is always added if
+   * missing and not explicitly set to the empty string.
+   * 
+   * See also the Dir field, which may set PWD in the environment.
+   */
+  env: Array<string>
+  /**
+   * Dir specifies the working directory of the command.
+   * If Dir is the empty string, Run runs the command in the
+   * calling process's current directory.
+   * 
+   * On Unix systems, the value of Dir also determines the
+   * child process's PWD environment variable if not otherwise
+   * specified. A Unix process represents its working directory
+   * not by name but as an implicit reference to a node in the
+   * file tree. So, if the child process obtains its working
+   * directory by calling a function such as C's getcwd, which
+   * computes the canonical name by walking up the file tree, it
+   * will not recover the original value of Dir if that value
+   * was an alias involving symbolic links. However, if the
+   * child process calls Go's [os.Getwd] or GNU C's
+   * get_current_dir_name, and the value of PWD is an alias for
+   * the current directory, those functions will return the
+   * value of PWD, which matches the value of Dir.
+   */
+  dir: string
+  /**
+   * Stdin specifies the process's standard input.
+   * 
+   * If Stdin is nil, the process reads from the null device (os.DevNull).
+   * 
+   * If Stdin is an *os.File, the process's standard input is connected
+   * directly to that file.
+   * 
+   * Otherwise, during the execution of the command a separate
+   * goroutine reads from Stdin and delivers that data to the command
+   * over a pipe. In this case, Wait does not complete until the goroutine
+   * stops copying, either because it has reached the end of Stdin
+   * (EOF or a read error), or because writing to the pipe returned an error,
+   * or because a nonzero WaitDelay was set and expired.
+   * 
+   * Regardless of WaitDelay, Wait can block until a Read from
+   * Stdin completes. If you need to use a blocking io.Reader,
+   * use the StdinPipe method to get a pipe, copy from the Reader
+   * to the pipe, and arrange to close the Reader after Wait returns.
+   */
+  stdin: io.Reader
+  /**
+   * Stdout and Stderr specify the process's standard output and error.
+   * 
+   * If either is nil, Run connects the corresponding file descriptor
+   * to the null device (os.DevNull).
+   * 
+   * If either is an *os.File, the corresponding output from the process
+   * is connected directly to that file.
+   * 
+   * Otherwise, during the execution of the command a separate goroutine
+   * reads from the process over a pipe and delivers that data to the
+   * corresponding Writer. In this case, Wait does not complete until the
+   * goroutine reaches EOF or encounters an error or a nonzero WaitDelay
+   * expires.
+   * 
+   * Regardless of WaitDelay, Wait can block until a Write to
+   * Stdout or Stderr completes. If you need to use a blocking io.Writer,
+   * use the StdoutPipe or StderrPipe method to get a pipe,
+   * copy from the pipe to the Writer, and arrange to close the
+   * Writer after Wait returns.
+   * 
+   * If Stdout and Stderr are the same writer, and have a type that can
+   * be compared with ==, at most one goroutine at a time will call Write.
+   */
+  stdout: io.Writer
+  stderr: io.Writer
+  /**
+   * ExtraFiles specifies additional open files to be inherited by the
+   * new process. It does not include standard input, standard output, or
+   * standard error. If non-nil, entry i becomes file descriptor 3+i.
+   * 
+   * ExtraFiles is not supported on Windows.
+   */
+  extraFiles: Array<(os.File | undefined)>
+  /**
+   * SysProcAttr holds optional, operating system-specific attributes.
+   * Run passes it to os.StartProcess as the os.ProcAttr's Sys field.
+   */
+  sysProcAttr?: syscall.SysProcAttr
+  /**
+   * Process is the underlying process, once started.
+   */
+  process?: os.Process
+  /**
+   * ProcessState contains information about an exited process.
+   * If the process was started successfully, Wait or Run will
+   * populate its ProcessState when the command completes.
+   */
+  processState?: os.ProcessState
+  err: Error // LookPath error, if any.
+  /**
+   * If Cancel is non-nil, the command must have been created with
+   * CommandContext and Cancel will be called when the command's
+   * Context is done. By default, CommandContext sets Cancel to
+   * call the Kill method on the command's Process.
+   * 
+   * Typically a custom Cancel will send a signal to the command's
+   * Process, but it may instead take other actions to initiate cancellation,
+   * such as closing a stdin or stdout pipe or sending a shutdown request on a
+   * network socket.
+   * 
+   * If the command exits with a success status after Cancel is
+   * called, and Cancel does not return an error equivalent to
+   * os.ErrProcessDone, then Wait and similar methods will return a non-nil
+   * error: either an error wrapping the one returned by Cancel,
+   * or the error from the Context.
+   * (If the command exits with a non-success status, or Cancel
+   * returns an error that wraps os.ErrProcessDone, Wait and similar methods
+   * continue to return the command's usual exit status.)
+   * 
+   * If Cancel is set to nil, nothing will happen immediately when the command's
+   * Context is done, but a nonzero WaitDelay will still take effect. That may
+   * be useful, for example, to work around deadlocks in commands that do not
+   * support shutdown signals but are expected to always finish quickly.
+   * 
+   * Cancel will not be called if Start returns a non-nil error.
+   */
+  cancel: () => void
+  /**
+   * If WaitDelay is non-zero, it bounds the time spent waiting on two sources
+   * of unexpected delay in Wait: a child process that fails to exit after the
+   * associated Context is canceled, and a child process that exits but leaves
+   * its I/O pipes unclosed.
+   * 
+   * The WaitDelay timer starts when either the associated Context is done or a
+   * call to Wait observes that the child process has exited, whichever occurs
+   * first. When the delay has elapsed, the command shuts down the child process
+   * and/or its I/O pipes.
+   * 
+   * If the child process has failed to exit — perhaps because it ignored or
+   * failed to receive a shutdown signal from a Cancel function, or because no
+   * Cancel function was set — then it will be terminated using os.Process.Kill.
+   * 
+   * Then, if the I/O pipes communicating with the child process are still open,
+   * those pipes are closed in order to unblock any goroutines currently blocked
+   * on Read or Write calls.
+   * 
+   * If pipes are closed due to WaitDelay, no Cancel call has occurred,
+   * and the command has otherwise exited with a successful status, Wait and
+   * similar methods will return ErrWaitDelay instead of nil.
+   * 
+   * If WaitDelay is zero (the default), I/O pipes will be read until EOF,
+   * which might not occur until orphaned subprocesses of the command have
+   * also closed their descriptors for the pipes.
+   */
+  waitDelay: time.Duration
+ }
+ interface Cmd {
+  /**
+   * String returns a human-readable description of c.
+   * It is intended only for debugging.
+   * In particular, it is not suitable for use as input to a shell.
+   * The output of String may vary across Go releases.
+   */
+  string(): string
+ }
+ interface Cmd {
+  /**
+   * Run starts the specified command and waits for it to complete.
+   * 
+   * The returned error is nil if the command runs, has no problems
+   * copying stdin, stdout, and stderr, and exits with a zero exit
+   * status.
+   * 
+   * If the command starts but does not complete successfully, the error is of
+   * type [*ExitError]. Other error types may be returned for other situations.
+   * 
+   * If the calling goroutine has locked the operating system thread
+   * with [runtime.LockOSThread] and modified any inheritable OS-level
+   * thread state (for example, Linux or Plan 9 name spaces), the new
+   * process will inherit the caller's thread state.
+   */
+  run(): void
+ }
+ interface Cmd {
+  /**
+   * Start starts the specified command but does not wait for it to complete.
+   * 
+   * If Start returns successfully, the c.Process field will be set.
+   * 
+   * After a successful call to Start the [Cmd.Wait] method must be called in
+   * order to release associated system resources.
+   */
+  start(): void
+ }
+ interface Cmd {
+  /**
+   * Wait waits for the command to exit and waits for any copying to
+   * stdin or copying from stdout or stderr to complete.
+   * 
+   * The command must have been started by [Cmd.Start].
+   * 
+   * The returned error is nil if the command runs, has no problems
+   * copying stdin, stdout, and stderr, and exits with a zero exit
+   * status.
+   * 
+   * If the command fails to run or doesn't complete successfully, the
+   * error is of type [*ExitError]. Other error types may be
+   * returned for I/O problems.
+   * 
+   * If any of c.Stdin, c.Stdout or c.Stderr are not an [*os.File], Wait also waits
+   * for the respective I/O loop copying to or from the process to complete.
+   * 
+   * Wait must not be called concurrently from multiple goroutines.
+   * A custom Cmd.Cancel function should not call Wait.
+   * 
+   * Wait releases any resources associated with the [Cmd].
+   */
+  wait(): void
+ }
+ interface Cmd {
+  /**
+   * Output runs the command and returns its standard output.
+   * Any returned error will usually be of type [*ExitError].
+   * If c.Stderr was nil and the returned error is of type
+   * [*ExitError], Output populates the Stderr field of the
+   * returned error.
+   */
+  output(): string|Array<number>
+ }
+ interface Cmd {
+  /**
+   * CombinedOutput runs the command and returns its combined standard
+   * output and standard error.
+   */
+  combinedOutput(): string|Array<number>
+ }
+ interface Cmd {
+  /**
+   * StdinPipe returns a pipe that will be connected to the command's
+   * standard input when the command starts.
+   * The pipe will be closed automatically after [Cmd.Wait] sees the command exit.
+   * A caller need only call Close to force the pipe to close sooner.
+   * For example, if the command being run will not exit until standard input
+   * is closed, the caller must close the pipe.
+   */
+  stdinPipe(): io.WriteCloser
+ }
+ interface Cmd {
+  /**
+   * StdoutPipe returns a pipe that will be connected to the command's
+   * standard output when the command starts.
+   * 
+   * [Cmd.Wait] will close the pipe after seeing the command exit, so most callers
+   * need not close the pipe themselves. It is thus incorrect to call Wait
+   * before all reads from the pipe have completed.
+   * For the same reason, it is incorrect to call [Cmd.Run] when using StdoutPipe.
+   * See the example for idiomatic usage.
+   */
+  stdoutPipe(): io.ReadCloser
+ }
+ interface Cmd {
+  /**
+   * StderrPipe returns a pipe that will be connected to the command's
+   * standard error when the command starts.
+   * 
+   * [Cmd.Wait] will close the pipe after seeing the command exit, so most callers
+   * need not close the pipe themselves. It is thus incorrect to call Wait
+   * before all reads from the pipe have completed.
+   * For the same reason, it is incorrect to use [Cmd.Run] when using StderrPipe.
+   * See the StdoutPipe example for idiomatic usage.
+   */
+  stderrPipe(): io.ReadCloser
+ }
+ interface Cmd {
+  /**
+   * Environ returns a copy of the environment in which the command would be run
+   * as it is currently configured.
+   */
+  environ(): Array<string>
+ }
+}
+
+/**
+ * Package posthog decodes the capture requests of the PostHog SDKs
+ * (posthog-js, posthog-node, posthog-python, etc.) into analytics events.
+ */
+namespace posthog {
+ /**
+  * Event is a decoded capture event.
+  */
+ type _swSgVaV = store.Event
+ interface Event extends _swSgVaV {
+  /**
+   * Set and SetOnce are the person properties to update.
+   */
+  set: _TygojaDict
+  setOnce: _TygojaDict
+  /**
+   * MergeID is an optional other distinct id of the same person.
+   */
+  mergeID: string
+  /**
+   * Personless indicates that the event must not create or change a person.
+   */
+  personless: boolean
+ }
+ interface Event {
+  /**
+   * ChangesPerson reports whether the event has person related changes.
+   */
+  changesPerson(): boolean
+ }
+ interface Event {
+  /**
+   * SetIP sets or removes the "$ip" property of the event.
+   */
+  setIP(ip: string, capture: boolean): void
+ }
+}
+
+namespace subscriptions {
+ /**
+  * Broker defines a struct for managing subscriptions clients.
+  */
+ interface Broker {
+ }
+ interface Broker {
+  /**
+   * Clients returns a shallow copy of all registered clients indexed
+   * with their connection id.
+   */
+  clients(): _TygojaDict
+ }
+ interface Broker {
+  /**
+   * ChunkedClients splits the current clients into a chunked slice.
+   */
+  chunkedClients(chunkSize: number): Array<Array<Client>>
+ }
+ interface Broker {
+  /**
+   * TotalClients returns the total number of registered clients.
+   */
+  totalClients(): number
+ }
+ interface Broker {
+  /**
+   * ClientById finds a registered client by its id.
+   * 
+   * Returns non-nil error when client with clientId is not registered.
+   */
+  clientById(clientId: string): Client
+ }
+ interface Broker {
+  /**
+   * Register adds a new client to the broker instance.
+   */
+  register(client: Client): void
+ }
+ interface Broker {
+  /**
+   * Unregister removes a single client by its id and marks it as discarded.
+   * 
+   * If client with clientId doesn't exist, this method does nothing.
+   */
+  unregister(clientId: string): void
+ }
+ /**
+  * Client is an interface for a generic subscription client.
+  */
+ interface Client {
+  [key:string]: any;
+  /**
+   * Id Returns the unique id of the client.
+   */
+  id(): string
+  /**
+   * Channel returns the client's communication channel.
+   * 
+   * NB! The channel shouldn't be used after calling Discard().
+   */
+  channel(): undefined
+  /**
+   * Subscriptions returns a shallow copy of the client subscriptions matching the prefixes.
+   * If no prefix is specified, returns all subscriptions.
+   */
+  subscriptions(...prefixes: string[]): _TygojaDict
+  /**
+   * Subscribe subscribes the client to the provided subscriptions list.
+   * 
+   * Each subscription can also have "options" (json serialized SubscriptionOptions) as query parameter.
+   * 
+   * Example:
+   * 
+   * ```
+   * 	Subscribe(
+   * 	    "subscriptionA",
+   * 	    `subscriptionB?options={"query":{"a":1},"headers":{"x_token":"abc"}}`,
+   * 	)
+   * ```
+   */
+  subscribe(...subs: string[]): void
+  /**
+   * Unsubscribe unsubscribes the client from the provided subscriptions list.
+   */
+  unsubscribe(...subs: string[]): void
+  /**
+   * HasSubscription checks if the client is subscribed to `sub`.
+   */
+  hasSubscription(sub: string): boolean
+  /**
+   * Set stores any value to the client's context.
+   */
+  set(key: string, value: any): void
+  /**
+   * Unset removes a single value from the client's context.
+   */
+  unset(key: string): void
+  /**
+   * Get retrieves the key value from the client's context.
+   */
+  get(key: string): any
+  /**
+   * Discard marks the client as "discarded" (and closes its channel),
+   * meaning that it shouldn't be used anymore for sending new messages.
+   * 
+   * It is safe to call Discard() multiple times.
+   */
+  discard(): void
+  /**
+   * IsDiscarded indicates whether the client has been "discarded"
+   * and should no longer be used.
+   */
+  isDiscarded(): boolean
+  /**
+   * Send sends the specified message to the client's channel (if not discarded).
+   */
+  send(m: Message): void
+ }
+ /**
+  * Message defines a client's channel data.
+  */
+ interface Message {
+  name: string
+  data: string|Array<number>
+ }
+ interface Message {
+  /**
+   * WriteSSE writes the current message in a SSE format into the provided writer.
+   * 
+   * For example, writing to a router.Event:
+   * 
+   * ```
+   * 	m := Message{Name: "users/create", Data: []byte{...}}
+   * 	m.WriteSSE(e.Response, "yourEventId")
+   * 	e.Flush()
+   * ```
+   */
+  writeSSE(w: io.Writer, eventId: string): void
+ }
+}
+
+namespace mailer {
+ /**
+  * Message defines a generic email message struct.
+  */
+ interface Message {
+  from: { address: string; name?: string; }
+  to: Array<{ address: string; name?: string; }>
+  bcc: Array<{ address: string; name?: string; }>
+  cc: Array<{ address: string; name?: string; }>
+  subject: string
+  html: string
+  text: string
+  headers: _TygojaDict
+  attachments: _TygojaDict
+  inlineAttachments: _TygojaDict
+ }
+ /**
+  * Mailer defines a base mail client interface.
+  */
+ interface Mailer {
+  [key:string]: any;
+  /**
+   * Send sends an email with the provided Message.
+   */
+  send(message: Message): void
+ }
+}
+
 namespace sync {
  // @ts-ignore
  import isync = sync
@@ -30301,15 +31347,6 @@ namespace sync {
  }
  // @ts-ignore
  import rtatomic = atomic
-}
-
-namespace io {
- /**
-  * WriteCloser is the interface that groups the basic Write and Close methods.
-  */
- interface WriteCloser {
-  [key:string]: any;
- }
 }
 
 namespace syscall {
@@ -30369,24 +31406,342 @@ namespace time {
  }
 }
 
-namespace fs {
-}
-
 namespace context {
 }
 
-namespace net {
+namespace io {
  /**
-  * Addr represents a network end point address.
-  * 
-  * The two methods [Addr.Network] and [Addr.String] conventionally return strings
-  * that can be passed as the arguments to [Dial], but the exact form
-  * and meaning of the strings is up to the implementation.
+  * WriteCloser is the interface that groups the basic Write and Close methods.
   */
- interface Addr {
+ interface WriteCloser {
   [key:string]: any;
-  network(): string // name of the network (for example, "tcp", "udp")
-  string(): string // string form of address (for example, "192.0.2.1:25", "[2001:db8::1]:80")
+ }
+}
+
+namespace fs {
+}
+
+/**
+ * Package jsontext implements syntactic processing of JSON
+ * as specified in RFC 4627, RFC 7159, RFC 7493, RFC 8259, and RFC 8785.
+ * JSON is a simple data interchange format that can represent
+ * primitive data types such as booleans, strings, and numbers,
+ * in addition to structured data types such as objects and arrays.
+ * 
+ * The [Encoder] and [Decoder] types are used to encode or decode
+ * a stream of JSON tokens or values.
+ * 
+ * # Tokens and Values
+ * 
+ * A JSON token refers to the basic structural elements of JSON:
+ * 
+ * ```
+ *   - a JSON literal (i.e., null, true, or false)
+ *   - a JSON string (e.g., "hello, world!")
+ *   - a JSON number (e.g., 123.456)
+ *   - a begin or end delimiter for a JSON object (i.e., '{' or '}')
+ *   - a begin or end delimiter for a JSON array (i.e., '[' or ']')
+ * ```
+ * 
+ * A JSON token is represented by the [Token] type in Go. Technically,
+ * there are two additional structural characters (i.e., ':' and ','),
+ * but there is no [Token] representation for them since their presence
+ * can be inferred by the structure of the JSON grammar itself.
+ * For example, there must always be an implicit colon between
+ * the name and value of a JSON object member.
+ * 
+ * A JSON value refers to a complete unit of JSON data:
+ * 
+ * ```
+ *   - a JSON literal, string, or number
+ *   - a JSON object (e.g., `{"name":"value"}`)
+ *   - a JSON array (e.g., `[1,2,3]`)
+ * ```
+ * 
+ * A JSON value is represented by the [Value] type in Go and is a []byte
+ * containing the raw textual representation of the value. There is some overlap
+ * between tokens and values as both contain literals, strings, and numbers.
+ * However, only a value can represent the entirety of a JSON object or array.
+ * 
+ * The [Encoder] and [Decoder] types contain methods to read or write the next
+ * [Token] or [Value] in a sequence. They maintain a state machine to validate
+ * whether the sequence of JSON tokens and/or values produces valid JSON.
+ * [Options] may be passed to the [NewEncoder] or [NewDecoder] constructors
+ * to configure the behavior of encoding and decoding.
+ * 
+ * # Terminology
+ * 
+ * The terms "encode" and "decode" are used for syntactic functionality
+ * that is concerned with processing JSON based on its grammar, and
+ * the terms "marshal" and "unmarshal" are used for semantic functionality
+ * that determines the meaning of JSON values as Go values and vice versa.
+ * This package deals with JSON syntax,
+ * while [encoding/json/v2] deals with JSON semantics.
+ * The goal is to provide a clear distinction between functionality that
+ * is purely concerned with encoding versus that of marshaling.
+ * For example, one can directly encode a stream of JSON tokens without
+ * needing to marshal a concrete Go value representing them.
+ * Similarly, one can decode a stream of JSON tokens without
+ * needing to unmarshal them into a concrete Go value.
+ * 
+ * This package uses JSON terminology when discussing JSON, which may differ
+ * from related concepts in Go or elsewhere in computing literature.
+ * 
+ * ```
+ *   - a JSON "object" refers to an unordered collection of name/value members.
+ *   - a JSON "array" refers to an ordered sequence of elements.
+ *   - a JSON "value" refers to either a literal (i.e., null, false, or true),
+ *     string, number, object, or array.
+ * ```
+ * 
+ * See RFC 8259 for more information.
+ * 
+ * # Specifications
+ * 
+ * Relevant specifications include RFC 4627, RFC 7159, RFC 7493, RFC 8259,
+ * and RFC 8785. Each RFC is generally a stricter subset of another RFC.
+ * In increasing order of strictness:
+ * 
+ * ```
+ *   - RFC 4627 and RFC 7159 do not require (but recommend) the use of UTF-8
+ *     and also do not require (but recommend) that object names be unique.
+ *   - RFC 8259 requires the use of UTF-8,
+ *     but does not require (but recommends) that object names be unique.
+ *   - RFC 7493 requires the use of UTF-8
+ *     and also requires that object names be unique.
+ *   - RFC 8785 defines a canonical representation. It requires the use of UTF-8
+ *     and also requires that object names be unique and in a specific ordering.
+ *     It specifies exactly how strings and numbers must be formatted.
+ * ```
+ * 
+ * The primary difference between RFC 4627 and RFC 7159 is that the former
+ * restricted top-level values to only JSON objects and arrays, while
+ * RFC 7159 and subsequent RFCs permit top-level values to additionally be
+ * JSON nulls, booleans, strings, or numbers.
+ * 
+ * By default, this package operates on RFC 7493, but can be configured
+ * to operate according to the other RFC specifications.
+ * RFC 7493 is a stricter subset of RFC 8259 and fully compliant with it.
+ * In particular, it makes specific choices about behavior that RFC 8259
+ * leaves as undefined in order to ensure greater interoperability.
+ * 
+ * # Security Considerations
+ * 
+ * See the "Security Considerations" section in [encoding/json/v2].
+ */
+namespace jsontext {
+ /**
+  * Value represents a single raw JSON value, which may be one of the following:
+  * ```
+  *   - a JSON literal (i.e., null, true, or false)
+  *   - a JSON string (e.g., "hello, world!")
+  *   - a JSON number (e.g., 123.456)
+  *   - an entire JSON object (e.g., {"fizz":"buzz"} )
+  *   - an entire JSON array (e.g., [1,2,3] )
+  * ```
+  * 
+  * Value can represent entire array or object values, while [Token] cannot.
+  * Value may contain leading and/or trailing whitespace.
+  */
+ interface Value extends Array<number>{}
+ interface Value {
+  /**
+   * Clone returns a copy of v.
+   */
+  clone(): Value
+ }
+ interface Value {
+  /**
+   * String returns the string formatting of v.
+   */
+  string(): string
+ }
+ interface Value {
+  /**
+   * IsValid reports whether the raw JSON value is syntactically valid
+   * according to the specified options.
+   * 
+   * By default (if no options are specified), it validates according to RFC 7493.
+   * It verifies whether the input is properly encoded as UTF-8,
+   * that escape sequences within strings decode to valid Unicode codepoints, and
+   * that all names in each object are unique.
+   * It does not verify whether numbers are representable within the limits
+   * of any common numeric type (e.g., float64, int64, or uint64).
+   * 
+   * Relevant options include:
+   * ```
+   *   - [AllowDuplicateNames]
+   *   - [AllowInvalidUTF8]
+   * ```
+   * 
+   * All other options are ignored.
+   */
+  isValid(...opts: Options[]): boolean
+ }
+ interface Value {
+  /**
+   * Format formats the raw JSON value in place.
+   * 
+   * By default (if no options are specified), it validates according to RFC 7493
+   * and produces the minimal JSON representation, where
+   * all whitespace is elided and JSON strings use the shortest encoding.
+   * 
+   * Relevant options include:
+   * ```
+   *   - [AllowDuplicateNames]
+   *   - [AllowInvalidUTF8]
+   *   - [EscapeForHTML]
+   *   - [EscapeForJS]
+   *   - [PreserveRawStrings]
+   *   - [CanonicalizeRawInts]
+   *   - [CanonicalizeRawFloats]
+   *   - [ReorderRawObjects]
+   *   - [SpaceAfterColon]
+   *   - [SpaceAfterComma]
+   *   - [Multiline]
+   *   - [WithIndent]
+   *   - [WithIndentPrefix]
+   * ```
+   * 
+   * All other options are ignored.
+   * 
+   * It is guaranteed to succeed if the value is valid according to the same options.
+   * If the value is already formatted, then the buffer is not mutated.
+   */
+  format(...opts: Options[]): void
+ }
+ interface Value {
+  /**
+   * Compact removes all whitespace from the raw JSON value.
+   * 
+   * It does not reformat JSON strings or numbers to use any other representation.
+   * To maximize the set of JSON values that can be formatted,
+   * it permits values with duplicate names and invalid UTF-8.
+   * 
+   * Compact is equivalent to calling [Value.Format] with the following options:
+   * ```
+   *   - [AllowDuplicateNames](true)
+   *   - [AllowInvalidUTF8](true)
+   *   - [PreserveRawStrings](true)
+   * ```
+   * 
+   * Any options specified by the caller are applied after the initial set
+   * and may deliberately override prior options.
+   */
+  compact(...opts: Options[]): void
+ }
+ interface Value {
+  /**
+   * Indent reformats the whitespace in the raw JSON value so that each element
+   * in a JSON object or array begins on an indented line according to the nesting.
+   * 
+   * It does not reformat JSON strings or numbers to use any other representation.
+   * To maximize the set of JSON values that can be formatted,
+   * it permits values with duplicate names and invalid UTF-8.
+   * 
+   * Indent is equivalent to calling [Value.Format] with the following options:
+   * ```
+   *   - [AllowDuplicateNames](true)
+   *   - [AllowInvalidUTF8](true)
+   *   - [PreserveRawStrings](true)
+   *   - [Multiline](true)
+   * ```
+   * 
+   * Any options specified by the caller are applied after the initial set
+   * and may deliberately override prior options.
+   */
+  indent(...opts: Options[]): void
+ }
+ interface Value {
+  /**
+   * Canonicalize canonicalizes the raw JSON value according to the
+   * JSON Canonicalization Scheme (JCS) as defined by RFC 8785.
+   * Canonicalization produces a JSON value with the same meaning as the original,
+   * but is stable in the sense that calling Canonicalize on a canonicalized
+   * value does nothing.
+   * 
+   * JSON strings are formatted to use their minimal representation,
+   * JSON numbers are formatted as double precision numbers according
+   * to some stable serialization algorithm.
+   * JSON object members are sorted in ascending order by name.
+   * All whitespace is removed.
+   * 
+   * Canonicalize is equivalent to calling [Value.Format] with the following options:
+   * ```
+   *   - [CanonicalizeRawInts](true)
+   *   - [CanonicalizeRawFloats](true)
+   *   - [ReorderRawObjects](true)
+   * ```
+   * 
+   * Any options specified by the caller are applied after the initial set
+   * and may deliberately override prior options.
+   * 
+   * Note that JCS treats all JSON numbers as IEEE 754 double precision numbers.
+   * Any numbers with precision beyond what is representable by that form
+   * will lose their precision when canonicalized. For example, integer values
+   * beyond ±2⁵³ will lose their precision. To preserve the original representation
+   * of JSON integers, additionally set [CanonicalizeRawInts] to false:
+   * 
+   * ```
+   * 	v.Canonicalize(jsontext.CanonicalizeRawInts(false))
+   * ```
+   */
+  canonicalize(...opts: Options[]): void
+ }
+ interface Value {
+  /**
+   * MarshalJSON returns v as the JSON encoding of v.
+   * It performs no validation.
+   * If v is nil, then this returns a JSON null.
+   */
+  marshalJSON(): string|Array<number>
+ }
+ interface Value {
+  /**
+   * UnmarshalJSON sets v as the JSON encoding of b.
+   * It stores a copy of the provided raw JSON input without any validation.
+   */
+  unmarshalJSON(b: string|Array<number>): void
+ }
+ interface Value {
+  /**
+   * Kind returns the starting token kind.
+   * For a valid value, this will never include [KindEndObject] or [KindEndArray].
+   */
+  kind(): Kind
+ }
+}
+
+namespace cron {
+ /**
+  * Job defines a single registered cron job.
+  */
+ interface Job {
+ }
+ interface Job {
+  /**
+   * Id returns the cron job id.
+   */
+  id(): string
+ }
+ interface Job {
+  /**
+   * Expression returns the plain cron job schedule expression.
+   */
+  expression(): string
+ }
+ interface Job {
+  /**
+   * Run runs the cron job function.
+   */
+  run(): void
+ }
+ interface Job {
+  /**
+   * MarshalJSON implements [json.Marshaler] and export the current
+   * jobs data into valid JSON.
+   */
+  marshalJSON(): string|Array<number>
  }
 }
 
@@ -30607,6 +31962,24 @@ namespace url {
  }
 }
 
+namespace types {
+}
+
+namespace net {
+ /**
+  * Addr represents a network end point address.
+  * 
+  * The two methods [Addr.Network] and [Addr.String] conventionally return strings
+  * that can be passed as the arguments to [Dial], but the exact form
+  * and meaning of the strings is up to the implementation.
+  */
+ interface Addr {
+  [key:string]: any;
+  network(): string // name of the network (for example, "tcp", "udp")
+  string(): string // string form of address (for example, "192.0.2.1:25", "[2001:db8::1]:80")
+ }
+}
+
 namespace jwt {
  interface Parser {
  }
@@ -30652,8 +32025,8 @@ namespace jwt {
   * NumericDate represents a JSON numeric date value, as referenced at
   * https://datatracker.ietf.org/doc/html/rfc7519#section-2.
   */
- type _snTYeqh = time.Time
- interface NumericDate extends _snTYeqh {
+ type _sAwNVBb = time.Time
+ interface NumericDate extends _sAwNVBb {
  }
  interface NumericDate {
   /**
@@ -30682,224 +32055,6 @@ namespace jwt {
  }
  interface ClaimStrings {
   marshalJSON(): string|Array<number>
- }
-}
-
-namespace store {
-}
-
-namespace subscriptions {
-}
-
-namespace sql {
- /**
-  * IsolationLevel is the transaction isolation level used in [TxOptions].
-  */
- interface IsolationLevel extends Number{}
- interface IsolationLevel {
-  /**
-   * String returns the name of the transaction isolation level.
-   */
-  string(): string
- }
- /**
-  * DBStats contains database statistics.
-  */
- interface DBStats {
-  maxOpenConnections: number // Maximum number of open connections to the database.
-  /**
-   * Pool Status
-   */
-  openConnections: number // The number of established connections both in use and idle.
-  inUse: number // The number of connections currently in use.
-  idle: number // The number of idle connections.
-  /**
-   * Counters
-   */
-  waitCount: number // The total number of connections waited for.
-  waitDuration: time.Duration // The total time blocked waiting for a new connection.
-  maxIdleClosed: number // The total number of connections closed due to SetMaxIdleConns.
-  maxIdleTimeClosed: number // The total number of connections closed due to SetConnMaxIdleTime.
-  maxLifetimeClosed: number // The total number of connections closed due to SetConnMaxLifetime.
- }
- /**
-  * Conn represents a single database connection rather than a pool of database
-  * connections. Prefer running queries from [DB] unless there is a specific
-  * need for a continuous single database connection.
-  * 
-  * A Conn must call [Conn.Close] to return the connection to the database pool
-  * and may do so concurrently with a running query.
-  * 
-  * After a call to [Conn.Close], all operations on the
-  * connection fail with [ErrConnDone].
-  */
- interface Conn {
- }
- interface Conn {
-  /**
-   * PingContext verifies the connection to the database is still alive.
-   */
-  pingContext(ctx: context.Context): void
- }
- interface Conn {
-  /**
-   * ExecContext executes a query without returning any rows.
-   * The args are for any placeholder parameters in the query.
-   */
-  execContext(ctx: context.Context, query: string, ...args: any[]): Result
- }
- interface Conn {
-  /**
-   * QueryContext executes a query that returns rows, typically a SELECT.
-   * The args are for any placeholder parameters in the query.
-   */
-  queryContext(ctx: context.Context, query: string, ...args: any[]): (Rows)
- }
- interface Conn {
-  /**
-   * QueryRowContext executes a query that is expected to return at most one row.
-   * QueryRowContext always returns a non-nil value. Errors are deferred until
-   * the [*Row.Scan] method is called.
-   * If the query selects no rows, the [*Row.Scan] will return [ErrNoRows].
-   * Otherwise, the [*Row.Scan] scans the first selected row and discards
-   * the rest.
-   */
-  queryRowContext(ctx: context.Context, query: string, ...args: any[]): (Row)
- }
- interface Conn {
-  /**
-   * PrepareContext creates a prepared statement for later queries or executions.
-   * Multiple queries or executions may be run concurrently from the
-   * returned statement.
-   * The caller must call the statement's [*Stmt.Close] method
-   * when the statement is no longer needed.
-   * 
-   * The provided context is used for the preparation of the statement, not for the
-   * execution of the statement.
-   */
-  prepareContext(ctx: context.Context, query: string): (Stmt)
- }
- interface Conn {
-  /**
-   * Raw executes f exposing the underlying driver connection for the
-   * duration of f. The driverConn must not be used outside of f.
-   * 
-   * Once f returns and err is not [driver.ErrBadConn], the [Conn] will continue to be usable
-   * until [Conn.Close] is called.
-   */
-  raw(f: (driverConn: any) => void): void
- }
- interface Conn {
-  /**
-   * BeginTx starts a transaction.
-   * 
-   * The provided context is used until the transaction is committed or rolled back.
-   * If the context is canceled, the sql package will roll back
-   * the transaction. [Tx.Commit] will return an error if the context provided to
-   * BeginTx is canceled.
-   * 
-   * The provided [TxOptions] is optional and may be nil if defaults should be used.
-   * If a non-default isolation level is used that the driver doesn't support,
-   * an error will be returned.
-   */
-  beginTx(ctx: context.Context, opts: TxOptions): (Tx)
- }
- interface Conn {
-  /**
-   * Close returns the connection to the connection pool.
-   * All operations after a Close will return with [ErrConnDone].
-   * Close is safe to call concurrently with other operations and will
-   * block until all other operations finish. It may be useful to first
-   * cancel any used context and then call close directly after.
-   */
-  close(): void
- }
- /**
-  * ColumnType contains the name and type of a column.
-  */
- interface ColumnType {
- }
- interface ColumnType {
-  /**
-   * Name returns the name or alias of the column.
-   */
-  name(): string
- }
- interface ColumnType {
-  /**
-   * Length returns the column type length for variable length column types such
-   * as text and binary field types. If the type length is unbounded the value will
-   * be [math.MaxInt64] (any database limits will still apply).
-   * If the column type is not variable length, such as an int, or if not supported
-   * by the driver ok is false.
-   */
-  length(): [number, boolean]
- }
- interface ColumnType {
-  /**
-   * DecimalSize returns the scale and precision of a decimal type.
-   * If not applicable or if not supported ok is false.
-   */
-  decimalSize(): [number, number, boolean]
- }
- interface ColumnType {
-  /**
-   * ScanType returns a Go type suitable for scanning into using [Rows.Scan].
-   * If a driver does not support this property ScanType will return
-   * the type of an empty interface.
-   */
-  scanType(): any
- }
- interface ColumnType {
-  /**
-   * Nullable reports whether the column may be null.
-   * If a driver does not support this property ok will be false.
-   */
-  nullable(): [boolean, boolean]
- }
- interface ColumnType {
-  /**
-   * DatabaseTypeName returns the database system name of the column type. If an empty
-   * string is returned, then the driver type name is not supported.
-   * Consult your driver documentation for a list of driver data types. [ColumnType.Length] specifiers
-   * are not included.
-   * Common type names include "VARCHAR", "TEXT", "NVARCHAR", "DECIMAL", "BOOL",
-   * "INT", and "BIGINT".
-   */
-  databaseTypeName(): string
- }
- /**
-  * Row is the result of calling [DB.QueryRow] to select a single row.
-  */
- interface Row {
- }
- interface Row {
-  /**
-   * Scan copies the columns from the matched row into the values
-   * pointed at by dest. See the documentation on [Rows.Scan] for details.
-   * If more than one row matches the query,
-   * Scan uses the first row and discards the rest. If no row matches
-   * the query, Scan returns [ErrNoRows].
-   */
-  scan(...dest: any[]): void
- }
- interface Row {
-  /**
-   * Err provides a way for wrapping packages to check for
-   * query errors without calling [Row.Scan].
-   * Err returns the error, if any, that was encountered while running the query.
-   * If this error is not nil, this error will also be returned from [Row.Scan].
-   */
-  err(): void
- }
-}
-
-namespace hook {
- /**
-  * wrapped local Hook embedded struct to limit the public API surface.
-  */
- type _saCARrU<T> = Hook<T>
- interface mainHook<T> extends _saCARrU<T> {
  }
 }
 
@@ -31664,6 +32819,18 @@ namespace http {
  }
 }
 
+namespace store {
+}
+
+namespace hook {
+ /**
+  * wrapped local Hook embedded struct to limit the public API surface.
+  */
+ type _sUjwFyf<T> = Hook<T>
+ interface mainHook<T> extends _sUjwFyf<T> {
+ }
+}
+
 namespace llm {
  interface Driver extends _TygojaAny{}
  interface Stream extends _TygojaAny{}
@@ -31671,9 +32838,6 @@ namespace llm {
  interface Response extends _TygojaAny{}
  interface EmbedRequest extends _TygojaAny{}
  interface EmbedResponse extends _TygojaAny{}
-}
-
-namespace types {
 }
 
 /**
@@ -31808,6 +32972,209 @@ namespace auth {
  }
 }
 
+namespace sql {
+ /**
+  * IsolationLevel is the transaction isolation level used in [TxOptions].
+  */
+ interface IsolationLevel extends Number{}
+ interface IsolationLevel {
+  /**
+   * String returns the name of the transaction isolation level.
+   */
+  string(): string
+ }
+ /**
+  * DBStats contains database statistics.
+  */
+ interface DBStats {
+  maxOpenConnections: number // Maximum number of open connections to the database.
+  /**
+   * Pool Status
+   */
+  openConnections: number // The number of established connections both in use and idle.
+  inUse: number // The number of connections currently in use.
+  idle: number // The number of idle connections.
+  /**
+   * Counters
+   */
+  waitCount: number // The total number of connections waited for.
+  waitDuration: time.Duration // The total time blocked waiting for a new connection.
+  maxIdleClosed: number // The total number of connections closed due to SetMaxIdleConns.
+  maxIdleTimeClosed: number // The total number of connections closed due to SetConnMaxIdleTime.
+  maxLifetimeClosed: number // The total number of connections closed due to SetConnMaxLifetime.
+ }
+ /**
+  * Conn represents a single database connection rather than a pool of database
+  * connections. Prefer running queries from [DB] unless there is a specific
+  * need for a continuous single database connection.
+  * 
+  * A Conn must call [Conn.Close] to return the connection to the database pool
+  * and may do so concurrently with a running query.
+  * 
+  * After a call to [Conn.Close], all operations on the
+  * connection fail with [ErrConnDone].
+  */
+ interface Conn {
+ }
+ interface Conn {
+  /**
+   * PingContext verifies the connection to the database is still alive.
+   */
+  pingContext(ctx: context.Context): void
+ }
+ interface Conn {
+  /**
+   * ExecContext executes a query without returning any rows.
+   * The args are for any placeholder parameters in the query.
+   */
+  execContext(ctx: context.Context, query: string, ...args: any[]): Result
+ }
+ interface Conn {
+  /**
+   * QueryContext executes a query that returns rows, typically a SELECT.
+   * The args are for any placeholder parameters in the query.
+   */
+  queryContext(ctx: context.Context, query: string, ...args: any[]): (Rows)
+ }
+ interface Conn {
+  /**
+   * QueryRowContext executes a query that is expected to return at most one row.
+   * QueryRowContext always returns a non-nil value. Errors are deferred until
+   * the [*Row.Scan] method is called.
+   * If the query selects no rows, the [*Row.Scan] will return [ErrNoRows].
+   * Otherwise, the [*Row.Scan] scans the first selected row and discards
+   * the rest.
+   */
+  queryRowContext(ctx: context.Context, query: string, ...args: any[]): (Row)
+ }
+ interface Conn {
+  /**
+   * PrepareContext creates a prepared statement for later queries or executions.
+   * Multiple queries or executions may be run concurrently from the
+   * returned statement.
+   * The caller must call the statement's [*Stmt.Close] method
+   * when the statement is no longer needed.
+   * 
+   * The provided context is used for the preparation of the statement, not for the
+   * execution of the statement.
+   */
+  prepareContext(ctx: context.Context, query: string): (Stmt)
+ }
+ interface Conn {
+  /**
+   * Raw executes f exposing the underlying driver connection for the
+   * duration of f. The driverConn must not be used outside of f.
+   * 
+   * Once f returns and err is not [driver.ErrBadConn], the [Conn] will continue to be usable
+   * until [Conn.Close] is called.
+   */
+  raw(f: (driverConn: any) => void): void
+ }
+ interface Conn {
+  /**
+   * BeginTx starts a transaction.
+   * 
+   * The provided context is used until the transaction is committed or rolled back.
+   * If the context is canceled, the sql package will roll back
+   * the transaction. [Tx.Commit] will return an error if the context provided to
+   * BeginTx is canceled.
+   * 
+   * The provided [TxOptions] is optional and may be nil if defaults should be used.
+   * If a non-default isolation level is used that the driver doesn't support,
+   * an error will be returned.
+   */
+  beginTx(ctx: context.Context, opts: TxOptions): (Tx)
+ }
+ interface Conn {
+  /**
+   * Close returns the connection to the connection pool.
+   * All operations after a Close will return with [ErrConnDone].
+   * Close is safe to call concurrently with other operations and will
+   * block until all other operations finish. It may be useful to first
+   * cancel any used context and then call close directly after.
+   */
+  close(): void
+ }
+ /**
+  * ColumnType contains the name and type of a column.
+  */
+ interface ColumnType {
+ }
+ interface ColumnType {
+  /**
+   * Name returns the name or alias of the column.
+   */
+  name(): string
+ }
+ interface ColumnType {
+  /**
+   * Length returns the column type length for variable length column types such
+   * as text and binary field types. If the type length is unbounded the value will
+   * be [math.MaxInt64] (any database limits will still apply).
+   * If the column type is not variable length, such as an int, or if not supported
+   * by the driver ok is false.
+   */
+  length(): [number, boolean]
+ }
+ interface ColumnType {
+  /**
+   * DecimalSize returns the scale and precision of a decimal type.
+   * If not applicable or if not supported ok is false.
+   */
+  decimalSize(): [number, number, boolean]
+ }
+ interface ColumnType {
+  /**
+   * ScanType returns a Go type suitable for scanning into using [Rows.Scan].
+   * If a driver does not support this property ScanType will return
+   * the type of an empty interface.
+   */
+  scanType(): any
+ }
+ interface ColumnType {
+  /**
+   * Nullable reports whether the column may be null.
+   * If a driver does not support this property ok will be false.
+   */
+  nullable(): [boolean, boolean]
+ }
+ interface ColumnType {
+  /**
+   * DatabaseTypeName returns the database system name of the column type. If an empty
+   * string is returned, then the driver type name is not supported.
+   * Consult your driver documentation for a list of driver data types. [ColumnType.Length] specifiers
+   * are not included.
+   * Common type names include "VARCHAR", "TEXT", "NVARCHAR", "DECIMAL", "BOOL",
+   * "INT", and "BIGINT".
+   */
+  databaseTypeName(): string
+ }
+ /**
+  * Row is the result of calling [DB.QueryRow] to select a single row.
+  */
+ interface Row {
+ }
+ interface Row {
+  /**
+   * Scan copies the columns from the matched row into the values
+   * pointed at by dest. See the documentation on [Rows.Scan] for details.
+   * If more than one row matches the query,
+   * Scan uses the first row and discards the rest. If no row matches
+   * the query, Scan returns [ErrNoRows].
+   */
+  scan(...dest: any[]): void
+ }
+ interface Row {
+  /**
+   * Err provides a way for wrapping packages to check for
+   * query errors without calling [Row.Scan].
+   * Err returns the error, if any, that was encountered while running the query.
+   * If this error is not nil, this error will also be returned from [Row.Scan].
+   */
+  err(): void
+ }
+}
+
 namespace search {
  /**
   * MultiMatchSubquery defines a multi-match record subquery expression.
@@ -31924,6 +33291,217 @@ namespace cobra {
   * CompletionFunc is a function that provides completion results.
   */
  interface CompletionFunc {(cmd: Command, args: Array<string>, toComplete: string): [Array<Completion>, ShellCompDirective] }
+}
+
+namespace theme {
+ // @ts-ignore
+ import liquid = go_liquid
+ /**
+  * Page is the data of a single rendered page.
+  */
+ interface Page {
+  path: string
+  site: _TygojaDict
+  record: _TygojaDict
+  /**
+   * Records returns the public records of a "records" setting.
+   */
+  records: (q: Query) => Array<_TygojaDict>
+  /**
+   * Preview adds the attributes and the script used by the visual editor.
+   */
+  preview: boolean
+ }
+ /**
+  * Setting defines a single editable setting.
+  */
+ interface Setting {
+  type: string
+  id: string
+  label: string
+  info: string
+  default: any
+  options: Array<Option>
+  min?: number
+  max?: number
+  step?: number
+  unit: string
+  /**
+   * Placeholder is the example value shown in the empty editor field.
+   */
+  placeholder: string
+  /**
+   * VisibleIf hides the setting in the editor unless the other
+   * settings have the specified values, e.g. {"media": "video"}.
+   */
+  visibleIf: _TygojaDict
+ }
+ /**
+  * Template is a single templates/*.json file (or groups/*.json; aka. without a route).
+  */
+ interface Template {
+  fileName: string
+  /**
+   * Route is the page path. The templates with a source must have at
+   * least one record field placeholder, e.g. "/products/{handle}".
+   */
+  route: string
+  source?: Source
+  /**
+   * Title and Description could have record field placeholders, e.g. "{name}".
+   */
+  title: string
+  description: string
+  layout: string
+  sections: _TygojaDict
+  order: Array<string>
+ }
+ interface Template {
+  /**
+   * Path returns the page path for the provided record (nil for the templates without source).
+   */
+  path(record: _TygojaDict): string
+ }
+}
+
+namespace router {
+ // @ts-ignore
+ import validation = ozzo_validation
+ /**
+  * RouterGroup represents a collection of routes and other sub groups
+  * that share common pattern prefix and middlewares.
+  */
+ interface RouterGroup<T> {
+  prefix: string
+  middlewares: Array<(hook.Handler<T> | undefined)>
+ }
+ interface RouterGroup<T> {
+  /**
+   * Group creates and register a new child Group into the current one
+   * with the specified prefix.
+   * 
+   * The prefix follows the standard Go net/http ServeMux pattern format ("[HOST]/[PATH]")
+   * and will be concatenated recursively into the final route path, meaning that
+   * only the root level group could have HOST as part of the prefix.
+   * 
+   * Returns the newly created group to allow chaining and registering
+   * sub-routes and group specific middlewares.
+   */
+  group(prefix: string): (RouterGroup<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * BindFunc registers one or multiple middleware functions to the current group.
+   * 
+   * The registered middleware functions are "anonymous" and with default priority,
+   * aka. executes in the order they were registered.
+   * 
+   * If you need to specify a named middleware (ex. so that it can be removed)
+   * or middleware with custom exec prirority, use [RouterGroup.Bind] method.
+   */
+  bindFunc(...middlewareFuncs: ((e: T) => void)[]): (RouterGroup<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * Bind registers one or multiple middleware handlers to the current group.
+   */
+  bind(...middlewares: (hook.Handler<T> | undefined)[]): (RouterGroup<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * Unbind removes one or more middlewares with the specified id(s)
+   * from the current group and its children (if any).
+   * 
+   * Anonymous middlewares are not removable, aka. this method does nothing
+   * if the middleware id is an empty string.
+   */
+  unbind(...middlewareIds: string[]): (RouterGroup<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * Route registers a single route into the current group.
+   * 
+   * Note that the final route path will be the concatenation of all parent groups prefixes + the route path.
+   * The path follows the standard Go net/http ServeMux format ("[HOST]/[PATH]"),
+   * meaning that only a top level group route could have HOST as part of the prefix.
+   * 
+   * Returns the newly created route to allow attaching route-only middlewares.
+   */
+  route(method: string, path: string, action: (e: T) => void): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * Any is a shorthand for [RouterGroup.AddRoute] with "" as route method (aka. matches any method).
+   */
+  any(path: string, action: (e: T) => void): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * GET is a shorthand for [RouterGroup.AddRoute] with GET as route method.
+   */
+  get(path: string, action: (e: T) => void): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * SEARCH is a shorthand for [RouterGroup.AddRoute] with SEARCH as route method.
+   */
+  search(path: string, action: (e: T) => void): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * POST is a shorthand for [RouterGroup.AddRoute] with POST as route method.
+   */
+  post(path: string, action: (e: T) => void): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * DELETE is a shorthand for [RouterGroup.AddRoute] with DELETE as route method.
+   */
+  delete(path: string, action: (e: T) => void): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * PATCH is a shorthand for [RouterGroup.AddRoute] with PATCH as route method.
+   */
+  patch(path: string, action: (e: T) => void): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * PUT is a shorthand for [RouterGroup.AddRoute] with PUT as route method.
+   */
+  put(path: string, action: (e: T) => void): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * HEAD is a shorthand for [RouterGroup.AddRoute] with HEAD as route method.
+   */
+  head(path: string, action: (e: T) => void): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * OPTIONS is a shorthand for [RouterGroup.AddRoute] with OPTIONS as route method.
+   */
+  options(path: string, action: (e: T) => void): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * FindRoute returns the direct child route of the current group with the exact method and path (if any).
+   */
+  findRoute(method: string, path: string): (Route<T>)
+ }
+ interface RouterGroup<T> {
+  /**
+   * HasRoute checks whether the specified route pattern (method + path)
+   * is registered in the current group or its children.
+   * 
+   * This could be useful to conditionally register and checks for routes
+   * in order prevent panic on duplicated routes.
+   * 
+   * Note that routes with anonymous and named wildcard placeholder are treated as equal,
+   * aka. "GET /abc/" is considered the same as "GET /abc/{something...}".
+   */
+  hasRoute(method: string, path: string): boolean
+ }
 }
 
 namespace slog {
@@ -32104,179 +33682,6 @@ namespace slog {
  import loginternal = internal
 }
 
-namespace cron {
- /**
-  * Job defines a single registered cron job.
-  */
- interface Job {
- }
- interface Job {
-  /**
-   * Id returns the cron job id.
-   */
-  id(): string
- }
- interface Job {
-  /**
-   * Expression returns the plain cron job schedule expression.
-   */
-  expression(): string
- }
- interface Job {
-  /**
-   * Run runs the cron job function.
-   */
-  run(): void
- }
- interface Job {
-  /**
-   * MarshalJSON implements [json.Marshaler] and export the current
-   * jobs data into valid JSON.
-   */
-  marshalJSON(): string|Array<number>
- }
-}
-
-namespace router {
- // @ts-ignore
- import validation = ozzo_validation
- /**
-  * RouterGroup represents a collection of routes and other sub groups
-  * that share common pattern prefix and middlewares.
-  */
- interface RouterGroup<T> {
-  prefix: string
-  middlewares: Array<(hook.Handler<T> | undefined)>
- }
- interface RouterGroup<T> {
-  /**
-   * Group creates and register a new child Group into the current one
-   * with the specified prefix.
-   * 
-   * The prefix follows the standard Go net/http ServeMux pattern format ("[HOST]/[PATH]")
-   * and will be concatenated recursively into the final route path, meaning that
-   * only the root level group could have HOST as part of the prefix.
-   * 
-   * Returns the newly created group to allow chaining and registering
-   * sub-routes and group specific middlewares.
-   */
-  group(prefix: string): (RouterGroup<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * BindFunc registers one or multiple middleware functions to the current group.
-   * 
-   * The registered middleware functions are "anonymous" and with default priority,
-   * aka. executes in the order they were registered.
-   * 
-   * If you need to specify a named middleware (ex. so that it can be removed)
-   * or middleware with custom exec prirority, use [RouterGroup.Bind] method.
-   */
-  bindFunc(...middlewareFuncs: ((e: T) => void)[]): (RouterGroup<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * Bind registers one or multiple middleware handlers to the current group.
-   */
-  bind(...middlewares: (hook.Handler<T> | undefined)[]): (RouterGroup<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * Unbind removes one or more middlewares with the specified id(s)
-   * from the current group and its children (if any).
-   * 
-   * Anonymous middlewares are not removable, aka. this method does nothing
-   * if the middleware id is an empty string.
-   */
-  unbind(...middlewareIds: string[]): (RouterGroup<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * Route registers a single route into the current group.
-   * 
-   * Note that the final route path will be the concatenation of all parent groups prefixes + the route path.
-   * The path follows the standard Go net/http ServeMux format ("[HOST]/[PATH]"),
-   * meaning that only a top level group route could have HOST as part of the prefix.
-   * 
-   * Returns the newly created route to allow attaching route-only middlewares.
-   */
-  route(method: string, path: string, action: (e: T) => void): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * Any is a shorthand for [RouterGroup.AddRoute] with "" as route method (aka. matches any method).
-   */
-  any(path: string, action: (e: T) => void): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * GET is a shorthand for [RouterGroup.AddRoute] with GET as route method.
-   */
-  get(path: string, action: (e: T) => void): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * SEARCH is a shorthand for [RouterGroup.AddRoute] with SEARCH as route method.
-   */
-  search(path: string, action: (e: T) => void): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * POST is a shorthand for [RouterGroup.AddRoute] with POST as route method.
-   */
-  post(path: string, action: (e: T) => void): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * DELETE is a shorthand for [RouterGroup.AddRoute] with DELETE as route method.
-   */
-  delete(path: string, action: (e: T) => void): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * PATCH is a shorthand for [RouterGroup.AddRoute] with PATCH as route method.
-   */
-  patch(path: string, action: (e: T) => void): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * PUT is a shorthand for [RouterGroup.AddRoute] with PUT as route method.
-   */
-  put(path: string, action: (e: T) => void): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * HEAD is a shorthand for [RouterGroup.AddRoute] with HEAD as route method.
-   */
-  head(path: string, action: (e: T) => void): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * OPTIONS is a shorthand for [RouterGroup.AddRoute] with OPTIONS as route method.
-   */
-  options(path: string, action: (e: T) => void): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * FindRoute returns the direct child route of the current group with the exact method and path (if any).
-   */
-  findRoute(method: string, path: string): (Route<T>)
- }
- interface RouterGroup<T> {
-  /**
-   * HasRoute checks whether the specified route pattern (method + path)
-   * is registered in the current group or its children.
-   * 
-   * This could be useful to conditionally register and checks for routes
-   * in order prevent panic on duplicated routes.
-   * 
-   * Note that routes with anonymous and named wildcard placeholder are treated as equal,
-   * aka. "GET /abc/" is considered the same as "GET /abc/{something...}".
-   */
-  hasRoute(method: string, path: string): boolean
- }
-}
-
 /**
  * Package store defines the types and the low level driver interface
  * that the analytics providers (Parquet, DuckDB) must implement.
@@ -32352,8 +33757,8 @@ namespace store {
  /**
   * EventsQuery defines the latest events query.
   */
- type _sRmcEiF = Query
- interface EventsQuery extends _sRmcEiF {
+ type _sHWEAFh = Query
+ interface EventsQuery extends _sHWEAFh {
   /**
    * DistinctIDs optionally limits the result to the events of a person.
    */
@@ -32380,8 +33785,8 @@ namespace store {
  /**
   * TrendsQuery defines a metric over time query.
   */
- type _sRqMfBI = Query
- interface TrendsQuery extends _sRqMfBI {
+ type _sKLjQUd = Query
+ interface TrendsQuery extends _sKLjQUd {
   interval: string
   /**
    * Timezone is the IANA name of the timezone used for the time buckets.
@@ -32428,8 +33833,8 @@ namespace store {
  /**
   * TopQuery defines the most common property values query.
   */
- type _sSZTNrQ = Query
- interface TopQuery extends _sSZTNrQ {
+ type _sxwRKPy = Query
+ interface TopQuery extends _sxwRKPy {
   property: string
   limit: number
  }
@@ -32469,8 +33874,8 @@ namespace store {
  /**
   * FunnelQuery defines a conversion funnel query.
   */
- type _sOQGZpH = Query
- interface FunnelQuery extends _sOQGZpH {
+ type _sALiYAi = Query
+ interface FunnelQuery extends _sALiYAi {
   steps: Array<FunnelQueryStep>
   /**
    * Window is the max number of seconds between the first and the last step.
@@ -32493,6 +33898,99 @@ namespace store {
    * Conversion is the share (0-1) of the users of the first step.
    */
   conversion: number
+ }
+}
+
+namespace subscriptions {
+}
+
+namespace url {
+ /**
+  * The Userinfo type is an immutable encapsulation of username and
+  * password details for a [URL]. An existing Userinfo value is guaranteed
+  * to have a username set (potentially empty, as allowed by RFC 2396),
+  * and optionally a password.
+  */
+ interface Userinfo {
+ }
+ interface Userinfo {
+  /**
+   * Username returns the username.
+   */
+  username(): string
+ }
+ interface Userinfo {
+  /**
+   * Password returns the password in case it is set, and whether it is set.
+   */
+  password(): [string, boolean]
+ }
+ interface Userinfo {
+  /**
+   * String returns the encoded userinfo information in the standard form
+   * of "username[:password]".
+   */
+  string(): string
+ }
+}
+
+namespace cobra {
+ // @ts-ignore
+ import flag = pflag
+ /**
+  * ShellCompDirective is a bit map representing the different behaviors the shell
+  * can be instructed to have once completions have been provided.
+  */
+ interface ShellCompDirective extends Number{}
+}
+
+namespace jsontext {
+ /**
+  * Options configures [NewEncoder], [Encoder.Reset], [NewDecoder],
+  * and [Decoder.Reset] with specific features.
+  * Each function takes in a variadic list of options, where properties
+  * set in later options override the value of previously set properties.
+  * 
+  * There is a single Options type, which is used with both encoding and decoding.
+  * Some options affect both operations, while others only affect one operation:
+  * 
+  * ```
+  *   - [AllowDuplicateNames] affects encoding and decoding
+  *   - [AllowInvalidUTF8] affects encoding and decoding
+  *   - [EscapeForHTML] affects encoding only
+  *   - [EscapeForJS] affects encoding only
+  *   - [PreserveRawStrings] affects encoding only
+  *   - [CanonicalizeRawInts] affects encoding only
+  *   - [CanonicalizeRawFloats] affects encoding only
+  *   - [ReorderRawObjects] affects encoding only
+  *   - [SpaceAfterColon] affects encoding only
+  *   - [SpaceAfterComma] affects encoding only
+  *   - [Multiline] affects encoding only
+  *   - [WithIndent] affects encoding only
+  *   - [WithIndentPrefix] affects encoding only
+  * ```
+  * 
+  * Options that do not affect a particular operation are ignored.
+  * 
+  * The Options type is identical to [encoding/json.Options] and
+  * [encoding/json/v2.Options]. Options from the other packages may
+  * be passed to functionality in this package, but are ignored.
+  * Options from this package may be used with the other packages.
+  */
+ interface Options extends jsonopts.Options{}
+ /**
+  * A Kind represents the kind of a JSON token.
+  * 
+  * A Kind is a single byte, which is conveniently the first byte of that
+  * kind's symbol in the grammar (except for numbers, which are always represented
+  * with '0').
+  */
+ interface Kind extends Number{}
+ interface Kind {
+  /**
+   * String returns a string representation of k.
+   */
+  string(): string
  }
 }
 
@@ -32535,490 +34033,172 @@ namespace multipart {
  }
 }
 
-/**
- * Package jsontext implements syntactic processing of JSON
- * as specified in RFC 4627, RFC 7159, RFC 7493, RFC 8259, and RFC 8785.
- * JSON is a simple data interchange format that can represent
- * primitive data types such as booleans, strings, and numbers,
- * in addition to structured data types such as objects and arrays.
- * 
- * The [Encoder] and [Decoder] types are used to encode or decode
- * a stream of JSON tokens or values.
- * 
- * # Tokens and Values
- * 
- * A JSON token refers to the basic structural elements of JSON:
- * 
- * ```
- *   - a JSON literal (i.e., null, true, or false)
- *   - a JSON string (e.g., "hello, world!")
- *   - a JSON number (e.g., 123.456)
- *   - a begin or end delimiter for a JSON object (i.e., '{' or '}')
- *   - a begin or end delimiter for a JSON array (i.e., '[' or ']')
- * ```
- * 
- * A JSON token is represented by the [Token] type in Go. Technically,
- * there are two additional structural characters (i.e., ':' and ','),
- * but there is no [Token] representation for them since their presence
- * can be inferred by the structure of the JSON grammar itself.
- * For example, there must always be an implicit colon between
- * the name and value of a JSON object member.
- * 
- * A JSON value refers to a complete unit of JSON data:
- * 
- * ```
- *   - a JSON literal, string, or number
- *   - a JSON object (e.g., `{"name":"value"}`)
- *   - a JSON array (e.g., `[1,2,3]`)
- * ```
- * 
- * A JSON value is represented by the [Value] type in Go and is a []byte
- * containing the raw textual representation of the value. There is some overlap
- * between tokens and values as both contain literals, strings, and numbers.
- * However, only a value can represent the entirety of a JSON object or array.
- * 
- * The [Encoder] and [Decoder] types contain methods to read or write the next
- * [Token] or [Value] in a sequence. They maintain a state machine to validate
- * whether the sequence of JSON tokens and/or values produces valid JSON.
- * [Options] may be passed to the [NewEncoder] or [NewDecoder] constructors
- * to configure the behavior of encoding and decoding.
- * 
- * # Terminology
- * 
- * The terms "encode" and "decode" are used for syntactic functionality
- * that is concerned with processing JSON based on its grammar, and
- * the terms "marshal" and "unmarshal" are used for semantic functionality
- * that determines the meaning of JSON values as Go values and vice versa.
- * This package deals with JSON syntax,
- * while [encoding/json/v2] deals with JSON semantics.
- * The goal is to provide a clear distinction between functionality that
- * is purely concerned with encoding versus that of marshaling.
- * For example, one can directly encode a stream of JSON tokens without
- * needing to marshal a concrete Go value representing them.
- * Similarly, one can decode a stream of JSON tokens without
- * needing to unmarshal them into a concrete Go value.
- * 
- * This package uses JSON terminology when discussing JSON, which may differ
- * from related concepts in Go or elsewhere in computing literature.
- * 
- * ```
- *   - a JSON "object" refers to an unordered collection of name/value members.
- *   - a JSON "array" refers to an ordered sequence of elements.
- *   - a JSON "value" refers to either a literal (i.e., null, false, or true),
- *     string, number, object, or array.
- * ```
- * 
- * See RFC 8259 for more information.
- * 
- * # Specifications
- * 
- * Relevant specifications include RFC 4627, RFC 7159, RFC 7493, RFC 8259,
- * and RFC 8785. Each RFC is generally a stricter subset of another RFC.
- * In increasing order of strictness:
- * 
- * ```
- *   - RFC 4627 and RFC 7159 do not require (but recommend) the use of UTF-8
- *     and also do not require (but recommend) that object names be unique.
- *   - RFC 8259 requires the use of UTF-8,
- *     but does not require (but recommends) that object names be unique.
- *   - RFC 7493 requires the use of UTF-8
- *     and also requires that object names be unique.
- *   - RFC 8785 defines a canonical representation. It requires the use of UTF-8
- *     and also requires that object names be unique and in a specific ordering.
- *     It specifies exactly how strings and numbers must be formatted.
- * ```
- * 
- * The primary difference between RFC 4627 and RFC 7159 is that the former
- * restricted top-level values to only JSON objects and arrays, while
- * RFC 7159 and subsequent RFCs permit top-level values to additionally be
- * JSON nulls, booleans, strings, or numbers.
- * 
- * By default, this package operates on RFC 7493, but can be configured
- * to operate according to the other RFC specifications.
- * RFC 7493 is a stricter subset of RFC 8259 and fully compliant with it.
- * In particular, it makes specific choices about behavior that RFC 8259
- * leaves as undefined in order to ensure greater interoperability.
- * 
- * # Security Considerations
- * 
- * See the "Security Considerations" section in [encoding/json/v2].
- */
-namespace jsontext {
+namespace http {
  /**
-  * Value represents a single raw JSON value, which may be one of the following:
-  * ```
-  *   - a JSON literal (i.e., null, true, or false)
-  *   - a JSON string (e.g., "hello, world!")
-  *   - a JSON number (e.g., 123.456)
-  *   - an entire JSON object (e.g., {"fizz":"buzz"} )
-  *   - an entire JSON array (e.g., [1,2,3] )
-  * ```
+  * SameSite allows a server to define a cookie attribute making it impossible for
+  * the browser to send this cookie along with cross-site requests. The main
+  * goal is to mitigate the risk of cross-origin information leakage, and provide
+  * some protection against cross-site request forgery attacks.
   * 
-  * Value can represent entire array or object values, while [Token] cannot.
-  * Value may contain leading and/or trailing whitespace.
+  * See https://tools.ietf.org/html/draft-ietf-httpbis-cookie-same-site-00 for details.
   */
- interface Value extends Array<number>{}
- interface Value {
-  /**
-   * Clone returns a copy of v.
-   */
-  clone(): Value
+ interface SameSite extends Number{}
+ // @ts-ignore
+ import urlpkg = url
+}
+
+namespace jwt {
+ /**
+  * Claims represent any form of a JWT Claims Set according to
+  * https://datatracker.ietf.org/doc/html/rfc7519#section-4. In order to have a
+  * common basis for validation, it is required that an implementation is able to
+  * supply at least the claim names provided in
+  * https://datatracker.ietf.org/doc/html/rfc7519#section-4.1 namely `exp`,
+  * `iat`, `nbf`, `iss`, `sub` and `aud`.
+  */
+ interface Claims {
+  [key:string]: any;
+  getExpirationTime(): (NumericDate)
+  getIssuedAt(): (NumericDate)
+  getNotBefore(): (NumericDate)
+  getIssuer(): string
+  getSubject(): string
+  getAudience(): ClaimStrings
  }
- interface Value {
-  /**
-   * String returns the string formatting of v.
-   */
-  string(): string
+ /**
+  * Keyfunc will be used by the Parse methods as a callback function to supply
+  * the key for verification.  The function receives the parsed, but unverified
+  * Token.  This allows you to use properties in the Header of the token (such as
+  * `kid`) to identify which key to use.
+  * 
+  * The returned any may be a single key or a VerificationKeySet containing
+  * multiple keys.
+  */
+ interface Keyfunc {(_arg0: Token): any }
+ /**
+  * Token represents a JWT Token.  Different fields will be used depending on
+  * whether you're creating or parsing/verifying a token.
+  */
+ interface Token {
+  raw: string // Raw contains the raw token.  Populated when you [Parse] a token
+  method: SigningMethod // Method is the signing method used or to be used
+  header: _TygojaDict // Header is the first segment of the token in decoded form
+  claims: Claims // Claims is the second segment of the token in decoded form
+  signature: string|Array<number> // Signature is the third segment of the token in decoded form.  Populated when you [Parse] or sign a token
+  valid: boolean // Valid specifies if the token is valid.  Populated when you [Parse] a token
  }
- interface Value {
+ interface Token {
   /**
-   * IsValid reports whether the raw JSON value is syntactically valid
-   * according to the specified options.
-   * 
-   * By default (if no options are specified), it validates according to RFC 7493.
-   * It verifies whether the input is properly encoded as UTF-8,
-   * that escape sequences within strings decode to valid Unicode codepoints, and
-   * that all names in each object are unique.
-   * It does not verify whether numbers are representable within the limits
-   * of any common numeric type (e.g., float64, int64, or uint64).
-   * 
-   * Relevant options include:
-   * ```
-   *   - [AllowDuplicateNames]
-   *   - [AllowInvalidUTF8]
-   * ```
-   * 
-   * All other options are ignored.
+   * SignedString creates and returns a complete, signed JWT. The token is signed
+   * using the SigningMethod specified in the token. Please refer to
+   * https://golang-jwt.github.io/jwt/usage/signing_methods/#signing-methods-and-key-types
+   * for an overview of the different signing methods and their respective key
+   * types.
    */
-  isValid(...opts: Options[]): boolean
+  signedString(key: any): string
  }
- interface Value {
+ interface Token {
   /**
-   * Format formats the raw JSON value in place.
-   * 
-   * By default (if no options are specified), it validates according to RFC 7493
-   * and produces the minimal JSON representation, where
-   * all whitespace is elided and JSON strings use the shortest encoding.
-   * 
-   * Relevant options include:
-   * ```
-   *   - [AllowDuplicateNames]
-   *   - [AllowInvalidUTF8]
-   *   - [EscapeForHTML]
-   *   - [EscapeForJS]
-   *   - [PreserveRawStrings]
-   *   - [CanonicalizeRawInts]
-   *   - [CanonicalizeRawFloats]
-   *   - [ReorderRawObjects]
-   *   - [SpaceAfterColon]
-   *   - [SpaceAfterComma]
-   *   - [Multiline]
-   *   - [WithIndent]
-   *   - [WithIndentPrefix]
-   * ```
-   * 
-   * All other options are ignored.
-   * 
-   * It is guaranteed to succeed if the value is valid according to the same options.
-   * If the value is already formatted, then the buffer is not mutated.
+   * SigningString generates the signing string.  This is the most expensive part
+   * of the whole deal. Unless you need this for something special, just go
+   * straight for the SignedString.
    */
-  format(...opts: Options[]): void
+  signingString(): string
  }
- interface Value {
+ interface Token {
   /**
-   * Compact removes all whitespace from the raw JSON value.
-   * 
-   * It does not reformat JSON strings or numbers to use any other representation.
-   * To maximize the set of JSON values that can be formatted,
-   * it permits values with duplicate names and invalid UTF-8.
-   * 
-   * Compact is equivalent to calling [Value.Format] with the following options:
-   * ```
-   *   - [AllowDuplicateNames](true)
-   *   - [AllowInvalidUTF8](true)
-   *   - [PreserveRawStrings](true)
-   * ```
-   * 
-   * Any options specified by the caller are applied after the initial set
-   * and may deliberately override prior options.
+   * EncodeSegment encodes a JWT specific base64url encoding with padding
+   * stripped. In the future, this function might take into account a
+   * [TokenOption]. Therefore, this function exists as a method of [Token], rather
+   * than a global function.
    */
-  compact(...opts: Options[]): void
- }
- interface Value {
-  /**
-   * Indent reformats the whitespace in the raw JSON value so that each element
-   * in a JSON object or array begins on an indented line according to the nesting.
-   * 
-   * It does not reformat JSON strings or numbers to use any other representation.
-   * To maximize the set of JSON values that can be formatted,
-   * it permits values with duplicate names and invalid UTF-8.
-   * 
-   * Indent is equivalent to calling [Value.Format] with the following options:
-   * ```
-   *   - [AllowDuplicateNames](true)
-   *   - [AllowInvalidUTF8](true)
-   *   - [PreserveRawStrings](true)
-   *   - [Multiline](true)
-   * ```
-   * 
-   * Any options specified by the caller are applied after the initial set
-   * and may deliberately override prior options.
-   */
-  indent(...opts: Options[]): void
- }
- interface Value {
-  /**
-   * Canonicalize canonicalizes the raw JSON value according to the
-   * JSON Canonicalization Scheme (JCS) as defined by RFC 8785.
-   * Canonicalization produces a JSON value with the same meaning as the original,
-   * but is stable in the sense that calling Canonicalize on a canonicalized
-   * value does nothing.
-   * 
-   * JSON strings are formatted to use their minimal representation,
-   * JSON numbers are formatted as double precision numbers according
-   * to some stable serialization algorithm.
-   * JSON object members are sorted in ascending order by name.
-   * All whitespace is removed.
-   * 
-   * Canonicalize is equivalent to calling [Value.Format] with the following options:
-   * ```
-   *   - [CanonicalizeRawInts](true)
-   *   - [CanonicalizeRawFloats](true)
-   *   - [ReorderRawObjects](true)
-   * ```
-   * 
-   * Any options specified by the caller are applied after the initial set
-   * and may deliberately override prior options.
-   * 
-   * Note that JCS treats all JSON numbers as IEEE 754 double precision numbers.
-   * Any numbers with precision beyond what is representable by that form
-   * will lose their precision when canonicalized. For example, integer values
-   * beyond ±2⁵³ will lose their precision. To preserve the original representation
-   * of JSON integers, additionally set [CanonicalizeRawInts] to false:
-   * 
-   * ```
-   * 	v.Canonicalize(jsontext.CanonicalizeRawInts(false))
-   * ```
-   */
-  canonicalize(...opts: Options[]): void
- }
- interface Value {
-  /**
-   * MarshalJSON returns v as the JSON encoding of v.
-   * It performs no validation.
-   * If v is nil, then this returns a JSON null.
-   */
-  marshalJSON(): string|Array<number>
- }
- interface Value {
-  /**
-   * UnmarshalJSON sets v as the JSON encoding of b.
-   * It stores a copy of the provided raw JSON input without any validation.
-   */
-  unmarshalJSON(b: string|Array<number>): void
- }
- interface Value {
-  /**
-   * Kind returns the starting token kind.
-   * For a valid value, this will never include [KindEndObject] or [KindEndArray].
-   */
-  kind(): Kind
+  encodeSegment(seg: string|Array<number>): string
  }
 }
 
-/**
- * Package json implements encoding and decoding of JSON as defined in
- * RFC 7159. The mapping between JSON and Go values is described
- * in the documentation for the Marshal and Unmarshal functions.
- * 
- * See [JSON and Go] for an introduction to this package.
- * 
- * # Security Considerations
- * 
- * See the "Security Considerations" section in [encoding/json/v2].
- * 
- * For historical reasons, the default behavior of v1 [encoding/json]
- * unfortunately operates with less secure defaults.
- * New usages of JSON in Go are encouraged to use [encoding/json/v2] instead.
- * 
- * [JSON and Go]: https://go.dev/blog/json
- */
-/**
- * Migrating to v2
- * 
- * This package (i.e., [encoding/json]) is now formally known as the v1 package
- * since a v2 package now exists at [encoding/json/v2].
- * All the behavior of the v1 package is implemented in terms of
- * the v2 package with the appropriate set of options specified that
- * preserve the historical behavior of v1.
- * 
- * The [jsonv2.Marshal] function is the newer equivalent of v1 [Marshal].
- * The [jsonv2.Unmarshal] function is the newer equivalent of v1 [Unmarshal].
- * The v2 functions have the same calling signature as the v1 equivalent
- * except that they take in variadic [Options] arguments that can be specified
- * to alter the behavior of marshal or unmarshal. Both v1 and v2 generally
- * behave in similar ways, but there are some notable differences.
- * 
- * The following is a list of differences between v1 and v2:
- * 
- * ```
- *   - In v1, JSON object members are unmarshaled into a Go struct using a
- *     case-insensitive name match with the JSON name of the fields.
- *     In contrast, v2 matches fields using an exact, case-sensitive match.
- *     The [jsonv2.MatchCaseInsensitiveNames] and [MatchCaseSensitiveDelimiter]
- *     options control this behavior difference. To explicitly specify a Go struct
- *     field to use a particular name matching scheme, either the `case:ignore`
- *     or the `case:strict` field option can be specified.
- *     Field-specified options take precedence over caller-specified options.
- * 
- *   - In v1, when marshaling a Go struct, a field marked as `omitempty`
- *     is omitted if the field value is an "empty" Go value, which is defined as
- *     false, 0, a nil pointer, a nil interface value, and
- *     any empty array, slice, map, or string. In contrast, v2 redefines
- *     `omitempty` to omit a field if it encodes as an "empty" JSON value,
- *     which is defined as a JSON null, or an empty JSON string, object, or array.
- *     The [OmitEmptyWithLegacySemantics] option controls this behavior difference.
- *     Note that `omitempty` behaves identically in both v1 and v2 for a
- *     Go array, slice, map, or string (assuming no user-defined MarshalJSON method
- *     overrides the default representation). Existing usages of `omitempty` on a
- *     Go bool, number, pointer, or interface value should migrate to specifying
- *     `omitzero` instead (which is identically supported in both v1 and v2).
- * 
- *   - In v1, a Go struct field marked as `string` can be used to quote a
- *     Go string, bool, number, or pointer to such as a JSON string.
- *     In contrast, v2 restricts the `string` option to only quote a value
- *     that would normally be represented as a JSON number,
- *     but also expands support for it to operate with any Go type
- *     that would normally be represented as a JSON number.
- *     The [StringifyWithLegacySemantics] option controls this behavior difference.
- * 
- *   - In v1, a nil Go slice or Go map is marshaled as a JSON null.
- *     In contrast, v2 marshals a nil Go slice or Go map as
- *     an empty JSON array or JSON object, respectively.
- *     The [jsonv2.FormatNilSliceAsNull] and [jsonv2.FormatNilMapAsNull] options
- *     control this behavior difference.
- * 
- *   - In v1, a Go array may be unmarshaled from a JSON array of any length.
- *     In contrast, in v2 a Go array must be unmarshaled from a JSON array
- *     of the same length, otherwise it results in an error.
- *     The [UnmarshalArrayFromAnyLength] option controls this behavior difference.
- * 
- *   - In v1, a Go byte array is represented as a JSON array of JSON numbers.
- *     In contrast, in v2 a Go byte array is represented as a Base64-encoded JSON string.
- *     The [FormatByteArrayAsArray] option controls this behavior difference.
- * 
- *   - In v1, MarshalJSON methods declared on a pointer receiver are only called
- *     if the Go value is addressable. In contrast, in v2 a MarshalJSON method
- *     is always callable regardless of addressability.
- *     The [CallMethodsWithLegacySemantics] option controls this behavior difference.
- * 
- *   - In v1, MarshalJSON and UnmarshalJSON methods are never called for Go map keys.
- *     In contrast, in v2 a MarshalJSON or UnmarshalJSON method is eligible for
- *     being called for Go map keys.
- *     The [CallMethodsWithLegacySemantics] option controls this behavior difference.
- * 
- *   - In v1, a Go map is marshaled in a deterministic order.
- *     In contrast, in v2 a Go map is marshaled in a non-deterministic order.
- *     The [jsonv2.Deterministic] option controls this behavior difference.
- * 
- *   - In v1, JSON strings are encoded with HTML-specific or JavaScript-specific
- *     characters being escaped. In contrast, in v2 JSON strings use the minimal
- *     encoding and only escape if required by the JSON grammar.
- *     The [jsontext.EscapeForHTML] and [jsontext.EscapeForJS] options
- *     control this behavior difference.
- * 
- *   - In v1, bytes of invalid UTF-8 within a string are silently replaced with
- *     the Unicode replacement character. In contrast, in v2 the presence of
- *     invalid UTF-8 results in an error. The [jsontext.AllowInvalidUTF8] option
- *     controls this behavior difference.
- * 
- *   - In v1, a JSON object with duplicate names is permitted.
- *     In contrast, in v2 a JSON object with duplicate names results in an error.
- *     The [jsontext.AllowDuplicateNames] option controls this behavior difference.
- * 
- *   - In v1, when unmarshaling a JSON null into a non-empty Go value it will
- *     inconsistently either zero out the value or do nothing.
- *     In contrast, in v2 unmarshaling a JSON null will consistently and always
- *     zero out the underlying Go value. The [MergeWithLegacySemantics] option
- *     controls this behavior difference.
- * 
- *   - In v1, when unmarshaling a JSON value into a non-zero Go value,
- *     it merges into the original Go value for array elements, slice elements,
- *     struct fields (but not map values),
- *     pointer values, and interface values (only if a non-nil pointer).
- *     In contrast, in v2 unmarshal merges into the Go value
- *     for struct fields, map values, pointer values, and interface values.
- *     In general, the v2 semantic merges when unmarshaling a JSON object,
- *     otherwise it replaces the value. The [MergeWithLegacySemantics] option
- *     controls this behavior difference.
- * 
- *   - In v1, a [time.Duration] is represented as a JSON number containing
- *     the decimal number of nanoseconds. In contrast, in v2 a [time.Duration]
- *     has no default representation and results in a runtime error.
- *     The [FormatDurationAsNano] option controls this behavior difference.
- * 
- *   - In v1, errors are never reported at runtime for Go struct types
- *     that have some form of structural error (e.g., a malformed tag option).
- *     In contrast, v2 reports a runtime error for Go types that are invalid
- *     as they relate to JSON serialization. For example, a Go struct
- *     with only unexported fields cannot be serialized.
- *     The [ReportErrorsWithLegacySemantics] option controls this behavior difference.
- * ```
- * 
- * As mentioned, the entirety of v1 is implemented in terms of v2,
- * where options are implicitly specified to opt into legacy behavior.
- * For example, [Marshal] directly calls [jsonv2.Marshal] with [DefaultOptionsV1].
- * Similarly, [Unmarshal] directly calls [jsonv2.Unmarshal] with [DefaultOptionsV1].
- * The [DefaultOptionsV1] option represents the set of all options that specify
- * default v1 behavior.
- * 
- * For many of the behavior differences, there are Go struct field options
- * that the author of a Go type can specify to control the behavior such that
- * the type is represented identically in JSON under either v1 or v2 semantics.
- * 
- * The availability of [DefaultOptionsV1] and [jsonv2.DefaultOptionsV2],
- * where later options take precedence over former options allows for
- * a gradual migration from v1 to v2. For example:
- * 
- * ```
- *   - jsonv1.Marshal(v)
- *     uses default v1 semantics.
- * 
- *   - jsonv2.Marshal(v, jsonv1.DefaultOptionsV1())
- *     is semantically equivalent to jsonv1.Marshal
- *     and thus uses default v1 semantics.
- * 
- *   - jsonv2.Marshal(v, jsonv1.DefaultOptionsV1(), jsontext.AllowDuplicateNames(false))
- *     uses mostly v1 semantics, but opts into one particular v2-specific behavior.
- * 
- *   - jsonv2.Marshal(v, jsonv1.CallMethodsWithLegacySemantics(true))
- *     uses mostly v2 semantics, but opts into one particular v1-specific behavior.
- * 
- *   - jsonv2.Marshal(v, ..., jsonv2.DefaultOptionsV2())
- *     is semantically equivalent to jsonv2.Marshal since
- *     jsonv2.DefaultOptionsV2 overrides any options specified earlier
- *     and thus uses default v2 semantics.
- * 
- *   - jsonv2.Marshal(v)
- *     uses default v2 semantics.
- * ```
- * 
- * All new usages of "json" in Go should use the v2 package,
- * but the v1 package will forever remain supported.
- * 
- * See the [encoding/json/v2 Migration Guide] for additional detail on migration approaches.
- * 
- * [encoding/json/v2 Migration Guide]: https://go.dev/doc/jsonv2-migration
- */
-namespace json {
- // @ts-ignore
- import jsonv2 = json
+namespace search {
  /**
-  * RawMessage is a raw encoded JSON value.
-  * It implements [Marshaler] and [Unmarshaler] and can
-  * be used to delay JSON decoding or precompute a JSON encoding.
+  * Join defines common fields required for a single SQL JOIN clause.
   */
- interface RawMessage extends jsontext.Value{}
+ interface Join {
+  tableName: string
+  tableAlias: string
+  on: dbx.Expression
+ }
+}
+
+namespace router {
+ // @ts-ignore
+ import validation = ozzo_validation
+ interface Route<T> {
+  action: (e: T) => void
+  method: string
+  path: string
+  middlewares: Array<(hook.Handler<T> | undefined)>
+ }
+ interface Route<T> {
+  /**
+   * BindFunc registers one or multiple middleware functions to the current route.
+   * 
+   * The registered middleware functions are "anonymous" and with default priority,
+   * aka. executes in the order they were registered.
+   * 
+   * If you need to specify a named middleware (ex. so that it can be removed)
+   * or middleware with custom exec prirority, use the [Route.Bind] method.
+   */
+  bindFunc(...middlewareFuncs: ((e: T) => void)[]): (Route<T>)
+ }
+ interface Route<T> {
+  /**
+   * Bind registers one or multiple middleware handlers to the current route.
+   */
+  bind(...middlewares: (hook.Handler<T> | undefined)[]): (Route<T>)
+ }
+ interface Route<T> {
+  /**
+   * Unbind removes one or more middlewares with the specified id(s) from the current route.
+   * 
+   * It also adds the removed middleware ids to an exclude list so that they could be skipped from
+   * the execution chain in case the middleware is registered in a parent group.
+   * 
+   * Anonymous middlewares are considered non-removable, aka. this method
+   * does nothing if the middleware id is an empty string.
+   */
+  unbind(...middlewareIds: string[]): (Route<T>)
+ }
+}
+
+namespace oauth2 {
+}
+
+namespace theme {
+ // @ts-ignore
+ import liquid = go_liquid
+ /**
+  * Query is the value of a "records" setting.
+  */
+ interface Query {
+  collection: string
+  filter: string
+  sort: string
+  expand: string
+  limit: number
+ }
+ /**
+  * Option is a single choice of a select setting.
+  */
+ interface Option {
+  value: string
+  label: string
+ }
+ /**
+  * Source defines the records of a template (one page is generated for each of them).
+  */
+ interface Source {
+  collection: string
+  filter: string
+  expand: string
+ }
 }
 
 namespace slog {
@@ -33201,184 +34381,6 @@ namespace slog {
  }
 }
 
-namespace url {
- /**
-  * The Userinfo type is an immutable encapsulation of username and
-  * password details for a [URL]. An existing Userinfo value is guaranteed
-  * to have a username set (potentially empty, as allowed by RFC 2396),
-  * and optionally a password.
-  */
- interface Userinfo {
- }
- interface Userinfo {
-  /**
-   * Username returns the username.
-   */
-  username(): string
- }
- interface Userinfo {
-  /**
-   * Password returns the password in case it is set, and whether it is set.
-   */
-  password(): [string, boolean]
- }
- interface Userinfo {
-  /**
-   * String returns the encoded userinfo information in the standard form
-   * of "username[:password]".
-   */
-  string(): string
- }
-}
-
-namespace jwt {
- /**
-  * Claims represent any form of a JWT Claims Set according to
-  * https://datatracker.ietf.org/doc/html/rfc7519#section-4. In order to have a
-  * common basis for validation, it is required that an implementation is able to
-  * supply at least the claim names provided in
-  * https://datatracker.ietf.org/doc/html/rfc7519#section-4.1 namely `exp`,
-  * `iat`, `nbf`, `iss`, `sub` and `aud`.
-  */
- interface Claims {
-  [key:string]: any;
-  getExpirationTime(): (NumericDate)
-  getIssuedAt(): (NumericDate)
-  getNotBefore(): (NumericDate)
-  getIssuer(): string
-  getSubject(): string
-  getAudience(): ClaimStrings
- }
- /**
-  * Keyfunc will be used by the Parse methods as a callback function to supply
-  * the key for verification.  The function receives the parsed, but unverified
-  * Token.  This allows you to use properties in the Header of the token (such as
-  * `kid`) to identify which key to use.
-  * 
-  * The returned any may be a single key or a VerificationKeySet containing
-  * multiple keys.
-  */
- interface Keyfunc {(_arg0: Token): any }
- /**
-  * Token represents a JWT Token.  Different fields will be used depending on
-  * whether you're creating or parsing/verifying a token.
-  */
- interface Token {
-  raw: string // Raw contains the raw token.  Populated when you [Parse] a token
-  method: SigningMethod // Method is the signing method used or to be used
-  header: _TygojaDict // Header is the first segment of the token in decoded form
-  claims: Claims // Claims is the second segment of the token in decoded form
-  signature: string|Array<number> // Signature is the third segment of the token in decoded form.  Populated when you [Parse] or sign a token
-  valid: boolean // Valid specifies if the token is valid.  Populated when you [Parse] a token
- }
- interface Token {
-  /**
-   * SignedString creates and returns a complete, signed JWT. The token is signed
-   * using the SigningMethod specified in the token. Please refer to
-   * https://golang-jwt.github.io/jwt/usage/signing_methods/#signing-methods-and-key-types
-   * for an overview of the different signing methods and their respective key
-   * types.
-   */
-  signedString(key: any): string
- }
- interface Token {
-  /**
-   * SigningString generates the signing string.  This is the most expensive part
-   * of the whole deal. Unless you need this for something special, just go
-   * straight for the SignedString.
-   */
-  signingString(): string
- }
- interface Token {
-  /**
-   * EncodeSegment encodes a JWT specific base64url encoding with padding
-   * stripped. In the future, this function might take into account a
-   * [TokenOption]. Therefore, this function exists as a method of [Token], rather
-   * than a global function.
-   */
-  encodeSegment(seg: string|Array<number>): string
- }
-}
-
-namespace http {
- /**
-  * SameSite allows a server to define a cookie attribute making it impossible for
-  * the browser to send this cookie along with cross-site requests. The main
-  * goal is to mitigate the risk of cross-origin information leakage, and provide
-  * some protection against cross-site request forgery attacks.
-  * 
-  * See https://tools.ietf.org/html/draft-ietf-httpbis-cookie-same-site-00 for details.
-  */
- interface SameSite extends Number{}
- // @ts-ignore
- import urlpkg = url
-}
-
-namespace oauth2 {
-}
-
-namespace search {
- /**
-  * Join defines common fields required for a single SQL JOIN clause.
-  */
- interface Join {
-  tableName: string
-  tableAlias: string
-  on: dbx.Expression
- }
-}
-
-namespace cobra {
- // @ts-ignore
- import flag = pflag
- /**
-  * ShellCompDirective is a bit map representing the different behaviors the shell
-  * can be instructed to have once completions have been provided.
-  */
- interface ShellCompDirective extends Number{}
-}
-
-namespace router {
- // @ts-ignore
- import validation = ozzo_validation
- interface Route<T> {
-  action: (e: T) => void
-  method: string
-  path: string
-  middlewares: Array<(hook.Handler<T> | undefined)>
- }
- interface Route<T> {
-  /**
-   * BindFunc registers one or multiple middleware functions to the current route.
-   * 
-   * The registered middleware functions are "anonymous" and with default priority,
-   * aka. executes in the order they were registered.
-   * 
-   * If you need to specify a named middleware (ex. so that it can be removed)
-   * or middleware with custom exec prirority, use the [Route.Bind] method.
-   */
-  bindFunc(...middlewareFuncs: ((e: T) => void)[]): (Route<T>)
- }
- interface Route<T> {
-  /**
-   * Bind registers one or multiple middleware handlers to the current route.
-   */
-  bind(...middlewares: (hook.Handler<T> | undefined)[]): (Route<T>)
- }
- interface Route<T> {
-  /**
-   * Unbind removes one or more middlewares with the specified id(s) from the current route.
-   * 
-   * It also adds the removed middleware ids to an exclude list so that they could be skipped from
-   * the execution chain in case the middleware is registered in a parent group.
-   * 
-   * Anonymous middlewares are considered non-removable, aka. this method
-   * does nothing if the middleware id is an empty string.
-   */
-  unbind(...middlewareIds: string[]): (Route<T>)
- }
-}
-
 namespace store {
  /**
   * Filter defines a single event property condition.
@@ -33438,54 +34440,37 @@ namespace store {
  }
 }
 
-namespace jsontext {
+namespace jsonopts {
  /**
-  * Options configures [NewEncoder], [Encoder.Reset], [NewDecoder],
-  * and [Decoder.Reset] with specific features.
-  * Each function takes in a variadic list of options, where properties
-  * set in later options override the value of previously set properties.
-  * 
-  * There is a single Options type, which is used with both encoding and decoding.
-  * Some options affect both operations, while others only affect one operation:
-  * 
-  * ```
-  *   - [AllowDuplicateNames] affects encoding and decoding
-  *   - [AllowInvalidUTF8] affects encoding and decoding
-  *   - [EscapeForHTML] affects encoding only
-  *   - [EscapeForJS] affects encoding only
-  *   - [PreserveRawStrings] affects encoding only
-  *   - [CanonicalizeRawInts] affects encoding only
-  *   - [CanonicalizeRawFloats] affects encoding only
-  *   - [ReorderRawObjects] affects encoding only
-  *   - [SpaceAfterColon] affects encoding only
-  *   - [SpaceAfterComma] affects encoding only
-  *   - [Multiline] affects encoding only
-  *   - [WithIndent] affects encoding only
-  *   - [WithIndentPrefix] affects encoding only
-  * ```
-  * 
-  * Options that do not affect a particular operation are ignored.
-  * 
-  * The Options type is identical to [encoding/json.Options] and
-  * [encoding/json/v2.Options]. Options from the other packages may
-  * be passed to functionality in this package, but are ignored.
-  * Options from this package may be used with the other packages.
+  * Options is the common options type shared across json packages.
   */
- interface Options extends jsonopts.Options{}
- /**
-  * A Kind represents the kind of a JSON token.
-  * 
-  * A Kind is a single byte, which is conveniently the first byte of that
-  * kind's symbol in the grammar (except for numbers, which are always represented
-  * with '0').
-  */
- interface Kind extends Number{}
- interface Kind {
+ interface Options {
+  [key:string]: any;
   /**
-   * String returns a string representation of k.
+   * JSONOptions is exported so related json packages can implement Options.
    */
-  string(): string
+  jsonOptions(_arg0: internal.NotForPublicUse): void
  }
+}
+
+namespace jwt {
+ /**
+  * SigningMethod can be used add new methods for signing or verifying tokens. It
+  * takes a decoded signature as an input in the Verify function and produces a
+  * signature in Sign. The signature is then usually base64 encoded as part of a
+  * JWT.
+  */
+ interface SigningMethod {
+  [key:string]: any;
+  verify(signingString: string, sig: string|Array<number>, key: any): void // Returns nil if signature is valid
+  sign(signingString: string, key: any): string|Array<number> // Returns signature or error
+  alg(): string // returns the alg identifier for this method (example: 'HS256')
+ }
+}
+
+namespace router {
+ // @ts-ignore
+ import validation = ozzo_validation
 }
 
 namespace slog {
@@ -33524,39 +34509,6 @@ namespace slog {
  interface LogValuer {
   [key:string]: any;
   logValue(): Value
- }
-}
-
-namespace jwt {
- /**
-  * SigningMethod can be used add new methods for signing or verifying tokens. It
-  * takes a decoded signature as an input in the Verify function and produces a
-  * signature in Sign. The signature is then usually base64 encoded as part of a
-  * JWT.
-  */
- interface SigningMethod {
-  [key:string]: any;
-  verify(signingString: string, sig: string|Array<number>, key: any): void // Returns nil if signature is valid
-  sign(signingString: string, key: any): string|Array<number> // Returns signature or error
-  alg(): string // returns the alg identifier for this method (example: 'HS256')
- }
-}
-
-namespace router {
- // @ts-ignore
- import validation = ozzo_validation
-}
-
-namespace jsonopts {
- /**
-  * Options is the common options type shared across json packages.
-  */
- interface Options {
-  [key:string]: any;
-  /**
-   * JSONOptions is exported so related json packages can implement Options.
-   */
-  jsonOptions(_arg0: internal.NotForPublicUse): void
  }
 }
 
