@@ -45,6 +45,8 @@ for every upstream feature. The main differences at the moment are:
 | API keys | Public and private keys bound to OAuth2 clients, with allowed origins, buyer IP and permission ceilings. |
 | Applications | Application catalog, manifests, installs/uninstalls, managed OAuth2 clients and dashboard extensions. |
 | Analytics | Product analytics compatible with the **PostHog SDKs**, stored in **Parquet** (local or S3) or **DuckDB**. |
+| Website | Visual **website builder** (Liquid sections and blocks) in the same executable: the pages are compiled on save to plain HTML, CSS and JS and served as the fallback of the missing routes. Many themes (zip upload and download, drafts) and a code editor based on Monaco. |
+| Agents | **MCP server** at `/api/mcp` so AI agents can work with the data and the themes, using scoped tokens. |
 | Dashboard | Rewritten in React (see [`ui/README.md`](ui/README.md)). The extensions of the PocketBase dashboard are not compatible. |
 | Other additions | Webhooks, LLM API, sessions/impersonation, staff management. |
 
@@ -180,6 +182,98 @@ The events can be also tracked from Go with `app.Analytics().Track("USER_ID", "p
 
 The capture, batch, identify and alias calls are supported. Session replay, feature flags,
 experiments and surveys are not (the SDKs receive an empty configuration for them).
+
+### Website
+
+Every path without a route (or a file in `pb_public`) is served by the website, that initially has only a 404 page.
+The pages are created in **Website** in the dashboard from sections and nested blocks, with a live preview, a media
+library, a version history and an optional assistant (it uses the default LLM provider and never publishes by itself).
+
+There can be many themes, but only one is published. The others are drafts, that can be edited and previewed without
+changing the website. A theme can be duplicated, downloaded as a zip file or uploaded from one (e.g. the one that GitHub
+generates from a repository, the files outside of the theme folders are ignored). An uploaded theme is independent of the
+default one. The Shopify themes use the same language but other objects and tags, therefore they have to be adapted.
+
+**Edit code** opens the editor of VS Code (Monaco) with the files of the theme, global search, live errors and a preview.
+
+The Liquid templates are never executed by the visits: **Save** compiles the changed pages to plain HTML, CSS and JS,
+stores them in the app storage (local or S3) and publishes them only if everything is valid.
+
+A page can be also generated for each record of a collection:
+
+```json
+{
+  "route": "/products/{handle}",
+  "source": { "collection": "products" },
+  "title": "{name}",
+  "sections": { "main": { "type": "hero", "settings": { "title": "{name}" } } },
+  "order": ["main"]
+}
+```
+
+The affected pages are compiled again in the background when a record is created, changed or deleted. The pages are
+public, therefore only the records and fields that a guest can access (List **and** View API rules) are used.
+Anything that depends on the visitor (cart, session, search) has to be loaded with JS from the API. As with any other
+client, those requests (and the form block) need a public API key, that can be set in the theme settings.
+
+| Files | Description |
+|-------|-------------|
+| `templates/*.json`, `groups/*.json` | Pages and shared sections (e.g. header and footer). |
+| `sections/*.liquid`, `blocks/*.liquid` | Components with a `{% schema %}` and optional `{% stylesheet %}` and `{% javascript %}`. |
+| `layout/*.liquid`, `snippets/*.liquid`, `assets/*` | Page skeleton, `{% render %}` partials and static files (CSS, JS, SVG, images and fonts). |
+| `config/settings_schema.json`, `config/settings.json` | Definition and values of the theme settings. |
+
+The `{% schema %}` defines the editor form and the choices of the section picker:
+
+```json
+{
+  "name": "Promo",
+  "settings": [
+    { "type": "select", "id": "media", "label": "Media", "default": "image", "options": [{ "value": "image", "label": "Image" }, { "value": "video", "label": "Video" }] },
+    { "type": "video", "id": "video", "label": "Video", "visible_if": { "media": "video" } },
+    { "type": "records", "id": "products", "label": "Products" }
+  ],
+  "blocks": ["*"],
+  "repeat": "products",
+  "presets": [{ "name": "Promo", "category": "Banners" }]
+}
+```
+
+- Setting types: `header`, `text`, `textarea`, `richtext`, `url`, `image`, `video`, `color`, `number`, `range`, `checkbox`, `select`, `alignment`, `collection`, `public_key` and `records`.
+- `repeat` renders the nested blocks once for each record of a `records` setting. They are available in `block.items` (or `section.items`) with their `record`, `url` and `content`.
+- The texts, links and images can have `{field}` placeholders of the current record, and `{record_url}` for the path of its page.
+- The components without `presets` keep working but they can't be added from the editor.
+
+The `website` permission allows changing the pages and their content. The theme code can be changed, uploaded and deleted only by the Owners
+because it runs in the same origin as the dashboard.
+
+The paths starting with `/api`, `/_`, `/application`, `/oauth2`, `/assets` and `/.well-known` are reserved. A `pb_public/index.html`
+keeps handling all paths unless the server is started with `--indexFallback=false`.
+
+From Go use `app.Website()`. The applications proxy is available at `/application/{subpath}`.
+
+### AI agents (MCP)
+
+The [Model Context Protocol](https://modelcontextprotocol.io) server is available at `/api/mcp` (Streamable HTTP).
+Create a token in **Settings > Agents (MCP)** and add the server to the client, for example:
+
+```sh
+claude mcp add --transport http pocketbomb https://example.com/api/mcp --header "Authorization: Bearer pb_at_..."
+```
+
+| Scope | Allows |
+|-------|--------|
+| `records:read`, `records:write` | Search and change the records. |
+| `collections:read`, `collections:write` | See, create and change the collections. They can't be deleted. |
+| `website:read`, `website:write` | See the themes, and create and change drafts. |
+| `website:publish` | Publish a draft. |
+| `logs:read` | Search the logs. |
+
+- An agent acts as the staff member who created its token and never has more access than that person.
+- The tokens are only valid in the MCP server, can expire and can be revoked at any time.
+- The system collections (e.g. staff, clients, keys and sessions), the settings and the SQL console are never available.
+- The published theme can't be changed directly: the agent works on a draft that can be reviewed before publishing it.
+- The clients must send the `Authorization` header, there is no OAuth flow for them yet.
 
 ### Protected resources (resource servers)
 
