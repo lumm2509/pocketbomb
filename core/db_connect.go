@@ -5,6 +5,7 @@ package core
 import (
 	"github.com/pocketbase/dbx"
 	_ "modernc.org/sqlite"
+	_ "modernc.org/sqlite/vec" // vec_distance_cosine(), see [App.SearchVectors]
 )
 
 func DefaultDBConnect(dbPath string) (*dbx.DB, error) {

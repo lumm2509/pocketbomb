@@ -54,6 +54,9 @@ type LLMConfig struct {
 	// (exposed via the "/api/llm/{profile}/chat" endpoint).
 	Profiles []LLMProfile `form:"profiles" json:"profiles"`
 
+	// Embeddings specifies the model used to search by meaning (see [App.SearchVectors]).
+	Embeddings LLMEmbeddingsConfig `form:"embeddings" json:"embeddings"`
+
 	// Logs specifies the LLM usage logs options.
 	Logs LLMLogsConfig `form:"logs" json:"logs"`
 }
@@ -93,6 +96,12 @@ func (c LLMConfig) Validate() error {
 		validation.Field(&c.Profiles, validation.By(func(any) error {
 			return checkUniqueLLMNames(func(i int) string { return c.Profiles[i].Name }, len(c.Profiles))
 		}), validation.By(c.checkProfiles)),
+		validation.Field(&c.Embeddings, validation.By(func(any) error {
+			if err := c.checkProviderRef(c.Embeddings.Provider); err != nil {
+				return validation.Errors{"provider": err}
+			}
+			return nil
+		})),
 		validation.Field(&c.Logs),
 	)
 }
@@ -261,6 +270,33 @@ func (c *LLMConfig) UnmarshalJSON(data []byte) error {
 	}
 
 	return nil
+}
+
+// -------------------------------------------------------------------
+
+// LLMEmbeddingsConfig defines the model that makes the vectors of the records.
+//
+// All of its options are optional. The vectors of different models can't be compared,
+// so after changing it the existing ones are ignored until they are saved again.
+type LLMEmbeddingsConfig struct {
+	// Provider is the name of the embeddings provider
+	// (if empty - fallbacks to the first enabled one with a known embeddings model).
+	Provider string `form:"provider" json:"provider"`
+
+	// Model is the embeddings model
+	// (if empty - fallbacks to the recommended one for the provider).
+	Model string `form:"model" json:"model"`
+
+	// Dimensions is the size of the vectors (if empty - fallbacks to the default one for the model).
+	Dimensions int `form:"dimensions" json:"dimensions"`
+}
+
+// Validate makes LLMEmbeddingsConfig validatable by implementing [validation.Validatable] interface.
+func (c LLMEmbeddingsConfig) Validate() error {
+	return validation.ValidateStruct(&c,
+		validation.Field(&c.Model, validation.Length(0, 255), validation.When(c.Provider == "", validation.Empty)),
+		validation.Field(&c.Dimensions, validation.Min(0), validation.Max(4096)),
+	)
 }
 
 // -------------------------------------------------------------------

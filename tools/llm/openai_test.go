@@ -323,3 +323,19 @@ func TestOpenAICompatibleAliasesBaseURL(t *testing.T) {
 		})
 	}
 }
+
+func TestOpenAIEmbedContents(t *testing.T) {
+	srv := newFakeServer(t, 200, "application/json", `{"model":"emb","data":[{"index":0,"embedding":[0.1]}]}`)
+	client := newTestClient(t, llm.Config{Provider: "openai", BaseURL: srv.URL, APIKey: "k"})
+
+	resp, err := client.Embed(context.Background(), &llm.EmbedRequest{Model: "emb", Contents: []llm.EmbedContent{{Text: "a"}}, Purpose: llm.EmbedPurposeQuery})
+	if err != nil || len(resp.Embeddings) != 1 {
+		t.Fatalf("Unexpected result %v (%v)", resp, err)
+	}
+	assertJSON(t, `{"model":"emb","input":["a"]}`, srv.last(t).Body)
+
+	_, err = client.Embed(context.Background(), &llm.EmbedRequest{Model: "emb", Contents: []llm.EmbedContent{{Data: []byte("x"), MimeType: "image/png"}}})
+	if !errors.Is(err, llm.ErrUnsupported) {
+		t.Fatalf("Expected ErrUnsupported, got %v", err)
+	}
+}

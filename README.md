@@ -47,6 +47,7 @@ for every upstream feature. The main differences at the moment are:
 | Analytics | Product analytics compatible with the **PostHog SDKs**, stored in **Parquet** (local or S3) or **DuckDB**. |
 | Website | Visual **website builder** (Liquid sections and blocks) in the same executable: the pages are compiled on save to plain HTML, CSS and JS and served as the fallback of the missing routes. Many themes (zip upload and download, drafts) and a code editor based on Monaco. |
 | Agents | **MCP server** at `/api/mcp` so AI agents can work with the data and the themes, using scoped tokens. |
+| Vectors | Search of records by meaning (`/api/vectors`) over texts, images, audios, videos and PDFs, restricted by the collection rules. |
 | Dashboard | Rewritten in React (see [`ui/README.md`](ui/README.md)). The extensions of the PocketBase dashboard are not compatible. |
 | Other additions | Webhooks, LLM API, sessions/impersonation, staff management. |
 

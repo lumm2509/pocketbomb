@@ -3,6 +3,7 @@ package gemini
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/url"
@@ -187,11 +188,29 @@ func (d *Driver) Embed(ctx context.Context, req *driver.EmbedRequest) (*driver.E
 
 	model := modelPath(req.Model)
 
-	requests := make([]map[string]any, len(req.Input))
-	for i, input := range req.Input {
+	contents := req.AllContents()
+	requests := make([]map[string]any, len(contents))
+	for i, c := range contents {
+		part := map[string]any{"text": embedText(model, req.Purpose, c.Text)}
+		if c.Text == "" && len(c.Data) > 0 {
+			// only the multimodal models accept it
+			if model == geminiTextEmbeddingModel {
+				return nil, fmt.Errorf("%w: %s embeddings of %s files", driver.ErrUnsupported, req.Model, c.MimeType)
+			}
+			part = map[string]any{"inlineData": map[string]any{"mimeType": c.MimeType, "data": base64.StdEncoding.EncodeToString(c.Data)}}
+		}
+
 		r := map[string]any{
 			"model":   model,
-			"content": map[string]any{"parts": []map[string]any{{"text": input}}},
+			"content": map[string]any{"parts": []map[string]any{part}},
+		}
+		if model == geminiTextEmbeddingModel {
+			switch req.Purpose {
+			case driver.EmbedPurposeQuery:
+				r["taskType"] = "RETRIEVAL_QUERY"
+			case driver.EmbedPurposeDocument:
+				r["taskType"] = "RETRIEVAL_DOCUMENT"
+			}
 		}
 		if req.Dimensions > 0 {
 			r["outputDimensionality"] = req.Dimensions
@@ -220,6 +239,26 @@ func (d *Driver) Embed(ctx context.Context, req *driver.EmbedRequest) (*driver.E
 		Model:      req.Model,
 		Raw:        raw,
 	}, nil
+}
+
+// geminiTextEmbeddingModel is the model that has a task type parameter and accepts only texts.
+const geminiTextEmbeddingModel = "models/gemini-embedding-001"
+
+// embedText adds to the text the instructions that gemini-embedding-2 uses in place of the task type
+// (see https://ai.google.dev/gemini-api/docs/embeddings#task-types-embeddings-2).
+func embedText(model string, purpose driver.EmbedPurpose, text string) string {
+	if !strings.HasPrefix(model, "models/gemini-embedding-2") {
+		return text
+	}
+
+	switch purpose {
+	case driver.EmbedPurposeQuery:
+		return "task: search result | query: " + text
+	case driver.EmbedPurposeDocument:
+		return "title: none | text: " + text
+	default:
+		return text
+	}
 }
 
 func (d *Driver) headers() map[string]string {
