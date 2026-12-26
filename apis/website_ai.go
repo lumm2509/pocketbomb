@@ -115,7 +115,7 @@ func websiteAI(e *core.RequestEvent) error {
 			maps.Copy(files, result.Files)
 
 			// also reports the errors that happen only while rendering
-			if _, lastErr = e.App.Website().Preview(ctx, current.Id, files, form.Template, ""); lastErr == nil {
+			if _, lastErr = e.App.Website().Preview(ctx, current.Id, files, form.Template, "", nil); lastErr == nil {
 				return e.JSON(http.StatusOK, result)
 			}
 		}

@@ -1,0 +1,36 @@
+<section class="record-list">
+  {% if section.settings.title != blank %}<h2>{{ section.settings.title }}</h2>{% endif %}
+  <div data-update="{{ section.id }}">{% if section.settings.collection != blank %}{% paginate section.settings.collection, by: section.settings.per_page, sort: section.settings.sort, filter: section.settings.filter %}
+    <div class="record-list__grid" style="--columns:{{ section.settings.columns }}">
+      {% for item in paginate.items %}{% render 'record-card', item: item, options: section.settings %}{% endfor %}
+    </div>
+    {% if paginate.total == 0 %}<p>{{ section.settings.empty_text }}</p>{% endif %}
+    {{ paginate | default_pagination }}
+  {% endpaginate %}{% endif %}</div>
+</section>
+{% stylesheet %}
+.pagination{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem;margin-top:2rem}
+.pagination>*{min-width:2.5rem;padding:.5rem;border-radius:var(--radius);text-align:center;text-decoration:none}
+.pagination a:hover{background:var(--line)}
+.pagination [aria-current]{background:var(--accent);color:var(--accent-text)}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Records with pages",
+  "icon": "repeat",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "text", "id": "filter", "label": "Filter", "placeholder": "active = true" },
+    { "type": "text", "id": "sort", "label": "Sort", "placeholder": "-price" },
+    { "type": "range", "id": "per_page", "label": "Records per page", "default": 12, "min": 1, "max": 100, "step": 1 },
+    { "type": "text", "id": "empty_text", "label": "Text without records" },
+    { "type": "range", "id": "columns", "label": "Columns", "default": 4, "min": 1, "max": 6, "step": 1 },
+    { "type": "header", "label": "Fields" },
+    { "type": "text", "id": "title_field", "label": "Title field", "default": "name" },
+    { "type": "text", "id": "text_field", "label": "Text field" },
+    { "type": "text", "id": "image_field", "label": "Image field", "default": "image" }
+  ],
+  "presets": [{ "name": "Records with pages", "category": "Records" }]
+}
+{% endschema %}

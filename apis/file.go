@@ -121,6 +121,16 @@ func (api *fileApi) download(e *core.RequestEvent) error {
 		token := e.Request.URL.Query().Get("token")
 		authRecord, _ := e.App.FindAuthRecordByToken(token, core.TokenTypeFile)
 
+		// the images and links of the website pages
+		if token == "" {
+			authRecord, _ = websiteAuth(e)
+
+			// the url is the same for everyone, therefore it must not be shared by the caches
+			// and it has to be checked again after a sign out
+			e.Response.Header().Set("Cache-Control", "private, no-cache")
+			e.Response.Header().Add("Vary", "Cookie")
+		}
+
 		// reset the auth state if it is superuser and it is not whitelisted
 		// (not critical because file tokens are short-lived but checked nonetheless as an extra precaution)
 		if authRecord != nil && authRecord.IsSuperuser() {

@@ -1,0 +1,5 @@
+{% assign image = item | file_url: options.image_field, '600x600' %}{% assign text = item | field: options.text_field %}<a class="record-list__item" href="{{ item.record_url | default: '#' }}">
+  {% if image != blank %}<img src="{{ image }}" alt="" loading="lazy">{% endif %}
+  <strong>{{ item | field: options.title_field }}</strong>
+  {% if text != blank %}<span>{{ text }}</span>{% endif %}
+</a>

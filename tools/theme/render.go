@@ -2,22 +2,26 @@ package theme
 
 import (
 	"context"
-	"crypto/sha256"
 	_ "embed"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"html"
 	"maps"
-	"math"
-	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 
 	liquid "github.com/lumm2509/go-liquid"
 )
 
-// Query is the value of a "records" setting.
+const (
+	defaultLimit = 12 // of the lists of records
+
+	// collectionsLimit is the number of records of {{ collections.name }}.
+	collectionsLimit = 50
+)
+
+// Query is a list of records.
 type Query struct {
 	Collection string `json:"collection"`
 	Filter     string `json:"filter,omitempty"`
@@ -26,80 +30,58 @@ type Query struct {
 	Limit      int    `json:"limit,omitempty"`
 }
 
-// Page is the data of a single rendered page.
+// Page is the data of a single rendered page. All its values are available in the Liquid files.
 type Page struct {
-	Path   string
-	Site   map[string]any
+	Path string
+	Host string
+
+	// Query are the parameters of the page url.
+	Query map[string]string
+
+	Site map[string]any
+
+	// Routes are the urls of the special pages, e.g. "login_url".
+	Routes map[string]any
+
+	// Record is the one of the templates with a source.
 	Record map[string]any
 
-	// Records returns the public records of a "records" setting.
+	// User is the signed in visitor (nil for the guests).
+	User map[string]any
+
+	// Form is the result of the submitted form (if any).
+	Form *FormState
+
+	// Collections returns the names available in the "collections" variable.
+	Collections func() []string
+
+	// Records returns the records that are accessible by the visitor.
 	Records func(q Query) ([]map[string]any, error)
 
 	// Preview adds the attributes and the script used by the visual editor.
 	Preview bool
 }
 
-type renderer struct {
-	ctx     context.Context
-	theme   *Theme
-	page    *Page
-	globals map[string]any
-
-	// recordURL is the path of the page of the current record (if it has one)
-	recordURL string
-}
-
-// recordURLParam is the placeholder and the Liquid variable with the page path of the current record.
-const recordURLParam = "record_url"
-
 // Render returns the final HTML of a single page.
-func (t *Theme) Render(ctx context.Context, tpl *Template, page *Page) (string, error) {
-	r := &renderer{ctx: ctx, theme: t, page: page}
+func (t *Theme) Render(ctx context.Context, tpl *Template, page *Page) (result string, err error) {
+	defer recoverRender(&err)
 
-	settings, err := r.settings(t.SettingsSchema, t.Settings)
-	if err != nil {
-		return "", fmt.Errorf("config/settings.json: %w", err)
-	}
-
-	groups := map[string]any{}
-
-	r.globals = map[string]any{
-		"site":     page.Site,
-		"settings": settings,
-		"template": tpl.FileName,
-		"preview":  page.Preview,
-		"page": map[string]any{
-			"path":        page.Path,
-			"title":       r.fill(tpl.Title, false),
-			"description": r.fill(tpl.Description, false),
-		},
-	}
-	if page.Record != nil {
-		r.recordURL = page.Path
-		r.globals["record"] = page.Record
-		r.globals[recordURLParam] = page.Path
-	}
-
-	for name, group := range t.groups {
-		content, err := r.sections(group)
-		if err != nil {
-			return "", fmt.Errorf("groups/%s.json: %w", name, err)
-		}
-		groups[name] = liquid.SafeHTML(content)
+	r := t.newRenderer(ctx, page)
+	if err := r.loadGlobals(tpl); err != nil {
+		return "", err
 	}
 
 	content, err := r.sections(tpl)
 	if err != nil {
 		return "", fmt.Errorf("templates/%s.json: %w", tpl.FileName, err)
 	}
-
-	head := t.head
-	if page.Preview {
-		head += previewHead
+	head, err := r.head(tpl)
+	if err != nil {
+		return "", err
 	}
 
-	result, err := r.liquid(t.layouts[tpl.Layout], map[string]any{
-		"groups":             groups,
+	result, err = r.liquid(tpl.layout, map[string]any{
+		"groups":             r.groups(),
 		"content_for_header": liquid.SafeHTML(head),
 		"content_for_layout": liquid.SafeHTML(content),
 	})
@@ -110,85 +92,206 @@ func (t *Theme) Render(ctx context.Context, tpl *Template, page *Page) (string, 
 	return result, nil
 }
 
-func (r *renderer) liquid(tpl *liquid.Template, vars map[string]any) (string, error) {
-	assigns := make(map[string]any, len(r.globals)+len(vars))
-	for k, v := range r.globals {
-		assigns[k] = v
+// recoverRender converts the panics of the Liquid library and of the tags to errors.
+func recoverRender(err *error) {
+	if r := recover(); r != nil {
+		*err = fmt.Errorf("failed to render the theme: %v", r)
 	}
-	for k, v := range vars {
-		assigns[k] = v
-	}
-	return tpl.RenderWithContext(r.ctx, assigns, nil)
 }
 
-func (r *renderer) sections(tpl *Template) (string, error) {
-	var out strings.Builder
+// -------------------------------------------------------------------
 
+// pageRender is the state of the render of a page.
+type pageRender struct {
+	ctx   context.Context
+	theme *Theme
+	page  *Page
+
+	// config is the common one of all files
+	config liquid.ContextConfig
+
+	// err is the last error of the values that can't return it, e.g. of the lazy ones or in a {% capture %}.
+	err error
+}
+
+func (p *pageRender) fail(err error) { p.err = err }
+
+// renderer renders the files with the variables of a scope of the page, e.g. the ones of a repeated record.
+type renderer struct {
+	*pageRender
+
+	scopes []map[string]any // the closest one first
+
+	record    map[string]any
+	recordURL string
+}
+
+func (t *Theme) newRenderer(ctx context.Context, page *Page) *renderer {
+	return &renderer{pageRender: &pageRender{ctx: ctx, theme: t, page: page, config: liquid.ContextConfig{
+		Environment:    t.empty.Environment,
+		ResourceLimits: t.empty.ResourceLimits.Fork(), // it has the counters of the page
+		Registers:      map[string]any{},
+	}}}
+}
+
+// with returns a renderer with more variables.
+func (r *renderer) with(vars map[string]any) *renderer {
+	child := *r
+	child.scopes = append([]map[string]any{vars}, r.scopes...)
+	return &child
+}
+
+// withRecord returns a renderer whose placeholders are filled with the record.
+func (r *renderer) withRecord(record map[string]any, recordURL string) *renderer {
+	child := r.with(map[string]any{"record": record, recordURLParam: recordURL})
+	child.record, child.recordURL = record, recordURL
+	return child
+}
+
+// loadGlobals sets the variables that are available in all files.
+func (r *renderer) loadGlobals(tpl *Template) error {
+	page := r.page
+
+	if page.Record != nil {
+		*r = *r.withRecord(page.Record, page.Path)
+	}
+
+	settings, err := r.settings(r.theme.settings)
+	if err != nil {
+		return fmt.Errorf("config/settings.json: %w", err)
+	}
+
+	query := make(map[string]any, len(page.Query))
+	for k, v := range page.Query {
+		query[k] = v
+	}
+
+	globals := map[string]any{
+		"site":        page.Site,
+		"settings":    settings,
+		"template":    tpl.FileName,
+		"preview":     page.Preview,
+		"routes":      page.Routes,
+		"request":     map[string]any{"path": page.Path, "host": page.Host, "query": query, "design_mode": page.Preview},
+		"collections": sync.OnceValue(r.collections),
+		"page":        map[string]any{"path": page.Path, "title": r.fill(tpl.Title), "description": r.fill(tpl.Description)},
+	}
+	if page.User != nil {
+		globals["user"] = page.User
+	}
+	r.scopes = append(r.scopes, globals)
+
+	return nil
+}
+
+// collections returns the "collections" variable. The records are loaded only if they are used.
+func (r *renderer) collections() any {
+	result := map[string]any{}
+	if r.page.Collections == nil {
+		return result
+	}
+	for _, name := range r.page.Collections() {
+		result[name] = sync.OnceValue(func() any {
+			records, err := r.records(Query{Collection: name, Limit: collectionsLimit})
+			if err != nil {
+				r.fail(fmt.Errorf("collections.%s: %w", name, err))
+				return nil
+			}
+			return records
+		})
+	}
+	return result
+}
+
+func (r *renderer) records(q Query) (any, error) {
+	if r.page.Records == nil {
+		return nil, errRecordsUnavailable
+	}
+	records, err := r.page.Records(q)
+	if err != nil {
+		return nil, err
+	}
+	return r.theme.withURLs(records), nil
+}
+
+// -------------------------------------------------------------------
+
+// sections returns the HTML of all sections of a template or group.
+func (r *renderer) sections(tpl *Template) (string, error) {
+	var all strings.Builder
 	for _, id := range tpl.Order {
 		node := tpl.Sections[id]
 		if node.Disabled {
 			continue
 		}
-
-		content, err := r.node(id, node, r.theme.sections[node.Type], "section")
+		content, err := r.section(id, node)
 		if err != nil {
 			return "", err
 		}
-
-		out.WriteString(`<div id="section-` + id + `" class="pb-section"`)
-		if r.page.Preview {
-			out.WriteString(` data-pb-section="` + id + `" data-pb-type="` + html.EscapeString(node.Type) + `" data-pb-name="` + html.EscapeString(node.Name) + `"`)
-		}
-		out.WriteString(">" + content + "</div>\n")
+		all.WriteString(content)
 	}
-
-	return out.String(), nil
+	return all.String(), nil
 }
 
-// node renders the blocks first so that the parent could output all of
-// them ({{ content_for_blocks }}) or one by one ({{ block.content }}).
-func (r *renderer) node(id string, node *Node, c *component, kind string) (string, error) {
-	fail := func(err error) error {
-		return fmt.Errorf("%s (%ss/%s.liquid): %w", id, kind, node.Type, err)
-	}
-
-	settings, err := r.settings(c.schema.Settings, node.Settings)
-	if err != nil {
-		return "", fail(err)
-	}
-
-	blocks, all, err := r.blocks(node)
+func (r *renderer) section(id string, node *Node) (string, error) {
+	content, err := r.node(id, node)
 	if err != nil {
 		return "", err
 	}
 
-	items := []any{}
-	if c.schema.Repeat != "" {
-		blocks, all = []any{}, ""
-
-		records, _ := settings[c.schema.Repeat].([]any)
-		if len(records) == 0 && r.page.Preview && isEmptyQuery(node.Settings[c.schema.Repeat]) {
-			records = sampleRecords()
-		}
-		for i, item := range records {
-			record, _ := item.(map[string]any)
-			child := r.forRecord(record)
-			_, content, err := child.blocks(node)
-			if err != nil {
-				return "", err
-			}
-			items = append(items, map[string]any{"index": i, "record": record, "url": child.recordURL, "content": liquid.SafeHTML(content)})
-		}
-	}
-
 	attributes := ""
-	if r.page.Preview && kind == "block" {
-		attributes = `data-pb-block="` + id + `" data-pb-type="` + html.EscapeString(node.Type) + `" data-pb-name="` + html.EscapeString(node.Name) + `"`
+	if r.page.Preview {
+		attributes = " " + editorAttributes("section", id, node)
 	}
 
+	return `<div id="section-` + id + `" class="pb-section"` + attributes + ">" + content + "</div>\n", nil
+}
+
+// editorAttributes identify the elements in the previews of the visual editor.
+func editorAttributes(kind string, id string, node *Node) string {
+	return `data-pb-` + kind + `="` + id + `" data-pb-type="` + html.EscapeString(node.Type) + `" data-pb-name="` + html.EscapeString(node.Name) + `"`
+}
+
+// node renders the blocks first so that the parent could output all of
+// them ({{ content_for_blocks }}) or one by one ({{ block.content }}).
+func (r *renderer) node(id string, node *Node) (string, error) {
+	c := node.component
+
+	fail := func(err error) error {
+		return fmt.Errorf("%s (%s): %w", id, c.path, err)
+	}
+
+	settings, err := r.settings(node.values)
+	if err != nil {
+		return "", fail(err)
+	}
+
+	// the blocks of a submitted form have its errors and values
+	nested := r
+	if form := r.page.Form; form != nil && form.Id == id {
+		nested = r.with(map[string]any{"form": form.liquid()})
+	}
+
+	blocks, items, content := []any{}, []any{}, ""
+	if c.schema.Repeat != "" {
+		items, err = nested.items(node, settings)
+	} else {
+		blocks, content, err = nested.blocks(node)
+	}
+	if err != nil {
+		return "", err
+	}
+
+	variable, attributes := "section", ""
+	if c.isBlock() {
+		variable = "block"
+		if r.page.Preview {
+			attributes = editorAttributes("block", id, node)
+		}
+	}
 	result, err := r.liquid(c.template, map[string]any{
-		"content_for_blocks": liquid.SafeHTML(all),
-		kind: map[string]any{
+		"content_for_blocks": liquid.SafeHTML(content),
+		variable: map[string]any{
 			"id":         id,
 			"type":       node.Type,
 			"settings":   settings,
@@ -204,9 +307,9 @@ func (r *renderer) node(id string, node *Node, c *component, kind string) (strin
 	return strings.TrimSpace(result), nil
 }
 
-// blocks renders the enabled child blocks.
+// blocks returns the enabled child blocks as Liquid values, and the HTML of all of them.
 func (r *renderer) blocks(node *Node) ([]any, string, error) {
-	blocks := []any{}
+	blocks := make([]any, 0, len(node.Order))
 	var all strings.Builder
 
 	for _, id := range node.Order {
@@ -214,49 +317,42 @@ func (r *renderer) blocks(node *Node) ([]any, string, error) {
 		if block.Disabled {
 			continue
 		}
-		content, err := r.node(id, block, r.theme.blocks[block.Type], "block")
+		content, err := r.node(id, block)
 		if err != nil {
 			return nil, "", err
 		}
-		all.WriteString(content)
 		blocks = append(blocks, map[string]any{"id": id, "type": block.Type, "content": liquid.SafeHTML(content)})
+		all.WriteString(content)
 	}
 
 	return blocks, all.String(), nil
 }
 
-// forRecord returns a renderer whose placeholders are filled with another record.
-func (r *renderer) forRecord(record map[string]any) *renderer {
-	page := *r.page
-	page.Record = record
+// items renders the child blocks once for each record of the "repeat" setting.
+func (r *renderer) items(node *Node, settings map[string]any) ([]any, error) {
+	name := node.component.schema.Repeat
 
-	child := *r
-	child.page = &page
-	child.recordURL = r.theme.recordURL(record)
-	child.globals = maps.Clone(r.globals)
-	child.globals["record"] = record
-	child.globals[recordURLParam] = child.recordURL
-
-	return &child
-}
-
-// recordURL returns the path of the first template that generates a page for the record.
-func (t *Theme) recordURL(record map[string]any) string {
-	name, id := scalarString(record["collectionName"]), scalarString(record["collectionId"])
-	for _, tpl := range t.Templates() {
-		if tpl.Source == nil || (tpl.Source.Collection != name && tpl.Source.Collection != id) {
-			continue
-		}
-		if path, err := tpl.Path(record); err == nil {
-			return (&url.URL{Path: path}).EscapedPath()
-		}
+	records, _ := settings[name].([]any)
+	_, isEmptySetting := node.values.fixed[name] // aka. without a collection
+	if isEmptySetting && r.page.Preview {
+		records = sampleRecords()
 	}
-	return ""
-}
 
-func isEmptyQuery(value any) bool {
-	q, err := parseQuery(value)
-	return err == nil && q.Collection == ""
+	items := make([]any, len(records))
+	for i, item := range records {
+		record, _ := item.(map[string]any)
+		recordURL, ok := record[recordURLParam].(string)
+		if !ok {
+			recordURL = r.theme.recordURL(record)
+		}
+		_, content, err := r.withRecord(record, recordURL).blocks(node)
+		if err != nil {
+			return nil, err
+		}
+		items[i] = map[string]any{"index": i, "record": record, "url": recordURL, "content": liquid.SafeHTML(content)}
+	}
+
+	return items, nil
 }
 
 // sampleRecords are shown by the editor until a collection is selected.
@@ -271,185 +367,58 @@ func sampleRecords() []any {
 	return result
 }
 
-// fill replaces the "{field}" placeholders with the record values
-// (the ones that aren't record fields are left as they are).
-func (r *renderer) fill(text string, escape bool) string {
-	if r.page.Record == nil || !strings.Contains(text, "{") {
-		return text
-	}
+// -------------------------------------------------------------------
 
-	if escape {
-		// the values of the editor fields are already html (the final result is always sanitized)
-		text = htmlParamRegex.ReplaceAllStringFunc(text, func(match string) string {
-			name := paramRegex.FindString(match)
-			value, _ := lookup(r.page.Record, name[1:len(name)-1])
-			if str := strings.TrimSpace(scalarString(value)); strings.HasPrefix(str, "<") && strings.HasSuffix(str, ">") {
-				// its braces aren't placeholders
-				return strings.NewReplacer("{", "&#123;", "}", "&#125;").Replace(str)
-			}
-			return match
-		})
-	}
-
-	return paramRegex.ReplaceAllStringFunc(text, func(match string) string {
-		name := match[1 : len(match)-1]
-		value, ok := lookup(r.page.Record, name)
-		if !ok && name == recordURLParam {
-			value, ok = r.recordURL, true
-		}
-		if !ok {
-			return match
-		}
-		str := scalarString(value)
-		if escape {
-			str = html.EscapeString(str)
-		}
-		return str
-	})
-}
-
-// lookup returns a nested record value, also of its expanded relations (e.g. "author.name").
-func lookup(record map[string]any, path string) (any, bool) {
-	var current any = record
-
-	for _, key := range strings.Split(path, ".") {
-		m, ok := current.(map[string]any)
-		if !ok {
-			return nil, false
-		}
-		if expand, ok := m["expand"].(map[string]any); ok && expand[key] != nil && strings.Contains(path, ".") {
-			current = expand[key]
-			continue
-		}
-		if current, ok = m[key]; !ok {
-			return nil, false
-		}
-	}
-
-	return current, true
-}
-
-func scalarString(value any) string {
-	switch v := value.(type) {
-	case string:
-		return v
-	case bool:
-		return strconv.FormatBool(v)
-	case int:
-		return strconv.Itoa(v)
-	case float64:
-		return strconv.FormatFloat(v, 'f', -1, 64)
-	case []any:
-		if len(v) > 0 {
-			return scalarString(v[0])
-		}
-	}
-	return ""
-}
-
-// Normalize converts a value to plain maps, slices and scalars that are usable from Liquid.
-func Normalize(value any) (map[string]any, error) {
-	raw, err := json.Marshal(value)
+// group returns the HTML of a groups/*.json file.
+func (r *renderer) group(name string) (string, error) {
+	content, err := r.sections(r.theme.groups[name])
 	if err != nil {
-		return nil, err
+		return "", fmt.Errorf("groups/%s.json: %w", name, err)
 	}
-	result := map[string]any{}
-	if err := json.Unmarshal(raw, &result); err != nil {
-		return nil, err
-	}
-	return integers(result).(map[string]any), nil
+	return content, nil
 }
 
-// integers replaces the whole floats, otherwise 10 is printed as 10.0.
-func integers(value any) any {
-	switch v := value.(type) {
-	case map[string]any:
-		for k := range v {
-			v[k] = integers(v[k])
-		}
-	case []any:
-		for i := range v {
-			v[i] = integers(v[i])
-		}
-	case float64:
-		if v == math.Trunc(v) && math.Abs(v) < 1<<53 {
-			return int(v)
-		}
-	}
-	return value
-}
-
-// Hash returns the content hash used as storage key and version of a compiled file.
-func Hash(content string) string {
-	sum := sha256.Sum256([]byte(content))
-	return hex.EncodeToString(sum[:])
-}
-
-// AssetURL returns the versioned url of an asset (it could be cached forever).
-func AssetURL(path string, content string) string {
-	return path + "?v=" + Hash(content)[:16]
-}
-
-// filters are the theme specific Liquid filters.
-//
-// note: go-liquid caches the filters by their type, therefore they can't have any state.
-type filters struct{}
-
-// AssetUrl returns the url of an assets/* file: {{ 'app.css' | asset_url }}
-func (filters) AssetUrl(name any) string {
-	return "/assets/" + url.PathEscape(fmt.Sprint(name))
-}
-
-// FileUrl returns the url of a record file: {{ record | file_url: 'image', '400x300' }}
-//
-// The second argument is a file field (its first file is used) or a file name.
-func (filters) FileUrl(record any, file any, thumb any) string {
-	m, _ := record.(map[string]any)
-	name, _ := file.(string)
-	if value, ok := m[name]; ok {
-		name = scalarString(value)
-	} else if !strings.Contains(name, ".") {
-		return "" // unknown field (the stored file names always have an extension)
-	}
-	collection, id := scalarString(m["collectionId"]), scalarString(m["id"])
-	if name == "" || collection == "" || id == "" {
-		return ""
-	}
-
-	result := "/api/files/" + url.PathEscape(collection) + "/" + url.PathEscape(id) + "/" + url.PathEscape(name)
-	if size, _ := thumb.(string); size != "" {
-		result += "?thumb=" + url.QueryEscape(size)
+// groups returns the "groups" variable. The ones that aren't used by the layout aren't rendered.
+func (r *renderer) groups() map[string]any {
+	result := make(map[string]any, len(r.theme.groups))
+	for name := range r.theme.groups {
+		result[name] = sync.OnceValue(func() any {
+			content, err := r.group(name)
+			if err != nil {
+				r.fail(err)
+			}
+			return liquid.SafeHTML(content)
+		})
 	}
 	return result
 }
 
-// Field returns a record field by its (dynamic) name: {{ record | field: section.settings.title_field }}
-func (filters) Field(record any, name any) any {
-	m, _ := record.(map[string]any)
-	path, _ := name.(string)
-	if m == nil || path == "" {
-		return nil
-	}
-	value, _ := lookup(m, path)
-	return value
-}
+// head returns the content of {{ content_for_header }}.
+//
+// It defines window.PocketBomb: the public data of the page for the JS of the theme. It has only values resolved by
+// the server, aka. there is no API client nor credentials. The JS gets everything else from
+// the HTML of the sections (see [SectionParam]) and from the forms.
+func (r *renderer) head(tpl *Template) (string, error) {
+	routes := map[string]any{"root": "/"}
+	maps.Copy(routes, r.page.Routes)
 
-// Json returns the value as JSON that is safe inside of a <script>.
-func (filters) Json(value any) liquid.SafeHTML {
-	raw, err := json.Marshal(value) // note: escapes <, > and &
+	raw, err := json.Marshal(map[string]any{ // note: escapes <, > and &
+		"site":       r.page.Site,
+		"page":       map[string]any{"path": r.page.Path, "title": r.fill(tpl.Title)},
+		"template":   tpl.FileName,
+		"routes":     routes,
+		"isAuth":     r.page.User != nil,
+		"designMode": r.page.Preview,
+	})
 	if err != nil {
-		return "null"
+		return "", err
 	}
-	return liquid.SafeHTML(raw)
-}
 
-// NewlineToBr replaces the standard filter that doesn't escape its input.
-func (filters) NewlineToBr(value any) liquid.SafeHTML {
-	str, isSafe := value.(liquid.SafeHTML)
-	if !isSafe && value != nil {
-		str = liquid.SafeHTML(html.EscapeString(liquid.UtilsToString(value)))
+	head := `<script>window.PocketBomb=` + string(raw) + `</script>` + r.theme.head
+	if r.page.Preview {
+		head += previewHead
 	}
-	return liquid.SafeHTML(strings.ReplaceAll(strings.ReplaceAll(string(str), "\r\n", "\n"), "\n", "<br>\n"))
+	return head, nil
 }
 
 // previewHead lets the editor (the parent window) know the clicked section or block and shows the selection tools.

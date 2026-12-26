@@ -1,4 +1,4 @@
-<label {{ block.attributes }}>{{ block.settings.label }}{% if block.settings.type == 'textarea' %}<textarea name="{{ block.settings.name }}" rows="5"{% if block.settings.required %} required{% endif %}></textarea>{% else %}<input type="{{ block.settings.type }}" name="{{ block.settings.name }}"{% if block.settings.required %} required{% endif %}>{% endif %}</label>
+{% assign name = block.settings.name %}{% assign value = form.values[name] %}<label {{ block.attributes }}>{{ block.settings.label }}{% if block.settings.type == 'textarea' %}<textarea name="{{ block.settings.name }}" rows="5"{% if block.settings.required %} required{% endif %}>{{ value }}</textarea>{% else %}<input type="{{ block.settings.type }}" name="{{ block.settings.name }}" value="{{ value }}"{% if block.settings.required %} required{% endif %}>{% endif %}{% if form.errors[name] %}<span class="form__error">{{ form.errors[name] }}</span>{% endif %}</label>
 {% schema %}
 {
   "name": "Form field",

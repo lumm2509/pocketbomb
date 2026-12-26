@@ -263,10 +263,13 @@ func (m *OAuth2Client) IsDashboard() bool {
 // in the context of the provided app URL and the current request origin ("{scheme}://{host}", see [RequestEvent.RequestOrigin]).
 //
 // For the regular clients this is the same as [OAuth2Client.HasRedirectURI].
-// The dashboard client allows only its same-origin callback (see [isDashboardRedirectURI]).
+// The dashboard and website clients allow only their same-origin callback (see [isSameOriginRedirectURI]).
 func (m *OAuth2Client) AllowsRedirectURI(uri string, appURL string, requestOrigin string) bool {
 	if m.IsDashboard() {
 		return isDashboardRedirectURI(uri, appURL, requestOrigin)
+	}
+	if m.IsWebsite() {
+		return isSameOriginRedirectURI(uri, WebsiteLoginCallbackPath, appURL, requestOrigin)
 	}
 
 	return m.HasRedirectURI(uri)
@@ -281,17 +284,21 @@ func (m *OAuth2Client) AllowsPostLogoutRedirectURI(uri string, appURL string, re
 	return m.HasPostLogoutRedirectURI(uri)
 }
 
-// isDashboardRedirectURI reports whether the provided uri is the dashboard callback URL
-// "{scheme}://{host}/_/" (without userinfo, query or fragment) where the host is either:
+func isDashboardRedirectURI(uri string, appURL string, requestOrigin string) bool {
+	return isSameOriginRedirectURI(uri, OAuth2DashboardPath, appURL, requestOrigin)
+}
+
+// isSameOriginRedirectURI reports whether the provided uri is the callback URL
+// "{scheme}://{host}{path}" (without userinfo, query or fragment) where the host is either:
 //   - the host of the provided app URL (Settings.Meta.AppURL) with the same scheme
 //   - or the current request origin host with the same scheme ("{scheme}://{host}", see [RequestEvent.RequestOrigin];
 //     the scheme is resolved from TLS or the trusted proxy forwarded proto so an http redirect
 //     is never accepted for an https request)
 //
 // It works even when the app URL is empty or differs from the request host
-// (aka. the way the dashboard is served) without being an open redirect
+// (aka. the way the dashboard and the website are served) without being an open redirect
 // (the browser always sends its own Host header).
-func isDashboardRedirectURI(uri string, appURL string, requestOrigin string) bool {
+func isSameOriginRedirectURI(uri string, path string, appURL string, requestOrigin string) bool {
 	if uri == "" || len(uri) > 2000 {
 		return false
 	}
@@ -305,7 +312,7 @@ func isDashboardRedirectURI(uri string, appURL string, requestOrigin string) boo
 		u.RawQuery != "" ||
 		u.Fragment != "" ||
 		strings.Contains(uri, "#") ||
-		u.EscapedPath() != OAuth2DashboardPath {
+		u.EscapedPath() != path {
 		return false
 	}
 
@@ -458,6 +465,8 @@ func (app *BaseApp) registerOAuth2ClientHooks() {
 				validateManagedOAuth2Client(e.App, client, isInstallationsIssuer, errs)
 			} else if client.IsDashboard() || e.Record.Original().GetString("clientId") == OAuth2DashboardClientId {
 				validateDashboardClient(e.App, client, errs)
+			} else if client.IsWebsite() || strings.HasPrefix(e.Record.Original().GetString("clientId"), OAuth2WebsiteClientIdPrefix) {
+				validateWebsiteClient(client, errs)
 			} else if err := validation.Validate(client.RedirectURIs(), validation.Required, validation.Each(validation.By(checkOAuth2RedirectURI))); err != nil {
 				errs["redirectURIs"] = err
 			}
@@ -693,6 +702,25 @@ func validateDashboardClient(app App, client *OAuth2Client, errs validation.Erro
 	superusers, err := app.FindCachedCollectionByNameOrId(CollectionNameSuperusers)
 	if err != nil || client.CollectionRef() != superusers.Id {
 		protected("collectionRef")
+	}
+}
+
+// validateWebsiteClient checks the protected fields of the built-in website clients
+// (they can be disabled to not allow the sign in of the visitors).
+func validateWebsiteClient(client *OAuth2Client, errs validation.Errors) {
+	for field, isValid := range map[string]bool{
+		"clientId":               client.ClientId() == OAuth2WebsiteClientIdPrefix+client.CollectionRef(),
+		"type":                   client.Type() == OAuth2ClientTypePublic,
+		"firstParty":             client.FirstParty(),
+		"redirectURIs":           len(client.RedirectURIs()) == 0,
+		"postLogoutRedirectURIs": len(client.PostLogoutRedirectURIs()) == 0,
+	} {
+		if !isValid {
+			errs[field] = validation.NewError(
+				"validation_website_client_protected",
+				"The built-in website OAuth2 client field cannot be changed.",
+			)
+		}
 	}
 }
 

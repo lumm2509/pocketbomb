@@ -1,31 +1,17 @@
-<form class="form" data-collection="{{ block.settings.collection }}" {{ block.attributes }}>
+{% form 'create', id: block.id, collection: block.settings.collection, class: 'form', attributes: block.attributes %}<div class="form__content" data-update="{{ block.id }}">
   {{ content_for_blocks }}
   <button class="button" type="submit">{{ block.settings.button }}</button>
-  <p class="form__message" role="status" data-success="{{ block.settings.success }}" data-error="{{ block.settings.error }}" hidden></p>
-</form>
+  {% if form.success %}<p class="form__message" role="status">{{ block.settings.success }}</p>{% elsif form.message != blank %}<p class="form__message" role="alert">{{ block.settings.error }}</p>{% endif %}
+</div>{% endform %}
 {% stylesheet %}
-.form{display:grid;gap:1rem;width:100%;max-width:36rem;text-align:left}
+.form{width:100%;max-width:36rem;text-align:left}
+.form__content{display:grid;gap:1rem}
 .form label{display:grid;gap:.375rem;font-size:.875rem;font-weight:600}
 .form input,.form textarea{width:100%;padding:.75rem;border:1px solid var(--line);border-radius:var(--radius);background:transparent;color:inherit;font:inherit;font-weight:400}
 .form .button{justify-self:start;border:0;cursor:pointer}
-.form__message{margin:0}
+.form__message,.form__error{margin:0}
+.form__error{font-weight:400;color:#b91c1c}
 {% endstylesheet %}
-{% javascript %}
-document.addEventListener("submit",async function(e){
-  var form=e.target.closest(".form[data-collection]");
-  if(!form)return;
-  e.preventDefault();
-  var button=form.querySelector("[type=submit]"),message=form.querySelector(".form__message"),ok=false;
-  button.disabled=true;
-  try{
-    ok=!!form.dataset.collection&&(await fetch("/api/collections/"+encodeURIComponent(form.dataset.collection)+"/records",{method:"POST",headers:{"X-PB-Public-Key":(document.querySelector("meta[name=pb-public-key]")||{}).content||""},body:new FormData(form)})).ok;
-  }catch(err){}
-  button.disabled=false;
-  message.textContent=ok?message.dataset.success:message.dataset.error;
-  message.hidden=false;
-  if(ok)form.reset();
-});
-{% endjavascript %}
 {% schema %}
 {
   "name": "Form",
@@ -35,7 +21,7 @@ document.addEventListener("submit",async function(e){
       "type": "collection",
       "id": "collection",
       "label": "Collection",
-      "info": "The answers are stored as records. Its Create API rule must allow the guests, and the theme settings need a public API key."
+      "info": "The answers are stored as records. Its Create API rule must allow the visitors."
     },
     {"type": "text", "id": "button", "label": "Button", "default": "Send"},
     {"type": "text", "id": "success", "label": "Success message", "default": "Thanks! We received your message."},

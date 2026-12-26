@@ -387,10 +387,10 @@ func validateAPIKey(app App, key *APIKey) validation.Errors {
 		switch {
 		case err != nil:
 			errs["clientRef"] = validation.NewError("validation_invalid_client", "Missing or invalid OAuth2 client.")
-		case client.IsManaged() || client.IsDashboard():
+		case client.IsManaged() || client.IsDashboard() || client.IsWebsite():
 			errs["clientRef"] = validation.NewError(
 				"validation_api_key_client_not_allowed",
-				"API keys are available only for the regular OAuth2 clients (not for the dashboard and the application installations clients).",
+				"API keys are available only for the regular OAuth2 clients (not for the dashboard, the website and the application installations clients).",
 			)
 		case client.Disabled() && key.IsNew():
 			errs["clientRef"] = validation.NewError("validation_api_key_client_disabled", "The OAuth2 client is disabled.")

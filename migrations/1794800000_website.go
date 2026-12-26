@@ -5,7 +5,7 @@ import (
 )
 
 // creates the tables with the website theme files and the index of its compiled pages
-// (the compiled content is in the app filesystem; see [core.Website]).
+// (the pages aren't compiled anymore, see 1795200000_website_render.go).
 func init() {
 	core.SystemMigrations.Register(func(txApp core.App) error {
 		_, err := txApp.DB().NewQuery(`
@@ -15,16 +15,16 @@ func init() {
 				[[updated]] TEXT NOT NULL
 			) WITHOUT ROWID;
 
-			CREATE TABLE IF NOT EXISTS {{` + core.WebsitePagesTableName + `}} (
+			CREATE TABLE IF NOT EXISTS {{_websitePages}} (
 				[[path]]     TEXT PRIMARY KEY NOT NULL,
 				[[hash]]     TEXT NOT NULL,
 				[[template]] TEXT NOT NULL,
 				[[recordId]] TEXT NOT NULL
 			) WITHOUT ROWID;
 
-			CREATE INDEX IF NOT EXISTS idx_websitePages_template on {{` + core.WebsitePagesTableName + `}} ([[template]], [[recordId]]);
+			CREATE INDEX IF NOT EXISTS idx_websitePages_template on {{_websitePages}} ([[template]], [[recordId]]);
 
-			CREATE TABLE IF NOT EXISTS {{` + core.WebsiteDepsTableName + `}} (
+			CREATE TABLE IF NOT EXISTS {{_websiteDeps}} (
 				[[template]]   TEXT NOT NULL,
 				[[collection]] TEXT NOT NULL,
 				PRIMARY KEY ([[template]], [[collection]])
@@ -33,7 +33,7 @@ func init() {
 
 		return err
 	}, func(txApp core.App) error {
-		for _, name := range []string{core.WebsiteFilesTableName, core.WebsitePagesTableName, core.WebsiteDepsTableName} {
+		for _, name := range []string{core.WebsiteFilesTableName, "_websitePages", "_websiteDeps"} {
 			if _, err := txApp.DB().DropTable(name).Execute(); err != nil {
 				return err
 			}

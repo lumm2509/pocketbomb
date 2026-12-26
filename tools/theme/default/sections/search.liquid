@@ -1,0 +1,37 @@
+<section class="record-list">
+  <form class="search" role="search" action="{{ request.path }}" data-updates="{{ section.id }}">
+    <input type="search" name="q" value="{{ request.query.q }}" placeholder="{{ section.settings.placeholder }}" aria-label="{{ section.settings.placeholder }}">
+    <button class="button" type="submit">{{ section.settings.button }}</button>
+  </form>
+  <div data-update="{{ section.id }}" aria-live="polite">{% if section.settings.collection != blank %}{% search section.settings.collection, query: request.query.q, limit: section.settings.limit, guests: section.settings.guests %}
+    <div class="record-list__grid" style="--columns:{{ section.settings.columns }}">
+      {% for item in search.items %}{% render 'record-card', item: item, options: section.settings %}{% endfor %}
+    </div>
+    {% if search.performed and search.items.size == 0 %}<p>{{ section.settings.empty_text }}</p>{% endif %}
+  {% endif %}</div>
+</section>
+{% stylesheet %}
+.search{display:flex;gap:.5rem;margin-bottom:2rem}
+.search input{flex:1;min-width:0;padding:.75rem;border:1px solid var(--line);border-radius:var(--radius);background:transparent;color:inherit;font:inherit}
+.search .button{cursor:pointer}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Search",
+  "icon": "section",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "checkbox", "id": "guests", "label": "Search by meaning also for the guests", "default": false, "info": "Each search by meaning is a paid request to the LLM provider. The others are by text." },
+    { "type": "range", "id": "limit", "label": "Results", "default": 24, "min": 1, "max": 100, "step": 1 },
+    { "type": "text", "id": "placeholder", "label": "Placeholder", "default": "Search" },
+    { "type": "text", "id": "button", "label": "Button", "default": "Search" },
+    { "type": "text", "id": "empty_text", "label": "Text without results", "default": "No results." },
+    { "type": "range", "id": "columns", "label": "Columns", "default": 4, "min": 1, "max": 6, "step": 1 },
+    { "type": "header", "label": "Fields" },
+    { "type": "text", "id": "title_field", "label": "Title field", "default": "name" },
+    { "type": "text", "id": "text_field", "label": "Text field" },
+    { "type": "text", "id": "image_field", "label": "Image field", "default": "image" }
+  ],
+  "presets": [{ "name": "Search", "category": "Records" }]
+}
+{% endschema %}

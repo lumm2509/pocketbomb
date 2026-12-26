@@ -1,0 +1,52 @@
+<div class="chat" data-update="{{ block.id }}" {{ block.attributes }}>{% form 'chat', id: block.id, profile: block.settings.profile, class: 'chat__content' %}
+  <div class="chat__messages" role="log" aria-live="polite">
+    {% if block.settings.greeting != blank %}<p class="chat__message">{{ block.settings.greeting }}</p>{% endif %}
+    {% for message in form.messages %}<p class="chat__message{% if message.role == 'user' %} chat__message--user{% endif %}">{{ message.content }}</p>{% endfor %}
+    {% if form.message != blank %}<p class="chat__message" role="alert">{{ block.settings.error }}</p>{% endif %}
+  </div>
+  <div class="chat__form">
+    <input name="message" value="{{ form.values.message }}" autocomplete="off" required maxlength="4000" placeholder="{{ block.settings.placeholder }}" aria-label="{{ block.settings.placeholder }}"{% if form.messages.size > 0 or form.message != blank %} autofocus{% endif %}>
+    <button class="button" type="submit">{{ block.settings.button }}</button>
+  </div>
+{% endform %}</div>
+{% stylesheet %}
+.chat{width:100%;max-width:40rem;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);text-align:left}
+.chat__content{display:grid;gap:1rem}
+.chat__messages{display:flex;flex-direction:column;gap:.75rem;min-height:8rem;max-height:28rem;overflow-y:auto}
+.chat__message{align-self:flex-start;max-width:85%;margin:0;padding:.625rem .875rem;border-radius:var(--radius);background:var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
+.chat__message--user{align-self:flex-end;background:var(--accent);color:var(--accent-text)}
+.chat__form{display:flex;gap:.5rem}
+.chat__form input{flex:1;min-width:0;padding:.75rem;border:1px solid var(--line);border-radius:var(--radius);background:transparent;color:inherit;font:inherit}
+.chat__form .button{cursor:pointer}
+{% endstylesheet %}
+{% javascript %}
+// shows the message while the server is answering
+document.addEventListener("pb:submit", function (e) {
+  var list = e.target.querySelector(".chat__messages")
+  if (!list) return
+  var add = function (text, name) {
+    var el = document.createElement("p")
+    el.className = "chat__message" + name
+    el.textContent = text
+    list.append(el)
+  }
+  add(e.detail.data.get("message"), " chat__message--user")
+  add("…", "")
+  e.target.elements.message.value = ""
+  list.scrollTop = list.scrollHeight
+})
+{% endjavascript %}
+{% schema %}
+{
+  "name": "AI chat",
+  "icon": "form",
+  "settings": [
+    {"type": "text", "id": "profile", "label": "LLM profile", "info": "Name of a profile of Settings -> LLM. Its rule and quotas define who can use it and how much."},
+    {"type": "text", "id": "greeting", "label": "Greeting", "default": "Hi! How can I help you?"},
+    {"type": "text", "id": "placeholder", "label": "Placeholder", "default": "Write a message"},
+    {"type": "text", "id": "button", "label": "Button", "default": "Send"},
+    {"type": "text", "id": "error", "label": "Error message", "default": "The assistant isn't available now. Try again later."}
+  ],
+  "presets": [{"name": "AI chat", "category": "Basic", "settings": {"greeting": "Hi! How can I help you?", "placeholder": "Write a message", "button": "Send", "error": "The assistant isn't available now. Try again later."}}]
+}
+{% endschema %}

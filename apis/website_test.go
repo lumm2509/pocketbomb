@@ -9,17 +9,17 @@ import (
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
-	"os"
-	"path/filepath"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 	"testing/fstest"
-	"time"
 
 	"github.com/lumm2509/pocketbomb/apis"
 	"github.com/lumm2509/pocketbomb/core"
 	"github.com/lumm2509/pocketbomb/tests"
 	"github.com/lumm2509/pocketbomb/tools/types"
+	"github.com/pocketbase/dbx"
 )
 
 type websiteTest struct {
@@ -123,31 +123,6 @@ func (w *websiteTest) expect(url string, status int, contains ...string) {
 	}
 }
 
-// eventually waits for a background build.
-func (w *websiteTest) eventually(url string, status int, contains string) {
-	w.t.Helper()
-	for i := 0; i < 100; i++ {
-		res := w.do(http.MethodGet, url, "", nil)
-		if res.Code == status && strings.Contains(res.Body.String(), contains) {
-			return
-		}
-		time.Sleep(50 * time.Millisecond)
-	}
-	w.expect(url, status, contains)
-}
-
-// storedFiles returns the total compiled files in the storage.
-func (w *websiteTest) storedFiles() int {
-	total := 0
-	_ = filepath.WalkDir(filepath.Join(w.DataDir(), core.LocalStorageDirName, "_website"), func(path string, d os.DirEntry, err error) error {
-		if err == nil && !d.IsDir() && !strings.HasSuffix(path, ".attrs") {
-			total++
-		}
-		return nil
-	})
-	return total
-}
-
 const (
 	productTemplate = `{"route":"/products/{handle}","source":{"collection":"products"},"title":"{name}","sections":{"main":{"type":"hero","settings":{"title":"{name}","text":"{price} {cost}"}}},"order":["main"]}`
 	indexTemplate   = `{"sections":{"list":{"type":"record-list","settings":{"records":{"collection":"products","sort":"name"},"link_prefix":"/products/","link_field":"handle"}}},"order":["list"]}`
@@ -158,13 +133,6 @@ func TestWebsiteFallback(t *testing.T) {
 	t.Parallel()
 
 	w := newWebsiteTest(t, nil, false)
-
-	// not compiled yet
-	w.expect("/missing", http.StatusNotFound, `"status":404`)
-
-	if _, err := w.Website().Rebuild(t.Context()); err != nil {
-		t.Fatal(err)
-	}
 
 	w.expect("/", http.StatusNotFound, ">404</h1>")
 	w.expect("/missing/page", http.StatusNotFound, ">404</h1>")
@@ -228,38 +196,26 @@ func TestWebsitePagesLifecycle(t *testing.T) {
 	w.expect("/about", http.StatusOK, "<h1>About us</h1>")
 	w.expect("/", http.StatusOK, "<strong>Red shirt</strong>")
 
-	before := w.storedFiles()
-
-	// records changes
-	w.Website().Start()
-
+	// the records changes are visible immediately
 	shirt.Set("name", "Blue shirt")
 	shirt.Set("handle", "blue-shirt")
 	if err := w.Save(shirt); err != nil {
 		t.Fatal(err)
 	}
-	w.eventually("/products/blue-shirt", http.StatusOK, "<h1>Blue shirt</h1>")
+	w.expect("/products/blue-shirt", http.StatusOK, "<h1>Blue shirt</h1>")
 	w.expect("/products/red-shirt", http.StatusNotFound)
 	w.expect("/", http.StatusOK, "<strong>Blue shirt</strong>")
 
 	w.product("cap", "Cap", true)
-	w.eventually("/products/cap", http.StatusOK, "<h1>Cap</h1>")
+	w.expect("/products/cap", http.StatusOK, "<h1>Cap</h1>")
 	w.expect("/", http.StatusOK, "<strong>Cap</strong>", "<strong>Blue shirt</strong>")
 
 	if err := w.Delete(shirt); err != nil {
 		t.Fatal(err)
 	}
-	w.eventually("/products/blue-shirt", http.StatusNotFound, ">404</h1>")
+	w.expect("/products/blue-shirt", http.StatusNotFound, ">404</h1>")
 	if res := w.do(http.MethodGet, "/", "", nil); strings.Contains(res.Body.String(), "Blue shirt") {
 		t.Fatal("Expected the deleted record to be removed from the list")
-	}
-
-	// the replaced files are deleted
-	if _, err := w.Website().Rebuild(t.Context()); err != nil {
-		t.Fatal(err)
-	}
-	if after := w.storedFiles(); after != before {
-		t.Fatalf("Expected %d stored files, got %d", before, after)
 	}
 
 	// not public anymore
@@ -268,7 +224,7 @@ func TestWebsitePagesLifecycle(t *testing.T) {
 	if err := w.Save(products); err != nil {
 		t.Fatal(err)
 	}
-	w.eventually("/products/cap", http.StatusNotFound, ">404</h1>")
+	w.expect("/products/cap", http.StatusNotFound, ">404</h1>")
 	if res := w.do(http.MethodGet, "/", "", nil); res.Code != http.StatusOK || strings.Contains(res.Body.String(), "Cap") {
 		t.Fatalf("Unexpected private record in %s", res.Body.String())
 	}
@@ -278,18 +234,124 @@ func TestWebsitePagesLifecycle(t *testing.T) {
 	w.expect("/about", http.StatusNotFound)
 }
 
-func TestWebsiteMissingStorage(t *testing.T) {
+// The API rules are checked on every visit, always as a guest.
+func TestWebsiteVisitRules(t *testing.T) {
 	t.Parallel()
 
 	w := newWebsiteTest(t, nil, false)
-	w.mustSave(map[string]any{"templates/about.json": aboutTemplate})
-	w.Website().Start()
-	time.Sleep(time.Second) // the initial build
+	w.product("cap", "Cap", true)
+	w.mustSave(map[string]any{"templates/index.json": indexTemplate, "templates/product.json": productTemplate})
 
-	if err := os.RemoveAll(filepath.Join(w.DataDir(), core.LocalStorageDirName, "_website")); err != nil {
-		t.Fatal(err)
+	setRule := func(rule string) {
+		t.Helper()
+		products, err := w.FindCollectionByNameOrId("products")
+		if err != nil {
+			t.Fatal(err)
+		}
+		products.ListRule = &rule
+		if err := w.Save(products); err != nil {
+			t.Fatal(err)
+		}
 	}
-	w.eventually("/about", http.StatusOK, "<h1>About us</h1>")
+
+	setRule(`@request.query.code = "abc"`)
+	w.expect("/products/cap", http.StatusNotFound)
+	w.expect("/products/cap?code=abc", http.StatusOK, "<h1>Cap</h1>")
+	w.expect("/?code=abc", http.StatusOK, "<strong>Cap</strong>")
+
+	setRule(`@request.auth.id != ""`)
+	for _, url := range []string{"/products/cap", "/"} {
+		if res := w.auth(http.MethodGet, url, "", w.owner); strings.Contains(res.Body.String(), "Cap") {
+			t.Fatalf("[%s] Expected the page to be rendered as a guest", url)
+		}
+	}
+}
+
+func TestWebsiteRoutes(t *testing.T) {
+	t.Parallel()
+
+	w := newWebsiteTest(t, nil, false)
+	w.product("a-b", `Say "hi" ü`, true)
+	w.product("same", "First", true)
+	w.product("same", "Second", true)
+
+	w.mustSave(map[string]any{
+		"templates/combined.json": strings.Replace(productTemplate, "/products/{handle}", "/c/{handle}-{price}", 1),
+		"templates/name.json":     strings.Replace(productTemplate, "/products/{handle}", "/n/{name}", 1),
+		"templates/product.json":  productTemplate,
+		"templates/static.json":   strings.Replace(aboutTemplate, `{"sections"`, `{"route":"/products/a-b","sections"`, 1),
+	})
+
+	w.expect("/c/a-b-10", http.StatusOK, "<h1>Say")
+	w.expect("/c/a-b-11", http.StatusNotFound)
+	w.expect("/n/Say%20%22hi%22%20%C3%BC", http.StatusOK, "<h1>Say")
+	w.expect("/n/say%20%22hi%22%20%C3%BC", http.StatusNotFound)
+	w.expect("/products/a-b", http.StatusOK, "About us") // the pages without a source have precedence
+	w.expect("/products/same", http.StatusOK)
+	w.expect("/products/", http.StatusNotFound)
+	w.expect("/products/same/other", http.StatusNotFound)
+
+	// the hidden fields can't be used to find the records
+	res := w.save(w.owner, map[string]any{"templates/cost.json": strings.Replace(productTemplate, "/products/{handle}", "/cost/{cost}", 1)})
+	w.expect("/cost/secret-cost", http.StatusNotFound)
+	if !strings.Contains(res.Body.String(), "cost") {
+		t.Fatalf("Expected a warning about the route, got %d %s", res.Code, res.Body.String())
+	}
+}
+
+func TestWebsiteConcurrentVisits(t *testing.T) {
+	t.Parallel()
+
+	w := newWebsiteTest(t, nil, false)
+	w.product("cap", "Cap", true)
+	w.mustSave(map[string]any{"templates/index.json": indexTemplate, "templates/product.json": productTemplate})
+
+	var wg sync.WaitGroup
+	for i := range 8 {
+		wg.Go(func() {
+			for range 15 {
+				if res := w.do(http.MethodGet, "/", "", nil); res.Code != http.StatusOK || !strings.Contains(res.Body.String(), "<strong>Cap</strong>") {
+					t.Errorf("Unexpected home %d %s", res.Code, res.Body.String())
+				}
+				if res := w.do(http.MethodGet, "/products/cap", "", nil); res.Code != http.StatusOK || !strings.Contains(res.Body.String(), "<h1>Cap</h1>") {
+					t.Errorf("Unexpected product %d %s", res.Code, res.Body.String())
+				}
+			}
+		})
+		if i%4 == 0 {
+			w.mustSave(map[string]any{"templates/about.json": aboutTemplate, "assets/x.js": strconv.Itoa(i)})
+		}
+	}
+	wg.Wait()
+	w.expect("/assets/x.js", http.StatusOK, "4")
+}
+
+func BenchmarkWebsiteVisit(b *testing.B) {
+	w := newWebsiteTest(b, nil, false)
+	for _, db := range []dbx.Builder{w.ConcurrentDB(), w.NonconcurrentDB()} {
+		db.(*dbx.DB).QueryLogFunc, db.(*dbx.DB).ExecLogFunc = nil, nil // printed by the dev apps
+	}
+	for i := range 24 {
+		w.product("product-"+strconv.Itoa(i), "Product "+strconv.Itoa(i), true)
+	}
+	w.mustSave(map[string]any{
+		"templates/index.json":   indexTemplate,
+		"templates/product.json": productTemplate,
+		"templates/catalog.json": `{"sections":{"main":{"type":"record-pages","settings":{"collection":"products","per_page":12,"title_field":"name"}},"similar":{"type":"tags"}},"order":["main","similar"]}`,
+		"sections/tags.liquid": `{% query 'products', filter: 'name ~ {:n}', n: request.query.n, limit: 5 %}{% for p in query.items %}{{ p.name }}{% endfor %}
+{% record 'products', filter: 'handle = {:h}', h: 'product-3', as: 'p' %}{{ p.name }}{% auth %}in{% else %}out{% endauth %}{% schema %}{"name":"Tags"}{% endschema %}`,
+	})
+
+	for _, url := range []string{"/", "/products/product-1", "/catalog?page=2&n=1"} {
+		b.Run(url, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				if res := w.do(http.MethodGet, url, "", nil); res.Code != http.StatusOK {
+					b.Fatal(res.Code)
+				}
+			}
+		})
+	}
 }
 
 func TestWebsitePublicFiles(t *testing.T) {
