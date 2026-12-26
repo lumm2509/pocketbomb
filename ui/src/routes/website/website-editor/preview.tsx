@@ -16,6 +16,7 @@ type Props = {
   info: WebsiteInfo
   template: string
   recordId: string
+  userId: string
   changes: WebsiteChanges
   isMobile: boolean
   /** Whether a click selects the element instead of following the link. */
@@ -36,7 +37,7 @@ type Props = {
  * one when it is ready, in order to not lose the scroll or show a blank page.
  */
 export const Preview = (props: Props) => {
-  const { info, template, recordId, changes, isMobile, inspect, readOnly, selected, hovered } = props
+  const { info, template, recordId, userId, changes, isMobile, inspect, readOnly, selected, hovered } = props
   const { t } = useTranslation()
   const [shown, setShown] = useState("")
   const [loading, setLoading] = useState("")
@@ -70,7 +71,7 @@ export const Preview = (props: Props) => {
     let isActive = true
     const timer = setTimeout(async () => {
       try {
-        const { url } = await sdk.admin.website.preview(info.theme.id, template, changes, recordId)
+        const { url } = await sdk.admin.website.preview(info.theme.id, template, changes, recordId, userId)
         if (isActive) {
           setLoading(url)
           setError("")
@@ -86,7 +87,7 @@ export const Preview = (props: Props) => {
       isActive = false
       clearTimeout(timer)
     }
-  }, [template, recordId, changes, info])
+  }, [template, recordId, userId, changes, info])
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {

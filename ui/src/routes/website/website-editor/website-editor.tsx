@@ -39,6 +39,7 @@ import { CollectionSelect, SettingsForm } from "./settings-form"
 import { addNode, duplicateNode, findNode, findPath, moveNode, type NodePath, recordCollection, removeNode, siblings, updateNode } from "./tree"
 import { useDrafts } from "./use-drafts"
 import { VersionsDialog } from "./versions-dialog"
+import { type Visitor, VisitorPicker } from "./visitor-picker"
 
 const SETTINGS = "config/settings.json"
 
@@ -118,6 +119,7 @@ const Editor = ({ info }: { info: WebsiteInfo }) => {
   const [adding, setAdding] = useState<{ file: string; index: number } | null>(null)
   const [isMobile, setIsMobile] = useState(false)
   const [inspect, setInspect] = useState(true)
+  const [visitor, setVisitor] = useState<Visitor | null>(null)
   const [dialog, setDialog] = useState<"page" | "versions" | null>(null)
   const [isPagesOpen, setIsPagesOpen] = useState(false)
   const [messages, setMessages] = useState<AIMessage[]>([])
@@ -341,6 +343,7 @@ const Editor = ({ info }: { info: WebsiteInfo }) => {
             </Popover>
           </div>
           <div className="flex items-center justify-end gap-1">
+            {info.authCollection && <VisitorPicker collection={info.authCollection} value={visitor} onChange={setVisitor} />}
             {iconButton(t("Inspector"), MousePointerClick, () => setInspect(!inspect), { pressed: inspect })}
             {iconButton(isMobile ? t("Desktop view") : t("Mobile view"), isMobile ? Monitor : Smartphone, () => setIsMobile(!isMobile))}
             {iconButton(t("Undo"), Undo2, undo, { disabled: !drafts.canUndo })}
@@ -460,6 +463,7 @@ const Editor = ({ info }: { info: WebsiteInfo }) => {
             info={info}
             template={page.name}
             recordId={record?.id ?? ""}
+            userId={visitor?.id ?? ""}
             changes={changes}
             isMobile={isMobile}
             inspect={inspect}

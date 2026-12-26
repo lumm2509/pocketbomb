@@ -88,7 +88,17 @@ export type WebsiteTemplate = {
   order: string[]
 }
 
+/** Liquid tag that isn't a standard one. */
+export type WebsiteTag = {
+  name: string
+  description: string
+  argument?: string
+  options?: { name: string; description?: string; required?: boolean }[]
+  hasBody?: boolean
+}
+
 export type WebsiteInfo = {
+  tags: WebsiteTag[]
   theme: WebsiteTheme
   /** Set if the saved files aren't valid. */
   error: string
@@ -99,13 +109,15 @@ export type WebsiteInfo = {
   settingsSchema: WebsiteSetting[] | null
   canEditCode: boolean
   hasAI: boolean
+  /** Collection of the website visitors (empty if they can't be previewed). */
+  authCollection: string
 }
 
 export type WebsiteMedia = { id: string; title: string; type: string; size: number; url: string; created: string }
 
 export type WebsiteVersion = { id: string; changed: string[]; created: string }
 
-export type WebsiteBuild = { pages: number; warnings: string[] }
+export type WebsiteBuild = { warnings: string[] }
 
 /** Changed files (null to delete them or to restore the default ones). */
 export type WebsiteChanges = Record<string, string | null>
@@ -152,9 +164,9 @@ export class Website {
   validate(theme: string, files: WebsiteChanges, signal?: AbortSignal) {
     return this.client.fetch<{ error: string }>(themePath(theme, "/validate"), { method: "POST", body: { files }, signal })
   }
-  /** Compiles a page (the home one by default) with the unsaved changes. */
-  preview(theme: string, template = "", files: WebsiteChanges = {}, recordId = "") {
-    return this.client.fetch<{ url: string }>(themePath(theme, "/preview"), { method: "POST", body: { template, files, recordId } })
+  /** Compiles a page (the home one by default) with the unsaved changes, as a guest or as one of the visitors. */
+  preview(theme: string, template = "", files: WebsiteChanges = {}, recordId = "", userId = "") {
+    return this.client.fetch<{ url: string }>(themePath(theme, "/preview"), { method: "POST", body: { template, files, recordId, userId } })
   }
   /** Returns the changes made by the assistant (nothing is stored). */
   ai(theme: string, body: { prompt: string; template: string; files: WebsiteChanges; selected?: string; history?: string[] }, signal?: AbortSignal) {

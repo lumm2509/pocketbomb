@@ -281,7 +281,7 @@ const Editor = ({ info }: { info: WebsiteInfo }) => {
               <BinaryFile key={current} theme={theme.id} path={current} content={changes[current]} />
             ) : (
               <Suspense fallback={<Skeleton className="m-3 h-64" />}>
-                <MonacoEditor path={current} files={files} read={read} onChange={onChange} problem={problem} target={target} />
+                <MonacoEditor path={current} files={files} tags={info.tags} read={read} onChange={onChange} problem={problem} target={target} />
               </Suspense>
             )}
           </div>
@@ -317,6 +317,7 @@ const Editor = ({ info }: { info: WebsiteInfo }) => {
                 info={info}
                 template={page}
                 recordId=""
+                userId=""
                 changes={previewed}
                 isMobile={false}
                 inspect={false}

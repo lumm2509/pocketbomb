@@ -1,14 +1,14 @@
 import type { languages } from "monaco-editor/editor"
 
-export const tags = [
-  "assign", "break", "capture", "case", "comment", "continue", "cycle", "decrement", "echo", "else", "elsif", "endcapture", "endcase", "endcomment", "endfor", "endif",
-  "endjavascript", "endraw", "endschema", "endstylesheet", "endtablerow", "endunless", "for", "if", "increment", "javascript", "raw", "render", "schema", "stylesheet",
-  "tablerow", "unless", "when",
+/** The other ones are sent by the server, see WebsiteInfo.tags. */
+export const standardTags = [
+  "assign", "break", "capture", "case", "comment", "continue", "cycle", "decrement", "echo", "else", "elsif", "endcapture", "endcase", "endcomment", "endfor", "endif", "endjavascript",
+  "endraw", "endschema", "endstylesheet", "endtablerow", "endunless", "for", "if", "increment", "javascript", "raw", "schema", "stylesheet", "tablerow", "unless", "when",
 ]
 
 export const filters = [
   "abs", "append", "asset_url", "at_least", "at_most", "base64_decode", "base64_encode", "capitalize", "ceil", "color_brightness", "color_darken", "color_lighten", "compact",
-  "concat", "date", "default", "divided_by", "downcase", "escape", "escape_once", "field", "file_url", "first", "floor", "join", "json", "last", "lstrip", "map", "minus",
+  "concat", "date", "default", "default_pagination", "divided_by", "downcase", "escape", "escape_once", "field", "file_url", "first", "floor", "join", "json", "last", "lstrip", "map", "minus",
   "modulo", "newline_to_br", "plus", "prepend", "raw", "remove", "remove_first", "replace", "replace_first", "reverse", "round", "rstrip", "size", "slice", "sort",
   "sort_natural", "split", "strip", "strip_html", "strip_newlines", "times", "truncate", "truncatewords", "uniq", "upcase", "url_decode", "url_encode", "where",
 ]
@@ -49,7 +49,7 @@ const embedded = (name: string, language: string): languages.IMonarchLanguageRul
 export const language: languages.IMonarchLanguage = {
   defaultToken: "",
   tokenPostfix: ".liquid",
-  tags,
+  tags: standardTags,
   filters,
   constants: ["true", "false", "nil", "null", "empty", "blank"],
   operators: ["and", "or", "contains", "in", "with", "as"],
