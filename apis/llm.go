@@ -41,23 +41,28 @@ func llmChatRateLimit() *hook.Handler[*core.RequestEvent] {
 		Id:       DefaultRateLimitMiddlewareId,
 		Priority: DefaultRateLimitMiddlewarePriority,
 		Func: func(e *core.RequestEvent) error {
-			if skipRateLimit(e) {
-				return e.Next()
-			}
-
-			labels := append([]string{"llm:chat"}, defaultRateLimitLabels(e)...)
-
-			rule, ok := e.App.Settings().RateLimits.FindRateLimitRule(labels, defaultRateLimitAudience(e)...)
-			if ok {
-				err := checkRateLimit(e, rule.Label+rule.Audience, rule)
-				if err != nil {
-					return err
-				}
+			if err := checkLLMChatRateLimit(e); err != nil {
+				return err
 			}
 
 			return e.Next()
 		},
 	}
+}
+
+func checkLLMChatRateLimit(e *core.RequestEvent) error {
+	if skipRateLimit(e) {
+		return nil
+	}
+
+	labels := append([]string{"llm:chat"}, defaultRateLimitLabels(e)...)
+
+	rule, ok := e.App.Settings().RateLimits.FindRateLimitRule(labels, defaultRateLimitAudience(e)...)
+	if !ok {
+		return nil
+	}
+
+	return checkRateLimit(e, rule.Label+rule.Audience, rule)
 }
 
 // reserveLLMQuota checks the profile quotas of the current request actor
