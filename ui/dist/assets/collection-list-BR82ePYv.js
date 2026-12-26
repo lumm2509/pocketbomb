@@ -1,0 +1,1 @@
+export{t as Component}from"./collection-list-JJNnBG7z.js";

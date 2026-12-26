@@ -1613,7 +1613,6 @@ func (app *BaseApp) registerBaseHooks() {
 	app.registerVectorHooks()
 	app.registerAnalyticsHooks()
 	app.registerWebhooksHooks()
-	app.registerWebsiteHooks()
 	app.registerAgentTokenHooks()
 }
 

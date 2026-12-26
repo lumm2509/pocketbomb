@@ -285,6 +285,18 @@ func processInternalRequest(
 		return nil, errors.New("unknown batch request action")
 	}
 
+	return runInternalRequest(activeApp, baseEvent, ir, infoContext, params, handle)
+}
+
+// runInternalRequest calls the handler with the internal request and the state of the base event.
+func runInternalRequest(
+	activeApp core.App,
+	baseEvent *core.RequestEvent,
+	ir *core.InternalRequest,
+	infoContext string,
+	params map[string]string,
+	handle func(e *core.RequestEvent) error,
+) (*BatchRequestResult, error) {
 	// construct a new http.Request
 	// ---------------------------------------------------------------
 	buf, mw, err := multipartDataFromInternalRequest(ir)

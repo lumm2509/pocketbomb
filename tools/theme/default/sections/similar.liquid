@@ -1,0 +1,23 @@
+{% similar record, limit: section.settings.limit, collection: section.settings.collection %}{% if similar.items.size > 0 %}<section class="record-list">
+  {% if section.settings.title != blank %}<h2>{{ section.settings.title }}</h2>{% endif %}
+    <div class="record-list__grid" style="--columns:{{ section.settings.columns }}">
+      {% for item in similar.items %}{% render 'record-card', item: item, options: section.settings %}{% endfor %}
+    </div>
+</section>{% elsif preview %}<section class="record-list"><p>{{ section.settings.title }}: this section is hidden because the record doesn't have vectors.</p></section>{% endif %}
+{% schema %}
+{
+  "name": "Similar records",
+  "icon": "repeat",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "You may also like" },
+    { "type": "collection", "id": "collection", "label": "Collection", "info": "Empty for the one of the page." },
+    { "type": "range", "id": "limit", "label": "Limit", "default": 4, "min": 1, "max": 24, "step": 1 },
+    { "type": "range", "id": "columns", "label": "Columns", "default": 4, "min": 1, "max": 6, "step": 1 },
+    { "type": "header", "label": "Fields" },
+    { "type": "text", "id": "title_field", "label": "Title field", "default": "name" },
+    { "type": "text", "id": "text_field", "label": "Text field" },
+    { "type": "text", "id": "image_field", "label": "Image field", "default": "image" }
+  ],
+  "presets": [{ "name": "Similar records", "category": "Records", "record": true }]
+}
+{% endschema %}

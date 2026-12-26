@@ -1,0 +1,1 @@
+import{A as e,Gn as t,Ln as n}from"./index-BDDeSHOB.js";var r=n(),i=()=>r.jsx(t,{replace:!0,to:e()[0]?.items[0]?.to??`/`});export{i as Component};

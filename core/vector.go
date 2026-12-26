@@ -162,6 +162,10 @@ func (app *BaseApp) SearchVectors(ctx context.Context, collection *Collection, r
 		return nil, err
 	}
 
+	return searchVectors(app, ctx, collection, records, embedded, limit)
+}
+
+func searchVectors(app App, ctx context.Context, collection *Collection, records *dbx.SelectQuery, embedded *embeddedContents, limit int) ([]*VectorMatch, error) {
 	// note: all vectors are compared because an approximate index can't be combined
 	// with the records query without missing some of the closest ones
 	query := app.ConcurrentDB().

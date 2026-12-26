@@ -10,7 +10,9 @@ import EditorWorker from "monaco-editor/editor/editor.worker?worker"
 import CSSWorker from "monaco-editor/languages/features/css/css.worker?worker"
 import JSONWorker from "monaco-editor/languages/features/json/json.worker?worker"
 
-import { configuration, filters, language, tags } from "./liquid"
+import type { WebsiteTag } from "@/lib/js-sdk"
+
+import { configuration, filters, language, standardTags } from "./liquid"
 
 self.MonacoEnvironment = {
   getWorker: (_, label) => (label === "json" ? new JSONWorker() : ["css", "scss", "less"].includes(label) ? new CSSWorker() : new EditorWorker()),
@@ -24,6 +26,15 @@ let components: () => string[] = () => []
 /** Sets the files offered by the completion of the current theme. */
 export const setThemeFiles = (get: () => string[]) => {
   components = get
+}
+
+let tags: { name: string; description?: string }[] = standardTags.map((name) => ({ name }))
+
+/** Sets the Liquid tags offered and highlighted in addition to the standard ones. */
+export const setThemeTags = (themeTags: WebsiteTag[]) => {
+  const names = themeTags.flatMap((tag) => (tag.hasBody ? [tag, { name: "end" + tag.name }] : [tag]))
+  tags = [...standardTags.map((name) => ({ name })), ...names]
+  monaco.languages.setMonarchTokensProvider("liquid", { ...language, tags: tags.map((tag) => tag.name) })
 }
 
 monaco.languages.register({ id: "liquid", extensions: [".liquid"] })
@@ -49,7 +60,7 @@ monaco.languages.registerCompletionItemProvider("liquid", {
       return items(names("assets"), CompletionItemKind.File)
     }
     if (/\{%-?\s*\w*$/.test(before)) {
-      return items(tags, CompletionItemKind.Keyword)
+      return { suggestions: tags.map((tag) => ({ label: tag.name, documentation: tag.description, kind: CompletionItemKind.Keyword, insertText: tag.name, range })) }
     }
     if (/\{[{%][^}]*\|\s*\w*$/.test(before)) {
       return items(filters, CompletionItemKind.Function)

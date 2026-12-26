@@ -33,7 +33,5 @@
   {"type": "range", "id": "page_width", "label": "Page width", "default": 1200, "min": 800, "max": 1800, "step": 20, "unit": "px"},
   {"type": "header", "label": "Corners"},
   {"type": "range", "id": "radius", "label": "Corner radius", "default": 8, "min": 0, "max": 32, "step": 1, "unit": "px"},
-  {"type": "range", "id": "button_radius", "label": "Buttons corner radius", "default": 8, "min": 0, "max": 40, "step": 1, "unit": "px"},
-  {"type": "header", "label": "Forms"},
-  {"type": "public_key", "id": "public_key", "label": "Public API key", "placeholder": "pb_pk_…", "info": "Required by the forms. It is visible in the website: create a public key of an OAuth2 client with only the Create permission of the needed collections."}
+  {"type": "range", "id": "button_radius", "label": "Buttons corner radius", "default": 8, "min": 0, "max": 40, "step": 1, "unit": "px"}
 ]

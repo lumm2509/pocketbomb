@@ -1,14 +1,16 @@
 import { useEffect, useRef } from "react"
 
+import type { WebsiteTag } from "@/lib/js-sdk"
 import { useTheme } from "@/providers/theme-provider"
 
-import { languageOf, monaco, setThemeFiles } from "./monaco"
+import { languageOf, monaco, setThemeFiles, setThemeTags } from "./monaco"
 
 export type Problem = { path: string; line: number; message: string }
 
 type Props = {
   path: string
   files: string[]
+  tags: WebsiteTag[]
   read: (path: string) => string | undefined
   onChange: (path: string, content: string) => void
   readOnly?: boolean
@@ -19,7 +21,7 @@ type Props = {
 
 /** Editor of VS Code. Each file keeps its own undo history, cursor and scroll. */
 export const MonacoEditor = (props: Props) => {
-  const { path, read, problem, target, readOnly } = props
+  const { path, read, problem, target, readOnly, tags } = props
   const { value: colorScheme } = useTheme()
   const container = useRef<HTMLDivElement>(null)
   const editor = useRef<monaco.editor.IStandaloneCodeEditor>(null)
@@ -52,6 +54,8 @@ export const MonacoEditor = (props: Props) => {
       setThemeFiles(() => [])
     }
   }, [])
+
+  useEffect(() => setThemeTags(tags), [tags])
 
   useEffect(() => {
     monaco.editor.setTheme(colorScheme === "dark" ? "vs-dark" : "vs")

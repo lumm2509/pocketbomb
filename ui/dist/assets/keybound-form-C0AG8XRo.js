@@ -1,0 +1,1 @@
+import{Ln as e}from"./index-BDDeSHOB.js";var t=e(),n=({onSubmit:e,onKeyDown:n,...r})=>t.jsx(`form`,{noValidate:!0,...r,onSubmit:t=>{t.preventDefault(),t.stopPropagation(),e?.(t)},onKeyDown:e=>{n?.(e),(e.metaKey||e.ctrlKey)&&(e.key===`Enter`||e.key.toLowerCase()===`s`)&&(e.preventDefault(),e.stopPropagation(),e.currentTarget.requestSubmit())}});export{n as t};

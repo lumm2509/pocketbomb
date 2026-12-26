@@ -17,7 +17,11 @@ import (
 // differences with the default theme embedded in the executable.
 const WebsiteDefaultBase = "default"
 
-const websiteMaxThemes = 100
+const (
+	WebsiteThemesTableName = "_websiteThemes"
+
+	websiteMaxThemes = 100
+)
 
 // ErrWebsitePublishedTheme is returned when trying to delete the published theme.
 var ErrWebsitePublishedTheme = errors.New("the published theme can't be deleted")
@@ -86,7 +90,7 @@ func (w *Website) DuplicateTheme(id string, name string) (*WebsiteTheme, error) 
 
 // ImportTheme validates the files and adds them as a new draft theme.
 func (w *Website) ImportTheme(name string, files theme.Files) (*WebsiteTheme, error) {
-	if _, err := parseWebsiteTheme(files); err != nil {
+	if _, err := w.parse(files); err != nil {
 		return nil, err
 	}
 
@@ -162,8 +166,8 @@ func (w *Website) RenameTheme(id string, name string) error {
 // DeleteTheme deletes a draft theme with its versions.
 func (w *Website) DeleteTheme(id string) error {
 	// it could be the one that is being published
-	w.buildMu.Lock()
-	defer w.buildMu.Unlock()
+	w.saveMu.Lock()
+	defer w.saveMu.Unlock()
 
 	current, err := w.FindTheme(id)
 	if err != nil {
@@ -186,11 +190,10 @@ func (w *Website) DeleteTheme(id string) error {
 	})
 }
 
-// PublishTheme compiles a draft theme and, only if everything is valid, replaces
-// all public pages at once. The previously published theme becomes a draft.
+// PublishTheme replaces the published theme with a draft one, but only if all its pages can be rendered. The previously published theme becomes a draft.
 func (w *Website) PublishTheme(ctx context.Context, id string) (*WebsiteBuild, error) {
-	w.buildMu.Lock()
-	defer w.buildMu.Unlock()
+	w.saveMu.Lock()
+	defer w.saveMu.Unlock()
 
 	current, err := w.FindTheme(id)
 	if err != nil {
@@ -201,10 +204,12 @@ func (w *Website) PublishTheme(ctx context.Context, id string) (*WebsiteBuild, e
 		return nil, err
 	}
 
-	b := w.newBuild(ctx, parsed)
-	b.strict = true
+	build, err := w.check(ctx, parsed, nil)
+	if err != nil {
+		return nil, err
+	}
 
-	return b.run(func(txApp App) error {
+	err = w.app.RunInTransaction(func(txApp App) error {
 		// two steps because there can't be two published themes at any time
 		if _, err := txApp.DB().Update(WebsiteThemesTableName, dbx.Params{"published": false}, dbx.HashExp{"published": true}).Execute(); err != nil {
 			return err
@@ -212,4 +217,10 @@ func (w *Website) PublishTheme(ctx context.Context, id string) (*WebsiteBuild, e
 		_, err := txApp.DB().Update(WebsiteThemesTableName, dbx.Params{"published": true}, dbx.HashExp{"id": current.Id}).Execute()
 		return err
 	})
+	if err != nil {
+		return nil, err
+	}
+	w.resetLive()
+
+	return build, nil
 }

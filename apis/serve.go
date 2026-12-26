@@ -320,8 +320,6 @@ func Serve(app core.App, config ServeConfig) error {
 			listener = e.Listener
 		}
 
-		e.App.Website().Start()
-
 		if e.InstallerFunc != nil {
 			app := e.App
 			installerFunc := e.InstallerFunc

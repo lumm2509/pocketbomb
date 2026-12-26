@@ -1,1 +1,0 @@
-import{An as e,Rn as t}from"./index-CsAb80vD.js";var n=()=>e({queryKey:[`graphql`,`collections`],queryFn:()=>t.admin.graphql.collections()});export{n as t};

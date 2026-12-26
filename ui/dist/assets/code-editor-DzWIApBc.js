@@ -1,0 +1,2 @@
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./editor-DhGcgjbm.js","./w3c-keyname-BOAvb0qz.js","./index-BDDeSHOB.js","./index-Bni-205d.css"])))=>i.map(i=>d[i]);
+import{$n as e,Ln as t,n,nr as r}from"./index-BDDeSHOB.js";import{t as i}from"./skeleton-Duy-TAxl.js";var a=r(e(),1),o=t(),s=a.lazy(()=>n(()=>import(`./editor-DhGcgjbm.js`),__vite__mapDeps([0,1,2,3]),import.meta.url)),c=e=>o.jsx(a.Suspense,{fallback:o.jsx(i,{style:{height:e.minHeight??`34px`}}),children:o.jsx(s,{...e})});export{c as t};

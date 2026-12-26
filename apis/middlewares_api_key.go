@@ -121,7 +121,7 @@ func resolveAPIKey(e *core.RequestEvent) (*core.RequestInfoAPIKey, error) {
 	}
 
 	client, err := e.App.FindOAuth2ClientById(key.ClientRef())
-	if err != nil || client.Disabled() || client.IsManaged() || client.IsDashboard() {
+	if err != nil || client.Disabled() || client.IsManaged() || client.IsDashboard() || client.IsWebsite() {
 		return nil, e.UnauthorizedError("The API key client is missing or disabled.", err)
 	}
 

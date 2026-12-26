@@ -1,0 +1,24 @@
+<div class="account" {{ block.attributes }}>
+  {% if user %}
+    {% form 'logout', id: block.id, return_to: '/' %}<span>{{ user.name | default: user.email }}</span><button class="link" type="submit">{{ block.settings.logout }}</button>{% endform %}
+  {% else %}
+    <a class="link" href="{{ routes.login_url }}">{{ block.settings.login }}</a>
+    {% if block.settings.register != blank %}<a class="link" href="{{ routes.register_url }}">{{ block.settings.register }}</a>{% endif %}
+  {% endif %}
+</div>
+{% stylesheet %}
+.account,.account form{display:flex;flex-wrap:wrap;align-items:center;gap:1rem}
+.account button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Account",
+  "icon": "link",
+  "settings": [
+    {"type": "text", "id": "login", "label": "Sign in", "default": "Sign in"},
+    {"type": "text", "id": "register", "label": "Sign up", "info": "Empty to hide it."},
+    {"type": "text", "id": "logout", "label": "Sign out", "default": "Sign out"}
+  ],
+  "presets": [{"name": "Account", "category": "Basic", "settings": {"login": "Sign in", "logout": "Sign out"}}]
+}
+{% endschema %}

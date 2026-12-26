@@ -15,7 +15,26 @@ func parse(t testing.TB, extra theme.Files) (*theme.Theme, error) {
 	t.Helper()
 	files := theme.DefaultFiles()
 	maps.Copy(files, extra)
-	return theme.Parse(files)
+	return theme.Parse(files, appTags()...)
+}
+
+// appTags are the tags used by the default theme that are provided by the app.
+func appTags() []*theme.Tag {
+	list := func(name string, hasBody bool) *theme.Tag {
+		return &theme.Tag{Name: name, Argument: "source", AnyOption: true, HasBody: hasBody, Render: func(call *theme.TagCall) error {
+			call.SetResult(map[string]any{"items": []any{}})
+			if hasBody {
+				return call.RenderBody()
+			}
+			return nil
+		}}
+	}
+	types := []theme.FormType{{Name: "create"}, {Name: "update"}, {Name: "logout"}, {Name: "chat", Options: []theme.TagOption{{Name: "profile"}}}}
+
+	return []*theme.Tag{
+		theme.NewFormTag(types, func(theme.Form) string { return "" }),
+		list("search", false), list("similar", false), list("paginate", true),
+	}
 }
 
 func render(t testing.TB, extra theme.Files, name string, page *theme.Page) string {
@@ -206,7 +225,7 @@ func TestParseErrors(t *testing.T) {
 		"path":              {theme.Files{"assets/../x.js": ""}, "invalid theme file path"},
 		"recursive snippet": {theme.Files{"snippets/a.liquid": "{% render 'a' %}"}, "recursive"},
 		"mutual recursion":  {theme.Files{"snippets/a.liquid": "{% render 'b' %}", "snippets/b.liquid": "{% render 'a' %}"}, "recursive"},
-		"missing snippet":   {theme.Files{"sections/x.liquid": section("{% render 'nope' %}")}, "sections/x.liquid: missing snippet"},
+		"missing snippet":   {theme.Files{"sections/x.liquid": section("{% render 'nope' %}")}, `sections/x.liquid: line 1: {% render %}: missing snippet "nope"`},
 		"liquid syntax":     {theme.Files{"sections/x.liquid": section("{% if a %}")}, "sections/x.liquid: the {% if %} tag was never closed"},
 		"missing schema":    {theme.Files{"sections/x.liquid": "x"}, "schema"},
 		"setting type":      {theme.Files{"sections/x.liquid": `{% schema %}{"name":"X","settings":[{"type":"html","id":"a"}]}{% endschema %}`}, "unknown setting type"},
@@ -214,7 +233,7 @@ func TestParseErrors(t *testing.T) {
 		"order":             {theme.Files{"templates/x.json": `{"sections":{"a":{"type":"hero"}},"order":[]}`}, "isn't in the order"},
 		"block not allowed": {theme.Files{"templates/x.json": `{"sections":{"a":{"type":"hero","blocks":{"b":{"type":"image"}},"order":["b"]}},"order":["a"]}`}, "isn't allowed"},
 		"color injection":   {theme.Files{"config/settings.json": `{"accent":"red;}</style>"}`}, "invalid color value"},
-		"private key":       {theme.Files{"config/settings.json": `{"public_key":"pb_sk_abc"}`}, "invalid public_key value"},
+		"private key":       {theme.Files{"config/settings_schema.json": `[{"type":"public_key","id":"key","label":"K"}]`, "config/settings.json": `{"key":"pb_sk_abc"}`}, "invalid public_key value"},
 		"reserved route":    {theme.Files{"templates/api.json": `{"sections":{},"order":[]}`}, "reserved"},
 		"duplicated route":  {theme.Files{"templates/a.json": `{"route":"/b","sections":{},"order":[]}`, "templates/b.json": `{"sections":{},"order":[]}`}, "already used"},
 		"source route":      {theme.Files{"templates/a.json": `{"route":"/b","source":{"collection":"x"},"sections":{},"order":[]}`}, "record field"},
@@ -247,5 +266,33 @@ func TestRenderTimeout(t *testing.T) {
 	defer cancel()
 	if _, err := th.Render(ctx, th.Template("x"), &theme.Page{}); err == nil {
 		t.Fatal("Expected a timeout error")
+	}
+}
+
+func TestTemplateMatch(t *testing.T) {
+	source := &theme.Source{Collection: "products"}
+
+	for name, s := range map[string]struct {
+		tpl      *theme.Template
+		path     string
+		expected string
+	}{
+		"static":           {&theme.Template{Route: "/about"}, "/about", `[{}]`},
+		"other static":     {&theme.Template{Route: "/about"}, "/about/x", `null`},
+		"404":              {&theme.Template{FileName: "404"}, "", `null`},
+		"single":           {&theme.Template{Route: "/p/{handle}", Source: source}, "/p/a b", `[{"handle":"a b"}]`},
+		"empty value":      {&theme.Template{Route: "/p/{handle}", Source: source}, "/p/", `[]`},
+		"separator":        {&theme.Template{Route: "/p/{handle}", Source: source}, "/p/a/b", `[]`},
+		"suffix":           {&theme.Template{Route: "/p/{id}.html", Source: source}, "/p/1.html.html", `[{"id":"1.html"}]`},
+		"many segments":    {&theme.Template{Route: "/{author.name}/{id}", Source: source}, "/ann/1", `[{"author.name":"ann","id":"1"}]`},
+		"ambiguous":        {&theme.Template{Route: "/{a}-{b}", Source: source}, "/1-2-3", `[{"a":"1","b":"2-3"},{"a":"1-2","b":"3"}]`},
+		"repeated":         {&theme.Template{Route: "/{a}/{a}", Source: source}, "/1/2", `[]`},
+		"reserved":         {&theme.Template{Route: "/{a}", Source: source}, "/api", `null`},
+		"multibyte values": {&theme.Template{Route: "/{a}-{b}", Source: source}, "/ñ-ü", `[{"a":"ñ","b":"ü"}]`},
+	} {
+		raw, _ := json.Marshal(s.tpl.Match(s.path))
+		if string(raw) != s.expected {
+			t.Errorf("[%s] Expected %s, got %s", name, s.expected, raw)
+		}
 	}
 }

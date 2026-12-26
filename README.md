@@ -45,7 +45,7 @@ for every upstream feature. The main differences at the moment are:
 | API keys | Public and private keys bound to OAuth2 clients, with allowed origins, buyer IP and permission ceilings. |
 | Applications | Application catalog, manifests, installs/uninstalls, managed OAuth2 clients and dashboard extensions. |
 | Analytics | Product analytics compatible with the **PostHog SDKs**, stored in **Parquet** (local or S3) or **DuckDB**. |
-| Website | Visual **website builder** (Liquid sections and blocks) in the same executable: the pages are compiled on save to plain HTML, CSS and JS and served as the fallback of the missing routes. Many themes (zip upload and download, drafts) and a code editor based on Monaco. |
+| Website | Visual **website builder** (Liquid sections and blocks) in the same executable: the pages are rendered on every visit with the current records and served as the fallback of the missing routes. Many themes (zip upload and download, drafts) and a code editor based on Monaco. |
 | Agents | **MCP server** at `/api/mcp` so AI agents can work with the data and the themes, using scoped tokens. |
 | Vectors | Search of records by meaning (`/api/vectors`) over texts, images, audios, videos and PDFs, restricted by the collection rules. |
 | Dashboard | Rewritten in React (see [`ui/README.md`](ui/README.md)). The extensions of the PocketBase dashboard are not compatible. |
@@ -197,10 +197,10 @@ default one. The Shopify themes use the same language but other objects and tags
 
 **Edit code** opens the editor of VS Code (Monaco) with the files of the theme, global search, live errors and a preview.
 
-The Liquid templates are never executed by the visits: **Save** compiles the changed pages to plain HTML, CSS and JS,
-stores them in the app storage (local or S3) and publishes them only if everything is valid.
+The Liquid templates are parsed once, kept in memory and rendered on every visit. **Save** validates the files of the
+published theme and renders its pages once, and the changes are published only if there are no errors.
 
-A page can be also generated for each record of a collection:
+A template can be also the page of all records of a collection:
 
 ```json
 {
@@ -212,10 +212,75 @@ A page can be also generated for each record of a collection:
 }
 ```
 
-The affected pages are compiled again in the background when a record is created, changed or deleted. The pages are
-public, therefore only the records and fields that a guest can access (List **and** View API rules) are used.
-Anything that depends on the visitor (cart, session, search) has to be loaded with JS from the API. As with any other
-client, those requests (and the form block) need a public API key, that can be set in the theme settings.
+The record is found by the value of the route on every visit, therefore its changes are visible immediately. Add an index
+to the fields used in the routes of the large collections. The pages are rendered as the current visitor: only the
+records and fields that it can access (List **and** View API rules, e.g. `owner = @request.auth.id`) are used.
+
+The visitors sign in with the hosted OAuth2 pages of the default auth collection (or the only one) from
+`{{ routes.login_url }}` and `{{ routes.register_url }}`. `{{ user }}` is their record, and nil for the guests. The browser
+only has a HttpOnly cookie of a regular auth session, that isn't accepted by the API. The staff is always a guest.
+
+The forms work without JS and with the rules, validations and hooks of the API:
+
+```liquid
+{% form 'create', collection: 'reviews', return_to: '/reviews' %}
+  <input name="title" value="{{ form.values.title }}"> {{ form.errors.title }}
+  <button>Send</button>
+{% endform %}
+```
+
+The types are `create`, `update`, `delete` (with a `record`), `logout` and `chat`.
+
+The capabilities of PocketBomb have their own tags. They run only when the page reaches them (e.g. not inside of a false `{% if %}`),
+with the access of the visitor, and the values of the visitor are sent as `{:name}` parameters:
+
+| Liquid | Description |
+|--------|-------------|
+| `collections.products` | The first 50 records. |
+| `{% query 'products', filter: 'price <= {:max}', max: request.query.max %}` | The records are in `query.items`. |
+| `{% paginate 'products', by: 12 %}...{% endpaginate %}` | A page of records in `paginate.items`, and its links with `{{ paginate \| default_pagination }}`. |
+| `{% search 'products', query: request.query.q %}` | By meaning for the signed in visitors if the collection has vectors, otherwise by text. With `guests: true` also the guests can make these paid searches (30 per minute). |
+| `{% record 'products', id: request.query.id, as: 'product' %}` | A single record by its `id` or with a `filter` (nil if the visitor can't see it). |
+| `{% auth %}...{% else %}...{% endauth %}` | Content for the signed in visitors and for the guests. |
+| `{% llm 'writer', prompt: 'Summarize: {:text}', text: record.description %}` | The answer of a LLM profile in `llm.text`, with its rule and quotas. It is generated once and shared by all visits for a day (`cache: 3600` to change the seconds, 0 to disable it). |
+| `{% event 'product_viewed', product: record.id %}` | Tracks an analytics event from the server. The guests have an anonymous id that changes every day, without cookies. |
+| `{% similar record, limit: 4 %}` | The records with the closest vectors, without requests to the LLM provider. |
+
+When PocketBomb is used as a Go framework, the app can add its own tags and types of forms. They are also offered by the code editor:
+
+```go
+app.Website().RegisterTag(&theme.Tag{
+	Name:     "weather", // {% weather 'Madrid' %}{{ weather.degrees }}
+	Argument: "city",
+	Render: func(call *theme.TagCall) error {
+		degrees, err := findDegrees(call.Context(), theme.Text(call.Argument()))
+		call.SetResult(map[string]any{"degrees": degrees})
+		return err
+	},
+})
+
+app.Website().RegisterForm(&core.WebsiteForm{
+	FormType: theme.FormType{Name: "newsletter", Description: "Subscribes an email."}, // {% form 'newsletter' %}
+	Submit: func(e *core.WebsiteFormEvent) error {
+		return subscribe(e.Body["email"])
+	},
+})
+```
+
+The JS of the themes doesn't call the API and it has no credentials: everything is resolved by the server. As in the Shopify themes,
+it can only ask for the final HTML of up to 5 sections of any page, with the same context and access of the page:
+
+| Request | Response |
+|---------|----------|
+| `GET /products?page=2&section_id=main` | The HTML of the section. |
+| `GET /products?page=2&sections=main,header` | `{"main": "<div...", "header": "<div..."}` (null for the ones that can't be rendered). |
+| `POST /products?sections=main` with the data of a `{% form %}` | Submits the form and returns `success`, `id`, `message`, `errors`, `redirect` and the updated `sections`. |
+
+`window.PocketBomb` has the public data of the page: `site`, `page`, `template`, `routes`, `isAuth` and `designMode`.
+`{% form 'chat', profile: 'support' %}` sends its `message` to a LLM profile, and the conversation is in `form.messages`.
+
+The default theme has sections for paginated records, search, similar records and the account, and an AI chat block. In the
+editor the Owners can see the pages as any of the users.
 
 | Files | Description |
 |-------|-------------|

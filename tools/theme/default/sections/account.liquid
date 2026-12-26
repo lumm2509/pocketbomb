@@ -1,0 +1,39 @@
+<section class="account-page page page--narrow">
+  {% if user %}
+    <h1>{{ section.settings.title }}</h1>
+    <p>{{ user.email }}</p>
+    {% assign fields = section.settings.fields | split: ',' %}
+    {% if fields.size > 0 %}{% form 'update', id: section.id, record: user, class: 'form' %}
+      {% for item in fields %}{% assign name = item | strip %}{% assign value = user[name] %}{% if form.message != blank %}{% assign value = form.values[name] %}{% endif %}<label>{{ name | capitalize }}<input name="{{ name }}" value="{{ value }}">{% if form.errors[name] %}<span class="form__error">{{ form.errors[name] }}</span>{% endif %}</label>{% endfor %}
+      <button class="button" type="submit">{{ section.settings.save }}</button>
+      {% if form.success %}<p class="form__message" role="status">{{ section.settings.success }}</p>{% elsif form.message != blank %}<p class="form__message" role="alert">{{ form.message }}</p>{% endif %}
+    {% endform %}{% endif %}
+    {% form 'logout', return_to: '/' %}<button class="button button--secondary" type="submit">{{ section.settings.logout }}</button>{% endform %}
+  {% else %}
+    <h1>{{ section.settings.guest_title }}</h1>
+    <p><a class="button" href="{{ routes.login_url }}">{{ section.settings.login }}</a> <a class="button button--secondary" href="{{ routes.register_url }}">{{ section.settings.register }}</a></p>
+  {% endif %}
+</section>
+{% stylesheet %}
+.account-page{display:grid;gap:1.5rem;justify-items:start;padding-block:4rem}
+.account-page>*{margin:0}
+.account-page .button{cursor:pointer}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Account page",
+  "icon": "section",
+  "settings": [
+    {"type": "text", "id": "title", "label": "Title", "default": "Your account"},
+    {"type": "text", "id": "fields", "label": "Fields that can be changed", "default": "name", "info": "Separated by commas. The Update API rule of the users must allow it."},
+    {"type": "text", "id": "save", "label": "Save button", "default": "Save"},
+    {"type": "text", "id": "success", "label": "Success message", "default": "Saved."},
+    {"type": "text", "id": "logout", "label": "Sign out", "default": "Sign out"},
+    {"type": "header", "label": "Guests"},
+    {"type": "text", "id": "guest_title", "label": "Title", "default": "Sign in to your account"},
+    {"type": "text", "id": "login", "label": "Sign in", "default": "Sign in"},
+    {"type": "text", "id": "register", "label": "Sign up", "default": "Sign up"}
+  ],
+  "presets": [{"name": "Account page", "category": "Basic"}]
+}
+{% endschema %}

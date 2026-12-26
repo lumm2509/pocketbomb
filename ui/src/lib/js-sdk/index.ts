@@ -11,6 +11,7 @@ export type { WebhookDelivery, WebhookTopics } from "./admin/webhooks"
 export type {
   WebsiteChanges,
   WebsiteInfo,
+  WebsiteTag,
   WebsiteMedia,
   WebsiteNode,
   WebsitePreset,
