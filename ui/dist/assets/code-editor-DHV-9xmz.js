@@ -1,2 +1,0 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["./editor-DZViDbwe.js","./w3c-keyname-BOAvb0qz.js","./index-CsAb80vD.js","./index-Bni-205d.css"])))=>i.map(i=>d[i]);
-import{In as e,Qn as t,n,tr as r}from"./index-CsAb80vD.js";import{t as i}from"./skeleton-B5yn2o61.js";var a=r(t(),1),o=e(),s=a.lazy(()=>n(()=>import(`./editor-DZViDbwe.js`),__vite__mapDeps([0,1,2,3]),import.meta.url)),c=e=>o.jsx(a.Suspense,{fallback:o.jsx(i,{style:{height:e.minHeight??`34px`}}),children:o.jsx(s,{...e})});export{c as t};

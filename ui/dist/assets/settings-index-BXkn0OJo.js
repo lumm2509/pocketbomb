@@ -1,1 +1,0 @@
-import{A as e,In as t,Wn as n}from"./index-CsAb80vD.js";var r=t(),i=()=>r.jsx(n,{replace:!0,to:e()[0]?.items[0]?.to??`/`});export{i as Component};

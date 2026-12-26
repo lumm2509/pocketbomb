@@ -1,0 +1,1 @@
+import{jn as e,zn as t}from"./index-BDDeSHOB.js";var n=()=>e({queryKey:[`graphql`,`collections`],queryFn:()=>t.admin.graphql.collections()});export{n as t};

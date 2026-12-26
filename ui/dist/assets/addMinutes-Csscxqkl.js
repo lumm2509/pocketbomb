@@ -1,0 +1,1 @@
+import{b as e,h as t}from"./use-date-DZzZvetW.js";function n(n,r,i){let a=t(n,i?.in);return a.setTime(a.getTime()+r*e),a}export{n as t};
